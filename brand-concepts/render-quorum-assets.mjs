@@ -1,8 +1,10 @@
 import { chromium } from "file:///C:/Users/bhany/AppData/Roaming/npm/node_modules/rea-agents/node_modules/playwright-core/index.mjs";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = "D:/Projects/Quorum";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
 const publicDir = path.join(root, "website/public");
 const badgesDir = path.join(root, ".github/badges");
 
@@ -59,7 +61,7 @@ const errs = [];
 ogPage.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
 ogPage.on("pageerror", (e) => errs.push("PAGEERROR " + e.message));
 await ogPage.setViewportSize({ width: 1200, height: 630 });
-await ogPage.goto("file:///D:/Projects/Quorum/brand-concepts/quorum-og.html", { waitUntil: "networkidle" });
+await ogPage.goto(pathToFileURL(path.join(here, "quorum-og.html")).href, { waitUntil: "networkidle" });
 await ogPage.evaluate(() => document.fonts.ready);
 await ogPage.waitForTimeout(250);
 const metrics = await ogPage.evaluate(() => {
@@ -83,7 +85,14 @@ await ogPage.evaluate(() => {
   og.style.transform = "scale(1.0666667, 1.015873)";
 });
 await ogPage.waitForTimeout(120);
-await ogPage.screenshot({ path: path.join(badgesDir, "social-preview.png") });
+const socialPreviewPng = path.join(badgesDir, "social-preview.png");
+await ogPage.screenshot({ path: socialPreviewPng });
+// Keep the SVG wrapper in step with the PNG (some surfaces only accept SVG).
+const socialPreviewBase64 = fs.readFileSync(socialPreviewPng).toString("base64");
+fs.writeFileSync(
+  path.join(badgesDir, "social-preview.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Quorum - AI Engineering Review Board">\n  <image width="1280" height="640" href="data:image/png;base64,${socialPreviewBase64}"/>\n</svg>\n`
+);
 
 console.log(JSON.stringify({ errs, metrics }));
 await browser.close();
