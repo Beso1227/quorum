@@ -1,14 +1,14 @@
-# CouncilPrime — Implementation / Update Plan
+# Quorum — Implementation / Update Plan
 
-Audit ID: `CP-A-###`   Plan ID: `CP-P-###`   Status: Draft | Approved | Rejected
+Audit ID: `Q-A-###`   Plan ID: `Q-P-###`   Status: Draft | Approved | Rejected
 
 ## Plan summary
-- Source findings: `CP-F-###` ...
+- Source findings: `Q-F-###` ...
 - Scope:
 - Companion review: Plannotator [yes/no]
 
-## Task `CP-T-###` / `CP-U-###`
-- Source finding: `CP-F-###`
+## Task `Q-T-###` / `Q-U-###`
+- Source finding: `Q-F-###`
 - Objective:
 - Affected files:
 - Technical steps:

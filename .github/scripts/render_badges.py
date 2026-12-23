@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Render CouncilPrime's dynamic badges as ember, rounded SVG pills.
+"""Render Quorum's dynamic badges as Warp-style SVG plates.
 
-Matches the static badge design in .github/badges/ (espresso gradient background,
-gold-to-rose gradient border, warm label icon, uppercase monospace label, gradient value).
+Matches the static badge design in .github/badges/ (warm-carbon flat plate,
+hairline border, tight 4px radius, warm label icon, uppercase monospace label,
+off-white value, no gradients or neon accents).
 The GitHub Actions "Badges" workflow runs this script to validate rendering.
 Badge SVGs are committed snapshots in `.github/badges/` on `main` (the only
 branch); refresh them locally before a release and commit the result.
 
 Usage:
   python .github/scripts/render_badges.py --out dist-badges
+  python .github/scripts/render_badges.py --static --out .github/badges
   python .github/scripts/render_badges.py --self-test
 """
 from __future__ import annotations
@@ -28,21 +30,41 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 # ---------------------------------------------------------------------------
-# Palettes (edge gradient start/end, dot, value gradient start/end)
+# Warp palette: warm carbon plate, off-white value, warm hairline, muted label.
+# Tones below are low-chroma neutrals / earth tints only (no neon accents).
 # ---------------------------------------------------------------------------
+CARBON = "#2b2622"
+HAIRLINE = "#4a423c"
+LABEL = "#aea69c"
+DIVIDER = "#4a423c"
+
 PALETTES = {
-    # Ember palette: warm paper-cream labels on espresso pills, accents run gold -> ember -> rose.
-    "lime":   {"edge": ("#D7E36B", "#FFB020"), "dot": "#D7E36B", "val": ("#EFF59A", "#FFE08A")},
-    "red":    {"edge": ("#FF8A7A", "#FF4D6D"), "dot": "#FF8A7A", "val": ("#FFB3A8", "#FF8FA3")},
-    "amber":  {"edge": ("#FFD166", "#FF9F2E"), "dot": "#FFD166", "val": ("#FFE7A3", "#FFC078")},
-    "slate":  {"edge": ("#B8A58C", "#8E7C66"), "dot": "#B8A58C", "val": ("#E2D3BF", "#C9B69B")},
-    "gold":   {"edge": ("#FFB020", "#FF9F2E"), "dot": "#FFB020", "val": ("#FFE08A", "#FFC078")},
-    "coral":  {"edge": ("#FFB020", "#FF6B5B"), "dot": "#FFB020", "val": ("#FFE08A", "#FF9A8A")},
-    "ember":  {"edge": ("#FFB020", "#FF7A1F"), "dot": "#FFB020", "val": ("#FFE08A", "#FFA36B")},
-    "sunset": {"edge": ("#FF6B5B", "#FF7A1F"), "dot": "#FF6B5B", "val": ("#FF9A8A", "#FFA36B")},
-    "rose":   {"edge": ("#FF6B5B", "#FF4D6D"), "dot": "#FF6B5B", "val": ("#FF9A8A", "#FF8FA3")},
-    "fresh":  {"edge": ("#D7E36B", "#FFC24B"), "dot": "#D7E36B", "val": ("#EFF59A", "#FFE08A")},
-    "pink":   {"edge": ("#FF7A59", "#FF6B5B"), "dot": "#FF7A59", "val": ("#FF9DBB", "#FF9A8A")},
+    "lime":   {"accent": "#f7f5f0", "val": "#f7f5f0"},  # passing
+    "red":    {"accent": "#d9b3a3", "val": "#ead8cf"},  # failing
+    "amber":  {"accent": "#d6c3a2", "val": "#eadfc9"},  # running / queued
+    "slate":  {"accent": "#8f877d", "val": "#b8b0a6"},  # unknown / idle
+    "cream":  {"accent": "#f7f5f0", "val": "#f7f5f0"},
+    "sand":   {"accent": "#dad2c1", "val": "#f7f5f0"},
+    "stone":  {"accent": "#c9c0ad", "val": "#f7f5f0"},
+    "gold":   {"accent": "#dad2c1", "val": "#f7f5f0"},
+    "coral":  {"accent": "#dad2c1", "val": "#f7f5f0"},
+    "ember":  {"accent": "#f7f5f0", "val": "#f7f5f0"},
+    "sunset": {"accent": "#c9c0ad", "val": "#f7f5f0"},
+    "rose":   {"accent": "#dad2c1", "val": "#f7f5f0"},
+    "fresh":  {"accent": "#c9c0ad", "val": "#f7f5f0"},
+    "pink":   {"accent": "#c9c0ad", "val": "#f7f5f0"},
+}
+
+# Static README badges rendered from the same Warp plate as the dynamic set.
+# filename -> (label, value, palette, aria-label)
+STATIC_BADGES = {
+    "license.svg": ("LICENSE", "MIT", "cream", "License: MIT"),
+    "agents.svg": ("AGENTS", "34", "cream", "Agents: 34"),
+    "platforms.svg": ("PLATFORMS", "WIN · MAC · LINUX", "stone", "Platforms: Windows, macOS, Linux"),
+    "node.svg": ("RUNTIME", "NODE 18+", "stone", "Runtime: Node.js 18 or newer"),
+    "stages.svg": ("WORKFLOW", "3 GATED STAGES", "sand", "Workflow: 3 gated stages"),
+    "docs.svg": ("DOCS", "COMPLETE", "cream", "Docs: complete"),
+    "prs.svg": ("CONTRIBUTIONS", "PRS WELCOME", "stone", "Contributions: PRs welcome"),
 }
 
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
@@ -103,12 +125,11 @@ def badge_icon(label: str, color: str) -> str:
     )
 
 
-def badge_svg(label: str, value: str, palette: str) -> str:
-    """Return a standalone SVG string for one badge."""
+def badge_svg(label: str, value: str, palette: str, aria: str = "") -> str:
+    """Return a standalone Warp-style SVG plate for one badge."""
     pal = PALETTES[palette]
-    edge_a, edge_b = pal["edge"]
-    val_a, val_b = pal["val"]
-    dot = pal["dot"]
+    accent = pal["accent"]
+    val_fill = pal["val"]
 
     label = label.upper()
     value = value.upper()
@@ -117,32 +138,16 @@ def badge_svg(label: str, value: str, palette: str) -> str:
     value_x = divider + 12
     value_w = len(value) * 9.9
     width = round(value_x + value_w + 16)
-    highlight_w = width - 20
-    aria = escape(f"{label}: {value}", {'"': "&quot;"})
+    aria_xml = escape(aria or f"{label}: {value}", {'"': "&quot;"})
     label_xml = escape(label)
     value_xml = escape(value)
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="44" viewBox="0 0 {width} 44" role="img" aria-label="{aria}">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1D1510"/>
-      <stop offset="1" stop-color="#100C09"/>
-    </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="{edge_a}"/>
-      <stop offset="1" stop-color="{edge_b}"/>
-    </linearGradient>
-    <linearGradient id="val" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="{val_a}"/>
-      <stop offset="1" stop-color="{val_b}"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="{width - 2}" height="42" rx="13" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.5"/>
-  <rect x="10" y="3" width="{highlight_w}" height="1" rx="0.5" fill="#ffffff" opacity="0.10"/>
-  {badge_icon(label, dot)}
-  <text x="36" y="26" font-family="{MONO}" font-size="12" letter-spacing="1.2" fill="#CDBBA2">{label_xml}</text>
-  <line x1="{divider}" y1="12" x2="{divider}" y2="32" stroke="#4A392C" stroke-width="1"/>
-  <text x="{value_x}" y="27" font-family="{MONO}" font-size="14" font-weight="700" letter-spacing="1" fill="url(#val)">{value_xml}</text>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="44" viewBox="0 0 {width} 44" role="img" aria-label="{aria_xml}">
+  <rect x="0.5" y="0.5" width="{width - 1}" height="43" rx="4" fill="{CARBON}" stroke="{HAIRLINE}" stroke-width="1"/>
+  {badge_icon(label, accent)}
+  <text x="36" y="26" font-family="{MONO}" font-size="11.5" font-weight="500" letter-spacing="1.3" fill="{LABEL}">{label_xml}</text>
+  <line x1="{divider}" y1="12" x2="{divider}" y2="32" stroke="{DIVIDER}" stroke-width="1"/>
+  <text x="{value_x}" y="27" font-family="{MONO}" font-size="14" font-weight="700" letter-spacing="1" fill="{val_fill}">{value_xml}</text>
 </svg>
 """
 
@@ -157,7 +162,7 @@ class GitHub:
         url = path if path.startswith("http") else f"{self.api}{path}"
         req = urllib.request.Request(url, method="GET")
         req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("User-Agent", "councilprime-badges")
+        req.add_header("User-Agent", "quorum-badges")
         req.add_header("X-GitHub-Api-Version", "2022-11-28")
         if self.token:
             req.add_header("Authorization", f"Bearer {self.token}")
@@ -307,6 +312,16 @@ def write_badges(out_dir: Path, badges: dict[str, tuple[str, str, str]]) -> None
         (out_dir / name).write_text(svg, encoding="utf-8", newline="\n")
 
 
+def write_static_badges(out_dir: Path) -> int:
+    """Write the committed README static badges in the Warp plate style."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, (label, value, palette, aria) in STATIC_BADGES.items():
+        svg = badge_svg(label, value, palette, aria)
+        ET.fromstring(svg)
+        (out_dir / name).write_text(svg, encoding="utf-8", newline="\n")
+    return len(STATIC_BADGES)
+
+
 def self_test() -> int:
     """Offline render test covering every palette and workflow state."""
     samples = {
@@ -315,7 +330,7 @@ def self_test() -> int:
         "ci-run.svg": ("CI", "RUNNING", "amber"),
         "ci-idle.svg": ("CI", "NO RUNS", "slate"),
         "codeql.svg": ("CODEQL", "PASSING", "coral"),
-        "release.svg": ("RELEASE", "v3.0.0", "rose"),
+        "release.svg": ("RELEASE", "v4.0.0", "rose"),
         "stars.svg": ("STARS", "0", "gold"),
         "forks.svg": ("FORKS", "0", "sunset"),
         "issues.svg": ("ISSUES", "0 OPEN", "fresh"),
@@ -342,21 +357,30 @@ def self_test() -> int:
             if 'class="icon"' not in text or '<circle cx="23" cy="22" r="4"' in text:
                 print(f"self-test failed: {path.name} is missing its label icon", file=sys.stderr)
                 return 1
-    print(f"self-test ok ({len(samples)} badges)")
+            if 'rx="4"' not in text or CARBON not in text or "linearGradient" in text or "url(#" in text:
+                print(f"self-test failed: {path.name} does not use the Warp plate style", file=sys.stderr)
+                return 1
+    print(f"self-test ok ({len(samples)} dynamic sample badges)")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Render dynamic CouncilPrime badges")
-    parser.add_argument("--repo", default="Beso1227/councilprime")
+    parser = argparse.ArgumentParser(description="Render Quorum badges")
+    parser.add_argument("--repo", default="Beso1227/quorum")
     parser.add_argument("--out", default="dist-badges")
     parser.add_argument("--token", default=os.environ.get("GITHUB_TOKEN", ""))
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--static", action="store_true", help="render the committed static README badges")
     parser.add_argument("--date", default="", help="override UTC now (ISO 8601) for testing")
     args = parser.parse_args()
 
     if args.self_test:
         return self_test()
+
+    if args.static:
+        count = write_static_badges(Path(args.out))
+        print(f"rendered {count} static badges to {args.out}")
+        return 0
 
     now = (
         datetime.fromisoformat(args.date.replace("Z", "+00:00")).astimezone(timezone.utc)

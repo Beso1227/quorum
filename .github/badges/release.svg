@@ -1,22 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="197" height="44" viewBox="0 0 197 44" role="img" aria-label="RELEASE: V4.0.0">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1D1510"/>
-      <stop offset="1" stop-color="#100C09"/>
-    </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FF6B5B"/>
-      <stop offset="1" stop-color="#FF4D6D"/>
-    </linearGradient>
-    <linearGradient id="val" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FF9A8A"/>
-      <stop offset="1" stop-color="#FF8FA3"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="195" height="42" rx="13" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.5"/>
-  <rect x="10" y="3" width="177" height="1" rx="0.5" fill="#ffffff" opacity="0.10"/>
-  <g class="icon" fill="none" stroke="#FF6B5B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 16.5h4.2l6.8 6.8-4.2 4.2-6.8-6.8z"/><circle cx="18.8" cy="18.8" r="1" fill="#FF6B5B" stroke="none"/></g>
-  <text x="36" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.2" fill="#CDBBA2">RELEASE</text>
-  <line x1="110" y1="12" x2="110" y2="32" stroke="#4A392C" stroke-width="1"/>
-  <text x="122" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1" fill="url(#val)">V4.0.0</text>
+  <rect x="0.5" y="0.5" width="196" height="43" rx="4" fill="#2b2622" stroke="#4a423c" stroke-width="1"/>
+  <g class="icon" fill="none" stroke="#dad2c1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 16.5h4.2l6.8 6.8-4.2 4.2-6.8-6.8z"/><circle cx="18.8" cy="18.8" r="1" fill="#dad2c1" stroke="none"/></g>
+  <text x="36" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="1.3" fill="#aea69c">RELEASE</text>
+  <line x1="110" y1="12" x2="110" y2="32" stroke="#4a423c" stroke-width="1"/>
+  <text x="122" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1" fill="#f7f5f0">V4.0.0</text>
 </svg>

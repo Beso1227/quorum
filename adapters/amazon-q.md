@@ -13,7 +13,7 @@ Amazon Q Developer uses project rules files and CLI/IDE configuration.
 Recommendation-based; verify whether implicit rules activation is supported.
 
 ## Installation
-Install with `npx councilprime --agent amazon-q ...`. The installer shows the
+Install with `npx quorum --agent amazon-q ...`. The installer shows the
 exact destination in its review step before writing anything. Where the host
 has no documented skill directory, a clearly labeled generic fallback is used;
 confirm that path against this host's current documentation before accepting.

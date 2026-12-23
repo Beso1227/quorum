@@ -36,7 +36,7 @@ honest verdict with evidence. Excellent backend never masks poor UX.
 3. **Product and UI/UX Assessment** — visuals, usability, functionality, workflows.
 4. **Architecture and System Assessment** — frontend, backend, APIs, DB,
    integrations, infrastructure.
-5. **Security Assessment** — Cloudflare findings where used + verified PC findings.
+5. **Security Assessment** — Cloudflare findings where used + verified Q findings.
 6. **SEO, AEO, GEO and Discoverability** — applicable findings only.
 7. **Software Updates and Maintenance** — outdated deps, tools, skills, plugins,
    runtimes, vulnerabilities, with source citations.

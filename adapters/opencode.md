@@ -3,8 +3,8 @@
 Canonical methodology: `SKILL.md` (do not duplicate here).
 
 ## Skill ID
-Path-derived: `councilprime`. Place the canonical `SKILL.md` so OpenCode
-derives this ID (e.g., a `councilprime` skill directory).
+Path-derived: `quorum`. Place the canonical `SKILL.md` so OpenCode
+derives this ID (e.g., a `quorum` skill directory).
 
 ## Discovery / implicit invocation
 Model-invoked via the `description` frontmatter in `SKILL.md`. Keep it loaded.

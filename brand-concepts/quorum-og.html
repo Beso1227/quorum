@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Quorum OG card</title>
+<style>
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: block; src: url("fonts/inter-latin.woff2") format("woff2"); }
+  @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/dm-mono-400.woff2") format("woff2"); }
+  @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("fonts/dm-mono-500.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: block; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    font-family: "Inter", sans-serif;
+    color: #f7f5f0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .og {
+    width: 1200px;
+    height: 630px;
+    display: grid;
+    grid-template-columns: 764px 436px;
+    background: #2b2622;
+  }
+
+  .left {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 46px 54px 40px 56px;
+    background:
+      radial-gradient(680px 340px at 22% 2%, rgba(247, 245, 240, 0.06), transparent 72%),
+      radial-gradient(420px 300px at 92% 96%, rgba(201, 192, 173, 0.055), transparent 72%),
+      radial-gradient(circle at 1px 1px, rgba(247, 245, 240, 0.055) 1px, transparent 1.3px) 0 0 / 26px 26px,
+      #2b2622;
+    overflow: hidden;
+  }
+
+  .right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 44px 42px 40px 44px;
+    border-left: 1px solid #3f3a36;
+    background:
+      radial-gradient(360px 260px at 100% 0%, rgba(247, 245, 240, 0.045), transparent 75%),
+      radial-gradient(circle at 1px 1px, rgba(247, 245, 240, 0.05) 1px, transparent 1.3px) 0 0 / 26px 26px,
+      linear-gradient(165deg, #2f2a26 0%, #231f1c 100%);
+  }
+
+  .mono { font-family: "DM Mono", monospace; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    line-height: 15px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+  .pip { width: 5px; height: 5px; border-radius: 1px; background: #c9c0ad; flex: none; }
+
+  .brand { display: flex; align-items: center; gap: 17px; margin-top: 34px; }
+  .tile {
+    width: 72px;
+    height: 72px;
+    flex: none;
+    border-radius: 6px;
+    border: 1px solid #514942;
+    background: #302b27;
+    display: grid;
+    place-items: center;
+  }
+  .tile svg { display: block; width: 52px; height: 52px; }
+  .word {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: #f7f5f0;
+  }
+  .descriptor {
+    margin-top: 8px;
+    font-family: "DM Mono", monospace;
+    font-size: 9.5px;
+    line-height: 1.55;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+
+  h1 {
+    margin: 30px 0 0;
+    font-size: 59px;
+    line-height: 1.035;
+    font-weight: 400;
+    letter-spacing: -0.036em;
+    color: #f7f5f0;
+  }
+  h1 em {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+    letter-spacing: -0.012em;
+    color: #dad2c1;
+  }
+
+  .lede {
+    margin: 19px 0 0;
+    max-width: 620px;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: #c9c0ad;
+  }
+
+  .left-foot { display: flex; flex-direction: column; gap: 7px; }
+  .cmd {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 13px;
+    line-height: 19px;
+    color: #dad2c1;
+  }
+  .cmd .dollar { color: #8f877d; }
+  .cmd-note {
+    font-family: "DM Mono", monospace;
+    font-size: 9.5px;
+    line-height: 14px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: #8f877d;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    line-height: 15px;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+
+  .stages {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    border-bottom: 1px solid rgba(247, 245, 240, 0.105);
+  }
+  .stages li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 76px;
+    border-top: 1px solid rgba(247, 245, 240, 0.105);
+  }
+  .stages .num {
+    width: 28px;
+    flex: none;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    line-height: 15px;
+    letter-spacing: 0.08em;
+    color: #8f877d;
+  }
+  .stages .name {
+    flex: 1;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #f7f5f0;
+  }
+  .stages .desc {
+    width: 122px;
+    flex: none;
+    text-align: right;
+    font-family: "DM Mono", monospace;
+    font-size: 8.5px;
+    line-height: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #958d83;
+  }
+
+  .aside-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 9.5px;
+    line-height: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+  .aside-foot .rule { width: 28px; height: 1px; background: #6c645c; flex: none; }
+</style>
+</head>
+<body>
+<div class="og">
+  <section class="left">
+    <div>
+      <div class="eyebrow"><span class="pip"></span>Open source&nbsp;&nbsp;·&nbsp;&nbsp;MIT License&nbsp;&nbsp;·&nbsp;&nbsp;Works with any CLI agent</div>
+      <div class="brand">
+        <div class="tile">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <g transform="translate(24 24) scale(1.08) translate(-24 -24)">
+              <rect x="10" y="10" width="6" height="6" rx="1" fill="#f7f5f0"/>
+              <rect x="21" y="21" width="6" height="6" rx="1" fill="#f7f5f0"/>
+              <rect x="32" y="32" width="6" height="6" rx="1" fill="#f7f5f0"/>
+              <rect x="32.5" y="10.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.5" stroke-width="1"/>
+              <rect x="10.5" y="32.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.5" stroke-width="1"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="word">Quorum</div>
+          <div class="descriptor">AI engineering<br />review board</div>
+        </div>
+      </div>
+      <h1>An engineering<br />review board for<br />your <em>AI agent.</em></h1>
+      <p class="lede">Whole-product audits, evidence-backed findings and honest 0–10 scores — changes only after you approve.</p>
+    </div>
+    <div class="left-foot">
+      <div class="cmd"><span class="dollar">$</span><span>npx --yes github:Beso1227/quorum</span></div>
+      <div class="cmd-note">Not on npm yet — runs the installer from GitHub</div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div>
+      <div class="panel-head"><span class="pip"></span>Review pipeline</div>
+      <ol class="stages">
+        <li><span class="num">01</span><span class="name">Scope</span><span class="desc">Choose what to review</span></li>
+        <li><span class="num">02</span><span class="name">Audit</span><span class="desc">Read-only evidence</span></li>
+        <li><span class="num">03</span><span class="name">Plan</span><span class="desc">Tasks, tests, rollback</span></li>
+        <li><span class="num">04</span><span class="name">Build</span><span class="desc">Approved changes only</span></li>
+        <li><span class="num">05</span><span class="name">Verify</span><span class="desc">Re-audit and rescore</span></li>
+      </ol>
+    </div>
+    <div class="aside-foot"><span class="rule"></span>Evidence over claims</div>
+  </aside>
+</div>
+</body>
+</html>

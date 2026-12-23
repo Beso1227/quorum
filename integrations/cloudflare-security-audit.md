@@ -5,13 +5,13 @@
 - Skill ID: `security-audit`
 - License: upstream MIT — preserved verbatim; record upstream commit/version.
 
-This is an **external, independent companion**, not part of CouncilPrime's
+This is an **external, independent companion**, not part of Quorum's
 methodology. Do not rewrite, weaken, or duplicate its workflows, and never
-claim CouncilPrime implements its advanced security workflows. Build an
+claim Quorum implements its advanced security workflows. Build an
 adapter around it; do not modify the skill to force conformity.
 
 ## Division of responsibilities
-CouncilPrime: decides scope, coordinates, receives findings, links them into
+Quorum: decides scope, coordinates, receives findings, links them into
 the report, folds fixes into plans, tracks approved changes, organizes
 verification. Cloudflare Security Audit: performs the deep security
 investigation. See `references/security.md`.

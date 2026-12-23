@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CouncilPrime static verification.
+"""Quorum static verification.
 
 Validates structure, frontmatter, cross-references, metadata, adapters,
 companion provenance, installer flags, and docs. No external network calls.
@@ -28,7 +28,7 @@ def read(rel: str) -> str:
 # 1. Required files
 required = [
     "SKILL.md", "README.md", "LICENSE", "VERSION", "CHANGELOG.md",
-    "package.json", "bin/councilprime.js",
+    "package.json", "bin/quorum.js",
     "references/automatic-invocation.md", "references/audit-selection.md",
     "references/project-discovery.md", "references/whole-product-inspection.md",
     "references/engineering-assessments.md", "references/ui-ux.md",
@@ -56,7 +56,7 @@ for rel in required:
 # 2. SKILL.md frontmatter
 skill = read("SKILL.md")
 ok("SKILL.md has frontmatter", skill.startswith("---\n"))
-ok("SKILL.md name is councilprime", bool(re.search(r'^name:\s*councilprime\s*$', skill, re.M)))
+ok("SKILL.md name is quorum", bool(re.search(r'^name:\s*quorum\s*$', skill, re.M)))
 ok("SKILL.md has description", bool(re.search(r'^description:', skill, re.M)))
 ok("SKILL.md not user-invoked (no disable-model-invocation)", "disable-model-invocation" not in skill)
 ok("SKILL.md does not disable opencode autoinvoke", "opencode/autoinvoke: false" not in skill)
@@ -65,7 +65,7 @@ for kw in ["Full Project Audit", "six", "Stage 1", "Stage 2", "Stage 3", "re-aud
 
 # 3. Codex config
 codex = read("config/agents/openai.yaml")
-ok("openai.yaml name", bool(re.search(r'^name:\s*councilprime', codex, re.M)))
+ok("openai.yaml name", bool(re.search(r'^name:\s*quorum', codex, re.M)))
 ok("openai.yaml allow_implicit_invocation true", "allow_implicit_invocation: true" in codex)
 ok("openai.yaml has description", "description:" in codex)
 
@@ -88,14 +88,14 @@ except Exception as exc:  # noqa: BLE001
 try:
     pkg = json.loads(read("package.json"))
     ok("package.json valid JSON", True)
-    ok("package name", pkg.get("name") == "councilprime")
-    ok("package bin entry", "councilprime" in pkg.get("bin", {}))
+    ok("package name", pkg.get("name") == "quorum")
+    ok("package bin entry", "quorum" in pkg.get("bin", {}))
     ok("package files whitelist", isinstance(pkg.get("files"), list) and "install/" in pkg["files"])
     ok("package zero runtime deps", not pkg.get("dependencies"))
     ok("package node engine", int(pkg.get("engines", {}).get("node", "0").split(">=")[-1]) >= 18)
 except Exception as exc:  # noqa: BLE001
     ok("package.json valid JSON", False, str(exc))
-binjs = read("bin/councilprime.js")
+binjs = read("bin/quorum.js")
 ok("bin has node shebang", binjs.startswith("#!/usr/bin/env node"))
 ok("bin wraps both installers", "install.ps1" in binjs and "install.sh" in binjs)
 ok("bin maps CLI flags", "--companions" in binjs and "-Companions" in binjs)
@@ -143,7 +143,7 @@ ok("uninstall.ps1 resolves home from USERPROFILE/HOME",
 ok("PowerShell scripts use OS path-joining helper",
    "function P {" in inst_ps and "function P {" in uninst_ps)
 ok("PowerShell scripts avoid literal backslash skill paths",
-   "\\skills\\councilprime" not in inst_ps and "\\skills\\councilprime" not in uninst_ps)
+   "\\skills\\quorum" not in inst_ps and "\\skills\\quorum" not in uninst_ps)
 ok("bash scripts detect Windows command shims", "has_cmd" in inst_sh and "Windows_NT" in inst_sh)
 ok("bash agent detection ignores shell builtins", "type -P" in inst_sh)
 ok("PowerShell agent detection uses applications only",
@@ -159,27 +159,27 @@ ok("VERSION matches package.json version", bool(ver) and ver == pkg_ver, f"{ver}
 ok("CHANGELOG has heading for VERSION", f"## {ver}" in read("CHANGELOG.md"))
 ok("install.sh reads VERSION file", '"$SRC/VERSION"' in inst_sh)
 ok("install.ps1 reads VERSION file", "'VERSION'" in inst_ps)
-ok("install.sh writes manifest", ".cp-manifest.json" in inst_sh and "write_manifest" in inst_sh)
-ok("install.ps1 writes manifest", ".cp-manifest.json" in inst_ps and "Write-Manifest" in inst_ps)
+ok("install.sh writes manifest", ".quorum-manifest.json" in inst_sh and "write_manifest" in inst_sh)
+ok("install.ps1 writes manifest", ".quorum-manifest.json" in inst_ps and "Write-Manifest" in inst_ps)
 ok("install.sh prunes backups", "prune_backups" in inst_sh)
 ok("install.ps1 prunes backups", "Remove-OldBackups" in inst_ps)
-ok("backups stored outside skill dirs", ".councilprime" in inst_sh and ".councilprime" in inst_ps)
-ok("no sibling .cp-bak backups", ".cp-bak." not in inst_sh and ".cp-bak." not in inst_ps)
+ok("backups stored outside skill dirs", ".quorum" in inst_sh and ".quorum" in inst_ps)
+ok("no sibling .quorum-bak backups", ".quorum-bak." not in inst_sh and ".quorum-bak." not in inst_ps)
 ok("install.sh status/check-update implemented", "manifest_version" in inst_sh and "latest_version" in inst_sh)
 ok("install.ps1 status/check-update implemented", "Get-ManifestVersion" in inst_ps and "Get-LatestVersion" in inst_ps)
-ok("install.sh rollback implemented", "ROLLBACK" in inst_sh and "cp-rollback-tmp" in inst_sh)
-ok("install.ps1 rollback implemented", "$Rollback" in inst_ps and "cp-rollback-tmp" in inst_ps)
-ok("install.sh refuses non-PC dirs on update", "Refusing to replace unrecognized" in inst_sh)
-ok("install.ps1 refuses non-PC dirs on update", "Refusing to replace unrecognized" in inst_ps)
+ok("install.sh rollback implemented", "ROLLBACK" in inst_sh and "quorum-rollback-tmp" in inst_sh)
+ok("install.ps1 rollback implemented", "$Rollback" in inst_ps and "quorum-rollback-tmp" in inst_ps)
+ok("install.sh refuses non-Quorum dirs on update", "Refusing to replace unrecognized" in inst_sh)
+ok("install.ps1 refuses non-Quorum dirs on update", "Refusing to replace unrecognized" in inst_ps)
 ok("installers agree on windsurf global path",
    "$HOME/.windsurf/rules" in inst_sh and "(P $HomeDir '.windsurf' 'rules')" in inst_ps)
 ok("bin maps update flags", all(x in binjs for x in ["-Status", "-CheckUpdate", "-Rollback", "-Offline"]))
 ok("bin has no pnpm example", "pnpm" not in binjs.lower())
 readme = read("README.md")
-for tok in ["--status", "--check-update", "--rollback", ".cp-manifest.json", "Updating"]:
+for tok in ["--status", "--check-update", "--rollback", ".quorum-manifest.json", "Updating"]:
     ok(f"README documents {tok}", tok in readme)
 inst_doc = read("docs/INSTALLATION.md")
-for tok in ["--status", "--check-update", "--rollback", "--offline", ".cp-manifest.json", "Release flow"]:
+for tok in ["--status", "--check-update", "--rollback", "--offline", ".quorum-manifest.json", "Release flow"]:
     ok(f"INSTALLATION.md documents {tok}", tok in inst_doc)
 ok("CHANGELOG documents update system", "--check-update" in read("CHANGELOG.md") and "--rollback" in read("CHANGELOG.md"))
 readme_text = read("README.md")
@@ -204,9 +204,9 @@ ok("agent-support.md lists every named adapter", all(f"`{aid}`" in support_doc f
 ok("install.sh catalog lists every named adapter", all(f'"{aid}|' in inst_sh for aid in adapter_ids))
 ok("install.ps1 catalog lists every named adapter", all(f"id='{aid}'" in inst_ps for aid in adapter_ids))
 ok("uninstall.ps1 resolves generic fallback agents",
-   ".agents" in uninst_ps and ".config" in uninst_ps and "councilprime" in uninst_ps)
+   ".agents" in uninst_ps and ".config" in uninst_ps and "quorum" in uninst_ps)
 ok("uninstall.sh resolves generic fallback agents",
-   ".agents" in uninst_sh and ".config" in uninst_sh and "councilprime" in uninst_sh)
+   ".agents" in uninst_sh and ".config" in uninst_sh and "quorum" in uninst_sh)
 ok("bin maps --dest for all shells", "'--dest': '-Dest'" in binjs and "'--dest'" in binjs)
 ok("install.sh accepts any simple CLI agent id",
    "a-z0-9._-" in inst_sh and "is_catalog_agent" in inst_sh)
@@ -221,11 +221,11 @@ ok("install.sh --dest yields a single target",
 ok("install.ps1 -Dest yields a single target",
    "if($Dest){" in inst_ps and "overrides every computed destination" in inst_ps)
 ok("installers guard replacements with frontmatter check",
-   "is_councilprime_dir" in inst_sh and "IsCouncilPrimeDir" in inst_ps
-   and "is_councilprime_dir" in uninst_sh and "IsCouncilPrimeDir" in uninst_ps)
+   "is_quorum_dir" in inst_sh and "IsQuorumDir" in inst_ps
+   and "is_quorum_dir" in uninst_sh and "IsQuorumDir" in uninst_ps)
 ok("guards accept legacy project-counsel frontmatter",
-   "(councilprime|project-counsel)" in inst_sh and "(councilprime|project-counsel)" in inst_ps
-   and "(councilprime|project-counsel)" in uninst_sh and "(councilprime|project-counsel)" in uninst_ps)
+   "(quorum|project-counsel)" in inst_sh and "(quorum|project-counsel)" in inst_ps
+   and "(quorum|project-counsel)" in uninst_sh and "(quorum|project-counsel)" in uninst_ps)
 ok("installers read legacy .pc-manifest.json",
    ".pc-manifest.json" in inst_sh and ".pc-manifest.json" in inst_ps)
 ok("status and uninstall discover legacy project-counsel dirs",
@@ -286,12 +286,32 @@ ok("README links contributing and security docs",
    "CONTRIBUTING.md" in readme_text and "SECURITY.md" in readme_text)
 gitignore = read(".gitignore")
 for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
-            "*.cp-bak.*", ".opencode/", ".agents/", ".github/skills/"]:
+            "*.quorum-bak.*", ".opencode/", ".agents/", ".github/skills/"]:
     ok(f".gitignore covers {pat}", pat in gitignore)
 
-# 13. README visuals (banner + custom badges)
+# 13. README visuals (animated banner + custom Warp badges)
 import xml.etree.ElementTree as ET
-badge_files = ["banner.svg", "license.svg", "agents.svg", "node.svg",
+
+def check_warp_badge(btxt: str, name: str, kind: str) -> None:
+    ok(f"{kind} badge uses label icon instead of dot: {name}",
+       'class="icon"' in btxt and '<circle cx="23" cy="22" r="4"' not in btxt)
+    ok(f"{kind} badge uses Warp plate style: {name}",
+       'rx="4"' in btxt and '#2b2622' in btxt and "linearGradient" not in btxt
+       and "url(#" not in btxt)
+
+banner_p = ROOT / ".github" / "badges" / "banner.gif"
+ok("animated GIF banner exists", banner_p.is_file())
+if banner_p.is_file():
+    gif = banner_p.read_bytes()
+    ok("banner is a GIF89a image", gif[:6] in (b"GIF89a", b"GIF87a"))
+    ok("banner is 1200x320",
+       len(gif) >= 10 and int.from_bytes(gif[6:8], "little") == 1200
+       and int.from_bytes(gif[8:10], "little") == 320)
+    ok("banner loops forever (NETSCAPE2.0)", b"NETSCAPE2.0" in gif)
+    ok("banner is lightweight (<1.5 MB)", 0 < len(gif) < 1_500_000, f"{len(gif)} bytes")
+ok("stale neon banner.svg removed", not (ROOT / ".github" / "badges" / "banner.svg").exists())
+
+badge_files = ["license.svg", "agents.svg", "node.svg",
                "platforms.svg", "prs.svg", "stages.svg", "docs.svg"]
 for b in badge_files:
     p = ROOT / ".github" / "badges" / b
@@ -302,14 +322,12 @@ for b in badge_files:
             ok(f"badge SVG is valid XML: {b}", True)
         except ET.ParseError as e:
             ok(f"badge SVG is valid XML: {b}", False, str(e))
-        btxt = p.read_text(encoding="utf-8", errors="replace")
-        if b != "banner.svg":
-            ok(f"badge uses label icon instead of dot: {b}",
-               'class="icon"' in btxt and '<circle cx="23" cy="22" r="4"' not in btxt)
+        check_warp_badge(p.read_text(encoding="utf-8", errors="replace"), b, "static")
 readme_all = read("README.md")
-ok("README uses futuristic banner", "badges/banner.svg" in readme_all)
+ok("README uses animated GIF banner", "badges/banner.gif" in readme_all)
+ok("README has no stale banner.svg reference", "badges/banner.svg" not in readme_all)
 ok("README links all custom badges",
-   all(f"badges/{b}" in readme_all for b in badge_files if b != "banner.svg"))
+   all(f"badges/{b}" in readme_all for b in badge_files))
 ok("README has expanded badge set", readme_all.count("<img src=") >= 14)
 dynamic_badges = ["ci.svg", "codeql.svg", "release.svg", "stars.svg",
                   "forks.svg", "issues.svg", "commit.svg", "contributors.svg"]
@@ -322,15 +340,13 @@ for b in dynamic_badges:
             ok(f"dynamic badge SVG is valid XML: {b}", True)
         except ET.ParseError as e:
             ok(f"dynamic badge SVG is valid XML: {b}", False, str(e))
-        btxt = p.read_text(encoding="utf-8", errors="replace")
-        ok(f"dynamic badge uses label icon instead of dot: {b}",
-           'class="icon"' in btxt and '<circle cx="23" cy="22" r="4"' not in btxt)
+        check_warp_badge(p.read_text(encoding="utf-8", errors="replace"), b, "dynamic")
 ok("README uses custom dynamic badges from main",
    all(f"badges/{b}" in readme_all for b in dynamic_badges))
 ok("README has no badge URLs on another branch",
-   "councilprime/badges/" not in readme_all)
+   "quorum/badges/" not in readme_all)
 ok("README uses renamed repository URLs",
-   "Beso1227/councilprime" in readme_all and "Beso1227/project-counsel" not in readme_all)
+   "Beso1227/quorum" in readme_all and "github.com/Beso1227/quorum" in readme_all)
 ok("README has no third-party shields.io images", "img.shields.io" not in readme_all)
 render_script = ROOT / ".github" / "scripts" / "render_badges.py"
 ok("dynamic badge renderer exists", render_script.is_file())
@@ -351,8 +367,8 @@ if render_script.is_file():
     ok("dynamic badge renderer self-test passes", proc.returncode == 0,
        (proc.stderr or proc.stdout).strip()[:200])
     src = render_script.read_text(encoding="utf-8", errors="replace")
-    ok("dynamic badge renderer matches ember pill design",
-       'rx="13"' in src and "#1D1510" in src and "linearGradient" in src)
+    ok("dynamic badge renderer matches Warp plate design",
+       'rx="4"' in src and 'CARBON = "#2b2622"' in src and "<linearGradient" not in src)
     ok("dynamic badge renderer uses label icons",
        'class="icon"' in src and "ICONS" in src and '<circle cx="23" cy="22" r="4" fill="{dot}"/>' not in src)
 sp_svg = ROOT / ".github" / "badges" / "social-preview.svg"

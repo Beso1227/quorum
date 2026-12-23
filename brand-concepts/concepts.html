@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quorum → New identity directions</title>
+<style>
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); }
+  @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/dm-mono-400.woff2") format("woff2"); }
+  @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/dm-mono-500.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); }
+
+  :root {
+    --paper: #f4f0e8;
+    --carbon: #2b2622;
+    --card: #322c28;
+    --card-raised: #37302b;
+    --hairline: #443d37;
+    --line: #514942;
+    --cream: #f7f5f0;
+    --cream-2: #dad2c1;
+    --cream-3: #c9c0ad;
+    --mute: #aea69c;
+    --mute-2: #8d857b;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 50% -8%, rgba(247, 245, 240, 0.055), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgba(247, 245, 240, 0.05) 1px, transparent 1.2px) 0 0 / 26px 26px,
+      #221e1b;
+    color: var(--cream);
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-width: 1240px;
+  }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+  .mono { font-family: "DM Mono", ui-monospace, monospace; }
+  .muted { color: var(--cream-3); }
+
+  .sheet {
+    width: 1320px;
+    margin: 28px auto 32px;
+    background: var(--carbon);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 36px;
+    border-bottom: 1px solid var(--hairline);
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .topbar .dot { display: inline-block; width: 5px; height: 5px; border-radius: 1px; background: rgba(247,245,240,0.55); margin-right: 9px; vertical-align: 1px; }
+
+  .intro { padding: 42px 36px 34px; display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: end; border-bottom: 1px solid var(--hairline); }
+  .eyebrow { margin: 0 0 16px; font-family: "DM Mono", monospace; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); }
+  .intro h1 { margin: 0; font-size: 54px; line-height: 1.02; font-weight: 400; letter-spacing: -0.035em; color: var(--cream); }
+  .intro h1 .serif { font-size: 1.06em; color: var(--cream-2); }
+  .intro p { margin: 0 0 4px; color: var(--cream-3); font-size: 14px; line-height: 1.65; }
+  .intro .rule { width: 48px; height: 1px; background: var(--line); margin-bottom: 16px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 26px 36px 30px; }
+  .card {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 22px 22px 18px;
+  }
+  .card.chosen { background: var(--card-raised); border-color: #6b6157; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+  .index { font-family: "DM Mono", monospace; font-size: 10.5px; letter-spacing: 0.16em; color: var(--mute); }
+  .badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(247,245,240,0.26); border-radius: 2px; padding: 4px 7px; font-family: "DM Mono", monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cream); }
+  .badge .pip { width: 5px; height: 5px; border-radius: 1px; background: var(--cream); }
+  .badge.quiet { border-color: var(--line); color: var(--mute); }
+  .badge.quiet .pip { background: var(--mute-2); }
+
+  .lockup { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+  .mark-72 { width: 64px; height: 64px; flex: none; }
+  .mark-72 svg { display: block; width: 100%; height: 100%; }
+  .name { margin: 0; font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -0.035em; color: var(--cream); }
+  .descriptor { margin: 9px 0 0; font-family: "DM Mono", monospace; font-size: 9.5px; line-height: 1.5; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mute); }
+
+  .why { margin: 20px 0 0; color: var(--cream-3); font-size: 13.5px; line-height: 1.62; min-height: 88px; }
+  .why strong { color: var(--cream-2); font-weight: 500; }
+
+  .label { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; font-family: "DM Mono", monospace; font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute-2); }
+  .label::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+
+  .mock { border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+  .mock + .label { margin-top: 16px; }
+  .mock-bar { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 13px; }
+  .mock-bar.dark { background: #2b2622; }
+  .mock-bar.light { background: #f4f0e8; }
+  .mock-brand { display: flex; align-items: center; gap: 8px; }
+  .mock-brand .mark { width: 24px; height: 24px; }
+  .mock-brand .mark svg { display: block; width: 100%; height: 100%; }
+  .mock-word { font-size: 13px; font-weight: 500; letter-spacing: -0.02em; }
+  .dark .mock-word { color: var(--cream); }
+  .light .mock-word { color: var(--carbon); }
+  .mock-links { display: flex; align-items: center; gap: 10px; font-family: "DM Mono", monospace; font-size: 8.5px; letter-spacing: 0.13em; text-transform: uppercase; }
+  .dark .mock-links { color: var(--mute); }
+  .light .mock-links { color: #6b6259; }
+  .mock-links .ring { width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 999px; opacity: 0.55; }
+
+  .scale-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .scale-group { display: flex; align-items: flex-end; gap: 9px; padding: 9px 11px; border-radius: 4px; }
+  .scale-group.dark { background: #26211e; border: 1px solid var(--hairline); }
+  .scale-group.light { background: var(--paper); border: 1px solid #ddd5c8; }
+  .scale-group svg { display: block; }
+  .scale-cap { margin-left: auto; font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-2); }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--hairline); font-family: "DM Mono", monospace; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--mute-2); }
+  .foot b { color: var(--cream-3); font-weight: 500; }
+
+  .footer { border-top: 1px solid var(--hairline); padding: 22px 36px 24px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .palette { display: flex; align-items: center; gap: 0; border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+  .swatch { width: 84px; padding: 10px 10px 8px; font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: 0.08em; line-height: 1.55; }
+  .swatch span { display: block; opacity: 0.72; }
+  .note { max-width: 580px; margin: 0; text-align: right; font-size: 12px; line-height: 1.55; color: var(--mute); }
+  .note b { color: var(--cream-2); font-weight: 500; }
+  .type-sample { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+  .type-sample .t1 { font-size: 17px; font-weight: 500; letter-spacing: -0.025em; color: var(--cream); }
+  .type-sample .t2 { font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+  .type-sample .t3 { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 20px; color: var(--cream-2); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="topbar">
+    <span><span class="dot"></span>Identity study · Quorum rebrand</span>
+    <span>Warp system · warm dark #2b2622 · off-white #f7f5f0 · no chromatic accent</span>
+  </header>
+
+  <section class="intro">
+    <div>
+      <p class="eyebrow">New name + mark for the review board</p>
+      <h1>Quiet confidence,<br /><span class="serif">made measurable.</span></h1>
+    </div>
+    <div>
+      <div class="rule"></div>
+      <p>The old crest is a glowing ember helmet. The site is now an editorial, hairline-led Warp surface, so the identity should follow: restrained wordmarks, compact geometric marks, warm neutrals, nothing shouting.</p>
+      <p style="margin-top:12px">Three directions below. <b style="color:var(--cream-2);font-weight:500">01 / Quorum is the recommendation</b> — the clearest match for what the skill actually does.</p>
+    </div>
+  </section>
+
+  <section class="cards">
+    <!-- 01 QUORUM -->
+    <article class="card chosen">
+      <div class="card-top">
+        <span class="index">01</span>
+        <span class="badge"><span class="pip"></span>Recommended</span>
+      </div>
+      <div class="lockup">
+        <span class="mark-72">
+          <svg viewBox="0 0 48 48" aria-label="Quorum mark" role="img">
+            <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+            <rect x="10" y="10" width="6" height="6" rx="1" fill="#f7f5f0"/>
+            <rect x="21" y="21" width="6" height="6" rx="1" fill="#f7f5f0"/>
+            <rect x="32" y="32" width="6" height="6" rx="1" fill="#f7f5f0"/>
+            <rect x="32.5" y="10.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45"/>
+            <rect x="10.5" y="32.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45"/>
+          </svg>
+        </span>
+        <div>
+          <h2 class="name">Quorum</h2>
+          <p class="descriptor">AI engineering<br />review board</p>
+        </div>
+      </div>
+      <p class="why"><strong>A quorum is the number of members needed to decide.</strong> The skill convenes specialist reviewers, puts every finding on the record and stops at an approval gate before anything changes. The mark is five seats — three filled, a majority reached. It is short, neutral, already part of the product's vocabulary, and sounds at home beside Inter and DM Mono.</p>
+
+      <p class="label">In the header</p>
+      <div class="mock">
+        <div class="mock-bar dark">
+          <span class="mock-brand">
+            <span class="mark"><svg viewBox="0 0 48 48"><use href="#q-mark" /></svg></span>
+            <span class="mock-word">Quorum</span>
+          </span>
+          <span class="mock-links"><span>GitHub</span><span class="ring"></span></span>
+        </div>
+        <div class="mock-bar light" style="border-top:1px solid #ddd5c8">
+          <span class="mock-brand">
+            <span class="mark"><svg viewBox="0 0 48 48"><use href="#q-mark" /></svg></span>
+            <span class="mock-word">Quorum</span>
+          </span>
+          <span class="mock-links"><span>GitHub</span><span class="ring"></span></span>
+        </div>
+      </div>
+
+      <p class="label" style="margin-top:16px">Icon scale</p>
+      <div class="scale-row">
+        <span class="scale-group dark">
+          <svg width="32" height="32" viewBox="0 0 48 48"><use href="#q-mark" /></svg>
+          <svg width="24" height="24" viewBox="0 0 48 48"><use href="#q-mark" /></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><use href="#q-mark" /></svg>
+        </span>
+        <span class="scale-group light">
+          <svg width="32" height="32" viewBox="0 0 48 48"><use href="#q-mark" /></svg>
+          <svg width="24" height="24" viewBox="0 0 48 48"><use href="#q-mark" /></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><use href="#q-mark" /></svg>
+        </span>
+      </div>
+
+      <div class="foot"><span>CLI · <b>quorum</b></span><span>Approval gates</span></div>
+    </article>
+
+    <!-- 02 ASSAY -->
+    <article class="card">
+      <div class="card-top">
+        <span class="index">02</span>
+        <span class="badge quiet"><span class="pip"></span>Distinctive</span>
+      </div>
+      <div class="lockup">
+        <span class="mark-72">
+          <svg viewBox="0 0 48 48" aria-label="Assay mark" role="img">
+            <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+            <polygon points="24,10 38,24 24,38 10,24" fill="none" stroke="#f7f5f0" stroke-width="1.5"/>
+            <polygon points="11.1,24 36.9,24 24,36.9" fill="#f7f5f0"/>
+          </svg>
+        </span>
+        <div>
+          <h2 class="name">Assay</h2>
+          <p class="descriptor">AI engineering<br />review board</p>
+        </div>
+      </div>
+      <p class="why"><strong>An assay is a controlled test to find what something is really made of.</strong> It fits the read-only audit, the evidence standard and the honest 0–10 score: measure first, change only on approval. The half-filled diamond is a sample split down the middle — precision without decoration. More distinctive than Quorum, slightly more oblique.</p>
+
+      <p class="label">In the header</p>
+      <div class="mock">
+        <div class="mock-bar dark">
+          <span class="mock-brand">
+            <span class="mark"><svg viewBox="0 0 48 48"><use href="#a-mark" /></svg></span>
+            <span class="mock-word">Assay</span>
+          </span>
+          <span class="mock-links"><span>GitHub</span><span class="ring"></span></span>
+        </div>
+        <div class="mock-bar light" style="border-top:1px solid #ddd5c8">
+          <span class="mock-brand">
+            <span class="mark"><svg viewBox="0 0 48 48"><use href="#a-mark" /></svg></span>
+            <span class="mock-word">Assay</span>
+          </span>
+          <span class="mock-links"><span>GitHub</span><span class="ring"></span></span>
+        </div>
+      </div>
+
+      <p class="label" style="margin-top:16px">Icon scale</p>
+      <div class="scale-row">
+        <span class="scale-group dark">
+          <svg width="32" height="32" viewBox="0 0 48 48"><use href="#a-mark" /></svg>
+          <svg width="24" height="24" viewBox="0 0 48 48"><use href="#a-mark" /></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><use href="#a-mark" /></svg>
+        </span>
+        <span class="scale-group light">
+          <svg width="32" height="32" viewBox="0 0 48 48"><use href="#a-mark" /></svg>
+          <svg width="24" height="24" viewBox="0 0 48 48"><use href="#a-mark" /></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><use href="#a-mark" /></svg>
+        </span>
+      </div>
+
+      <div class="foot"><span>CLI · <b>assay</b></span><span>Evidence first</span></div>
+    </article>
+
+    <!-- 03 RUBRIC -->
+    <article class="card">
+      <div class="card-top">
+        <span class="index">03</span>
+        <span class="badge quiet"><span class="pip"></span>Closest to scoring</span>
+      </div>
+      <div class="lockup">
+        <span class="mark-72">
+          <svg viewBox="0 0 48 48" aria-label="Rubric mark" role="img">
+            <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+            <g fill="none" stroke="#f7f5f0" stroke-opacity="0.42" stroke-width="1">
+              <rect x="14.5" y="10.5" width="8" height="8" rx="1.25"/>
+              <rect x="25.5" y="10.5" width="8" height="8" rx="1.25"/>
+              <rect x="14.5" y="20.5" width="8" height="8" rx="1.25"/>
+              <rect x="25.5" y="20.5" width="8" height="8" rx="1.25"/>
+              <rect x="14.5" y="30.5" width="8" height="8" rx="1.25"/>
+            </g>
+            <rect x="25.5" y="30.5" width="8" height="8" rx="1.25" fill="#f7f5f0"/>
+          </svg>
+        </span>
+        <div>
+          <h2 class="name">Rubric</h2>
+          <p class="descriptor">AI engineering<br />review board</p>
+        </div>
+      </div>
+      <p class="why"><strong>A rubric is the instrument that makes a score mean something.</strong> Six hairline cells stand for the six engineering pillars; the one solid cell is the score that has been earned. It is the most literal match for the scoring page and the most editorial of the three. It leans assessment rather than review board, so the mark carries more weight.</p>
+
+      <p class="label">In the header</p>
+      <div class="mock">
+        <div class="mock-bar dark">
+          <span class="mock-brand">
+            <span class="mark"><svg viewBox="0 0 48 48"><use href="#r-mark" /></svg></span>
+            <span class="mock-word">Rubric</span>
+          </span>
+          <span class="mock-links"><span>GitHub</span><span class="ring"></span></span>
+        </div>
+        <div class="mock-bar light" style="border-top:1px solid #ddd5c8">
+          <span class="mock-brand">
+            <span class="mark"><svg viewBox="0 0 48 48"><use href="#r-mark" /></svg></span>
+            <span class="mock-word">Rubric</span>
+          </span>
+          <span class="mock-links"><span>GitHub</span><span class="ring"></span></span>
+        </div>
+      </div>
+
+      <p class="label" style="margin-top:16px">Icon scale</p>
+      <div class="scale-row">
+        <span class="scale-group dark">
+          <svg width="32" height="32" viewBox="0 0 48 48"><use href="#r-mark" /></svg>
+          <svg width="24" height="24" viewBox="0 0 48 48"><use href="#r-mark" /></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><use href="#r-mark" /></svg>
+        </span>
+        <span class="scale-group light">
+          <svg width="32" height="32" viewBox="0 0 48 48"><use href="#r-mark" /></svg>
+          <svg width="24" height="24" viewBox="0 0 48 48"><use href="#r-mark" /></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><use href="#r-mark" /></svg>
+        </span>
+      </div>
+
+      <div class="foot"><span>CLI · <b>rubric</b></span><span>Honest scores</span></div>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <div class="type-sample">
+        <span class="t1">Quorum</span>
+        <span class="t2">DM Mono · labels</span>
+        <span class="t3">Evidence, not claims.</span>
+      </div>
+      <div class="palette">
+        <div class="swatch" style="background:#2b2622;color:#f7f5f0">#2b2622<span>Warm carbon</span></div>
+        <div class="swatch" style="background:#f7f5f0;color:#2b2622">#f7f5f0<span>Off-white</span></div>
+        <div class="swatch" style="background:#c9c0ad;color:#2b2622">#c9c0ad<span>Body</span></div>
+        <div class="swatch" style="background:#f4f0e8;color:#2b2622">#f4f0e8<span>Paper</span></div>
+        <div class="swatch" style="background:#514942;color:#f7f5f0">#514942<span>Hairline</span></div>
+      </div>
+    </div>
+    <p class="note"><b>Direction only.</b> The site, CLI, package name, install paths and repository links still use Quorum / quorum. Nothing is renamed until you pick a direction — then the new mark, favicon, wordmark and name can be rolled out together.</p>
+  </footer>
+</main>
+
+<!-- Shared mark symbols for the mockups -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="q-mark">
+      <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+      <rect x="10" y="10" width="6" height="6" rx="1" fill="#f7f5f0"/>
+      <rect x="21" y="21" width="6" height="6" rx="1" fill="#f7f5f0"/>
+      <rect x="32" y="32" width="6" height="6" rx="1" fill="#f7f5f0"/>
+      <rect x="32.5" y="10.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45"/>
+      <rect x="10.5" y="32.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45"/>
+    </g>
+    <g id="a-mark">
+      <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+      <polygon points="24,10 38,24 24,38 10,24" fill="none" stroke="#f7f5f0" stroke-width="1.5"/>
+      <polygon points="11.1,24 36.9,24 24,36.9" fill="#f7f5f0"/>
+    </g>
+    <g id="r-mark">
+      <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+      <g fill="none" stroke="#f7f5f0" stroke-opacity="0.42" stroke-width="1">
+        <rect x="14.5" y="10.5" width="8" height="8" rx="1.25"/>
+        <rect x="25.5" y="10.5" width="8" height="8" rx="1.25"/>
+        <rect x="14.5" y="20.5" width="8" height="8" rx="1.25"/>
+        <rect x="25.5" y="20.5" width="8" height="8" rx="1.25"/>
+        <rect x="14.5" y="30.5" width="8" height="8" rx="1.25"/>
+      </g>
+      <rect x="25.5" y="30.5" width="8" height="8" rx="1.25" fill="#f7f5f0"/>
+    </g>
+  </defs>
+</svg>
+</body>
+</html>

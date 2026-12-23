@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Assay mark">
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+  <polygon points="24,10 38,24 24,38 10,24" fill="none" stroke="#f7f5f0" stroke-width="1.5"/>
+  <polygon points="11.1,24 36.9,24 24,36.9" fill="#f7f5f0"/>
+</svg>

@@ -52,11 +52,11 @@ env/
 *.tmp
 .cache/
 tmp/
-.cp-state/
+.quorum-state/
 
-# CouncilPrime installer artifacts and local test installs
-*.cp-bak.*
-.cp-manifest.json
+# Quorum installer artifacts and local test installs
+*.quorum-bak.*
+.quorum-manifest.json
 .opencode/
 .codex/
 .claude/
@@ -67,3 +67,19 @@ tmp/
 .roo/
 .agents/
 .github/skills/
+
+# Website static export build output and local previews
+website/node_modules/
+website/.next/
+website/out/
+website/next-env.d.ts
+website/*.tsbuildinfo
+website/.env
+website/.env.*
+!website/.env.example
+.preview/
+
+# Test / audit artifacts
+.lighthouseci/
+playwright-report/
+test-results/

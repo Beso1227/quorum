@@ -37,8 +37,8 @@ jobs:
 
       - name: CLI syntax and version
         run: |
-          node --check bin/councilprime.js
-          node bin/councilprime.js --version
+          node --check bin/quorum.js
+          node bin/quorum.js --version
 
       - name: Package dry run
         run: npm pack --dry-run
@@ -93,43 +93,43 @@ jobs:
           tmp="$(mktemp -d)"
           export HOME="$tmp/home"
           mkdir -p "$HOME" "$tmp/proj"
-          node bin/councilprime.js --local --agent opencode --companions none --yes --project "$tmp/proj"
-          test -f "$tmp/proj/.opencode/skills/councilprime/SKILL.md"
-          test -f "$tmp/proj/.opencode/skills/councilprime/.cp-manifest.json"
-          node bin/councilprime.js --status --local --offline --project "$tmp/proj"
-          node bin/councilprime.js --update --local --agent opencode --companions none --yes --project "$tmp/proj"
-          node bin/councilprime.js --rollback --local --agent opencode --yes --project "$tmp/proj"
-          node bin/councilprime.js --uninstall --local --agent opencode --yes --project "$tmp/proj"
-          test ! -e "$tmp/proj/.opencode/skills/councilprime"
+          node bin/quorum.js --local --agent opencode --companions none --yes --project "$tmp/proj"
+          test -f "$tmp/proj/.opencode/skills/quorum/SKILL.md"
+          test -f "$tmp/proj/.opencode/skills/quorum/.quorum-manifest.json"
+          node bin/quorum.js --status --local --offline --project "$tmp/proj"
+          node bin/quorum.js --update --local --agent opencode --companions none --yes --project "$tmp/proj"
+          node bin/quorum.js --rollback --local --agent opencode --yes --project "$tmp/proj"
+          node bin/quorum.js --uninstall --local --agent opencode --yes --project "$tmp/proj"
+          test ! -e "$tmp/proj/.opencode/skills/quorum"
           # Generic fallback id for any unlisted agent.
-          node bin/councilprime.js --local --agent my-custom-agent --companions none --yes --project "$tmp/proj"
-          test -f "$tmp/proj/.agents/my-custom-agent/councilprime/SKILL.md"
-          node bin/councilprime.js --uninstall --local --agent my-custom-agent --yes --project "$tmp/proj"
-          test ! -e "$tmp/proj/.agents/my-custom-agent/councilprime"
+          node bin/quorum.js --local --agent my-custom-agent --companions none --yes --project "$tmp/proj"
+          test -f "$tmp/proj/.agents/my-custom-agent/quorum/SKILL.md"
+          node bin/quorum.js --uninstall --local --agent my-custom-agent --yes --project "$tmp/proj"
+          test ! -e "$tmp/proj/.agents/my-custom-agent/quorum"
           # --dest installs into any CLI agent's exact directory for named agents.
-          dest="$tmp/proj/.custom-cli/skills/councilprime"
-          node bin/councilprime.js --local --agent opencode --dest "$dest" --companions none --yes --project "$tmp/proj"
+          dest="$tmp/proj/.custom-cli/skills/quorum"
+          node bin/quorum.js --local --agent opencode --dest "$dest" --companions none --yes --project "$tmp/proj"
           test -f "$dest/SKILL.md"
-          test ! -e "$tmp/proj/.opencode/skills/councilprime"
-          node bin/councilprime.js --status --local --agent opencode --dest "$dest" --offline --project "$tmp/proj"
-          node bin/councilprime.js --update --local --agent opencode --dest "$dest" --companions none --yes --project "$tmp/proj"
-          node bin/councilprime.js --rollback --local --agent opencode --dest "$dest" --yes --project "$tmp/proj"
-          node bin/councilprime.js --uninstall --local --agent opencode --dest "$dest" --yes --project "$tmp/proj"
+          test ! -e "$tmp/proj/.opencode/skills/quorum"
+          node bin/quorum.js --status --local --agent opencode --dest "$dest" --offline --project "$tmp/proj"
+          node bin/quorum.js --update --local --agent opencode --dest "$dest" --companions none --yes --project "$tmp/proj"
+          node bin/quorum.js --rollback --local --agent opencode --dest "$dest" --yes --project "$tmp/proj"
+          node bin/quorum.js --uninstall --local --agent opencode --dest "$dest" --yes --project "$tmp/proj"
           test ! -e "$dest"
           # Global scope plus Codex implicit-invocation config.
-          node bin/councilprime.js --global --agent codex --companions none --yes
-          test -f "$HOME/.codex/skills/councilprime/SKILL.md"
+          node bin/quorum.js --global --agent codex --companions none --yes
+          test -f "$HOME/.codex/skills/quorum/SKILL.md"
           test -f "$HOME/.codex/agents/openai.yaml"
-          node bin/councilprime.js --uninstall --global --agent codex --yes
-          test ! -e "$HOME/.codex/skills/councilprime"
+          node bin/quorum.js --uninstall --global --agent codex --yes
+          test ! -e "$HOME/.codex/skills/quorum"
           test ! -e "$HOME/.codex/agents/openai.yaml"
           # Legacy pre-4.0.0 project-counsel install: listed and removable.
           legacy="$tmp/proj/.opencode/skills/project-counsel"
           mkdir -p "$legacy"
-          sed 's/^name: councilprime$/name: project-counsel/' SKILL.md > "$legacy/SKILL.md"
+          sed 's/^name: quorum$/name: project-counsel/' SKILL.md > "$legacy/SKILL.md"
           printf '{\n  "product": "project-counsel",\n  "version": "3.0.0"\n}\n' > "$legacy/.pc-manifest.json"
-          node bin/councilprime.js --status --local --offline --project "$tmp/proj" | grep -q 'v3.0.0'
-          node bin/councilprime.js --uninstall --local --agent opencode --yes --project "$tmp/proj"
+          node bin/quorum.js --status --local --offline --project "$tmp/proj" | grep -q 'v3.0.0'
+          node bin/quorum.js --uninstall --local --agent opencode --yes --project "$tmp/proj"
           test ! -e "$legacy"
 
       - name: Install, status, update, rollback, uninstall (Windows)
@@ -140,38 +140,38 @@ jobs:
           New-Item -ItemType Directory -Force -Path (Join-Path $tmp 'home'), (Join-Path $tmp 'proj') | Out-Null
           $env:USERPROFILE = Join-Path $tmp 'home'
           $proj = Join-Path $tmp 'proj'
-          node bin/councilprime.js --local --agent opencode --companions none --yes --project $proj
-          if (-not (Test-Path (Join-Path $proj '.opencode\skills\councilprime\SKILL.md'))) { exit 1 }
-          if (-not (Test-Path (Join-Path $proj '.opencode\skills\councilprime\.cp-manifest.json'))) { exit 1 }
-          node bin/councilprime.js --status --local --offline --project $proj
-          node bin/councilprime.js --update --local --agent opencode --companions none --yes --project $proj
-          node bin/councilprime.js --rollback --local --agent opencode --yes --project $proj
-          node bin/councilprime.js --uninstall --local --agent opencode --yes --project $proj
-          if (Test-Path (Join-Path $proj '.opencode\skills\councilprime')) { exit 1 }
-          node bin/councilprime.js --local --agent my-custom-agent --companions none --yes --project $proj
-          if (-not (Test-Path (Join-Path $proj '.agents\my-custom-agent\councilprime\SKILL.md'))) { exit 1 }
-          node bin/councilprime.js --uninstall --local --agent my-custom-agent --yes --project $proj
-          if (Test-Path (Join-Path $proj '.agents\my-custom-agent\councilprime')) { exit 1 }
-          $dest = Join-Path $proj '.custom-cli\skills\councilprime'
-          node bin/councilprime.js --local --agent opencode --dest $dest --companions none --yes --project $proj
+          node bin/quorum.js --local --agent opencode --companions none --yes --project $proj
+          if (-not (Test-Path (Join-Path $proj '.opencode\skills\quorum\SKILL.md'))) { exit 1 }
+          if (-not (Test-Path (Join-Path $proj '.opencode\skills\quorum\.quorum-manifest.json'))) { exit 1 }
+          node bin/quorum.js --status --local --offline --project $proj
+          node bin/quorum.js --update --local --agent opencode --companions none --yes --project $proj
+          node bin/quorum.js --rollback --local --agent opencode --yes --project $proj
+          node bin/quorum.js --uninstall --local --agent opencode --yes --project $proj
+          if (Test-Path (Join-Path $proj '.opencode\skills\quorum')) { exit 1 }
+          node bin/quorum.js --local --agent my-custom-agent --companions none --yes --project $proj
+          if (-not (Test-Path (Join-Path $proj '.agents\my-custom-agent\quorum\SKILL.md'))) { exit 1 }
+          node bin/quorum.js --uninstall --local --agent my-custom-agent --yes --project $proj
+          if (Test-Path (Join-Path $proj '.agents\my-custom-agent\quorum')) { exit 1 }
+          $dest = Join-Path $proj '.custom-cli\skills\quorum'
+          node bin/quorum.js --local --agent opencode --dest $dest --companions none --yes --project $proj
           if (-not (Test-Path (Join-Path $dest 'SKILL.md'))) { exit 1 }
-          if (Test-Path (Join-Path $proj '.opencode\skills\councilprime')) { exit 1 }
-          node bin/councilprime.js --status --local --agent opencode --dest $dest --offline --project $proj
-          node bin/councilprime.js --update --local --agent opencode --dest $dest --companions none --yes --project $proj
-          node bin/councilprime.js --rollback --local --agent opencode --dest $dest --yes --project $proj
-          node bin/councilprime.js --uninstall --local --agent opencode --dest $dest --yes --project $proj
+          if (Test-Path (Join-Path $proj '.opencode\skills\quorum')) { exit 1 }
+          node bin/quorum.js --status --local --agent opencode --dest $dest --offline --project $proj
+          node bin/quorum.js --update --local --agent opencode --dest $dest --companions none --yes --project $proj
+          node bin/quorum.js --rollback --local --agent opencode --dest $dest --yes --project $proj
+          node bin/quorum.js --uninstall --local --agent opencode --dest $dest --yes --project $proj
           if (Test-Path $dest) { exit 1 }
-          node bin/councilprime.js --global --agent claude-code --companions none --yes
-          if (-not (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\councilprime\SKILL.md'))) { exit 1 }
-          node bin/councilprime.js --uninstall --global --agent claude-code --yes
-          if (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\councilprime')) { exit 1 }
+          node bin/quorum.js --global --agent claude-code --companions none --yes
+          if (-not (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\quorum\SKILL.md'))) { exit 1 }
+          node bin/quorum.js --uninstall --global --agent claude-code --yes
+          if (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\quorum')) { exit 1 }
           # Legacy pre-4.0.0 project-counsel install: listed and removable.
           $legacy = Join-Path $proj '.opencode\skills\project-counsel'
           New-Item -ItemType Directory -Force -Path $legacy | Out-Null
-          (Get-Content SKILL.md) -replace '^name: councilprime$', 'name: project-counsel' | Set-Content (Join-Path $legacy 'SKILL.md') -Encoding ascii
+          (Get-Content SKILL.md) -replace '^name: quorum$', 'name: project-counsel' | Set-Content (Join-Path $legacy 'SKILL.md') -Encoding ascii
           Set-Content -Path (Join-Path $legacy '.pc-manifest.json') -Value "{`n  `"product`": `"project-counsel`",`n  `"version`": `"3.0.0`"`n}" -Encoding ascii
-          node bin/councilprime.js --status --local --offline --project $proj
-          node bin/councilprime.js --uninstall --local --agent opencode --yes --project $proj
+          node bin/quorum.js --status --local --offline --project $proj
+          node bin/quorum.js --uninstall --local --agent opencode --yes --project $proj
           if (Test-Path $legacy) { exit 1 }
 
       - name: PowerShell 7 installer smoke (Linux / macOS)
@@ -185,7 +185,7 @@ jobs:
           $proj = Join-Path $tmp 'proj'
           & pwsh -NoProfile -File install/install.ps1 -Local -Agent codex -Companions none -Yes -Project $proj
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          if (-not (Test-Path (Join-Path $proj '.codex/skills/councilprime/SKILL.md'))) { exit 1 }
+          if (-not (Test-Path (Join-Path $proj '.codex/skills/quorum/SKILL.md'))) { exit 1 }
           if (-not (Test-Path (Join-Path $proj '.codex/agents/openai.yaml'))) { exit 1 }
           & pwsh -NoProfile -File install/install.ps1 -Update -Local -Agent codex -Companions none -Yes -Project $proj
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -193,13 +193,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           & pwsh -NoProfile -File install/install.ps1 -Uninstall -Local -Agent codex -Yes -Project $proj
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          if (Test-Path (Join-Path $proj '.codex/skills/councilprime')) { exit 1 }
+          if (Test-Path (Join-Path $proj '.codex/skills/quorum')) { exit 1 }
           if (Test-Path (Join-Path $proj '.codex/agents/openai.yaml')) { exit 1 }
-          $dest = Join-Path $proj '.custom-cli/skills/councilprime'
+          $dest = Join-Path $proj '.custom-cli/skills/quorum'
           & pwsh -NoProfile -File install/install.ps1 -Local -Agent my.cli-agent -Dest $dest -Companions none -Yes -Project $proj
           if ($LASTEXITCODE -ne 0) { exit 1 }
           if (-not (Test-Path (Join-Path $dest 'SKILL.md'))) { exit 1 }
-          if (Test-Path (Join-Path $proj '.agents/my.cli-agent/councilprime')) { exit 1 }
+          if (Test-Path (Join-Path $proj '.agents/my.cli-agent/quorum')) { exit 1 }
           & pwsh -NoProfile -File install/install.ps1 -Update -Local -Agent my.cli-agent -Dest $dest -Companions none -Yes -Project $proj
           if ($LASTEXITCODE -ne 0) { exit 1 }
           & pwsh -NoProfile -File install/install.ps1 -Rollback -Local -Agent my.cli-agent -Dest $dest -Yes -Project $proj

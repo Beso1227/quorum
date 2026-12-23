@@ -1,14 +1,21 @@
 # Changelog
 
-All notable changes to CouncilPrime are documented here.
+All notable changes to Quorum are documented here.
 
 ## 4.0.0
 
-- Renamed the project and skill from **Project Counsel** to **CouncilPrime**:
-  GitHub repository `Beso1227/councilprime`, npm package and CLI `councilprime`
-  (`npx councilprime`), skill id `councilprime`, skill directories
-  `.../skills/councilprime`, manifest `.cp-manifest.json`, backups under
-  `~/.councilprime/backups/`, and traceability IDs `CP-F/P/T/U/V/R`.
+- Renamed the project and skill to **Quorum**: GitHub repository
+  `Beso1227/quorum`, npm package and CLI `quorum` (`npx quorum`), skill id
+  `quorum`, skill directories `.../skills/quorum`, manifest
+  `.quorum-manifest.json`, backups under `~/.quorum/backups/`, and
+  traceability IDs `Q-F/P/T/U/V/R`.
+- New Quorum identity in the Warp design system: five-seat mark (three filled,
+  a majority), warm-carbon and off-white palette, tight radii and hairlines;
+  website, icons, social preview, README wording, install commands and site
+  URLs all use the Quorum name.
+- Added an animated 1200x320 GIF README banner (`banner.gif`) that steps
+  through the five-stage review pipeline and settles on **Quorum reached**;
+  its HTML source and deterministic frame renderer live in `brand-concepts/`.
 - Legacy cleanup: `--status` and `--uninstall` still discover pre-4.0.0
   `project-counsel` installs, the replacement/rollback guards accept their
   `name: project-counsel` frontmatter and `.pc-manifest.json`, Codex config
@@ -30,13 +37,15 @@ All notable changes to CouncilPrime are documented here.
   installs into an exact custom directory for named or unlisted agents across
   install, update, status, rollback, and uninstall. Destructive operations
   refuse to replace or remove directories whose `SKILL.md` is not
-  CouncilPrime's.
+  Quorum's.
 - CI now runs installer smoke tests on `ubuntu-latest`, `macos-15`, and
   `windows-latest`, PowerShell 7 installer smoke on Linux/macOS, and PowerShell
   syntax checks on all three OSes.
-- README badges now show a small neon label icon (robot, globe, terminal,
+- README badges now show a small warm line icon (robot, globe, terminal,
   workflow, shield, tag, star, fork, issue, commit, people, etc.) instead of a
-  plain dot, in both the static SVGs and the dynamic badge renderer.
+  plain dot, on flat Warp plates (warm-carbon fill, hairline border, 4px radius,
+  off-white value, no gradients or neon accents). The static SVGs are generated
+  from the same renderer with `python .github/scripts/render_badges.py --static`.
 - Replaced the tall README workflow diagram with a compact left-to-right flow
   that fits in far less vertical space while keeping the three gated stages,
   scope selector, and re-audit visible.
@@ -83,11 +92,11 @@ All notable changes to CouncilPrime are documented here.
 
 ## 1.1.0
 
-- Explicit update system: per-install `.cp-manifest.json`, `--status`,
+- Explicit update system: per-install `.quorum-manifest.json`, `--status`,
   `--check-update` (exit 10 when an update is available), `--rollback`,
   `--offline` registry skip, backup pruning (last 3 kept), and update/release
   docs. Installed skills are static snapshots and never self-update in the
-  background. Backups live in `~/.councilprime/backups/`, outside agent
+  background. Backups live in `~/.quorum/backups/`, outside agent
   skill directories, so hosts cannot discover them as duplicate skills.
 - Compact staged audit selector: mode -> 8-category multi-select (OpenCode
   `question` with `multiple: true`) -> optional subarea fine-tune, with a short
@@ -116,4 +125,4 @@ Initial complete release.
   matrix marking host activation as unverified until tested.
 - README, installation guide, architecture, LICENSE, version.
 - npm package with a cross-platform CLI wrapper; supported install method is
-  `npx councilprime`.
+  `npx quorum`.

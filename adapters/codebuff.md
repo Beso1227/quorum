@@ -13,7 +13,7 @@ Repository instruction file (commonly `CODEBUFF.md`) — confirm against current
 Manual / recommendation-based.
 
 ## Installation
-Install with `npx councilprime --agent codebuff ...`. The installer shows the
+Install with `npx quorum --agent codebuff ...`. The installer shows the
 exact destination in its review step before writing anything. Where the host
 has no documented skill directory, a clearly labeled generic fallback is used;
 confirm that path against this host's current documentation before accepting.

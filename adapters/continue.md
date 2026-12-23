@@ -10,10 +10,10 @@ Continue uses project `.continue/` configuration and rules blocks; it is an open
 `.continue/` rules and configuration in the project — confirm against current Continue docs.
 
 ## Activation
-Recommendation-based: add a CouncilPrime routing rule; automatic skill selection depends on host version.
+Recommendation-based: add a Quorum routing rule; automatic skill selection depends on host version.
 
 ## Installation
-Install with `npx councilprime --agent continue ...`. The installer shows the
+Install with `npx quorum --agent continue ...`. The installer shows the
 exact destination in its review step before writing anything. Where the host
 has no documented skill directory, a clearly labeled generic fallback is used;
 confirm that path against this host's current documentation before accepting.

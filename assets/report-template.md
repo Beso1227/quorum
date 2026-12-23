@@ -1,4 +1,4 @@
-# CouncilPrime — Audit Report
+# Quorum — Audit Report
 
 ## 1. Audit Summary
 - Project classification / purpose:
@@ -23,7 +23,7 @@
 ## 4. Architecture and System Assessment
 
 ## 5. Security Assessment
-(Cloudflare Security Audit findings where used + verified PC findings, attributed.)
+(Cloudflare Security Audit findings where used + verified Q findings, attributed.)
 
 ## 6. SEO, AEO, GEO and Discoverability
 
@@ -37,7 +37,7 @@ Deprecated: __  EOL: __  Unverifiable: __
 ## 8. What Is Actually Working Well
 
 ## 9. Critical Issues
-(Per `CP-F-###`: file, evidence, severity, impact, exact fix.)
+(Per `Q-F-###`: file, evidence, severity, impact, exact fix.)
 
 ## 10. High-Leverage Improvements
 

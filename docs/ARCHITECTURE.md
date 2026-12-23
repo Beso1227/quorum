@@ -3,7 +3,7 @@
 One canonical methodology, many thin adapters, two independent companions.
 
 ```
-CouncilPrime/
+Quorum/
 ├── SKILL.md                      # Canonical entry point + self-sufficient core
 ├── README.md LICENSE VERSION CHANGELOG.md
 ├── references/                   # Modular methodology (progressive disclosure)
@@ -22,7 +22,7 @@ CouncilPrime/
 │   ├── planning.md               # Stage 2
 │   ├── implementation.md         # Stage 3
 │   ├── persistent-memory.md
-│   ├── traceability.md           # CP-F/P/T/U/V/R IDs
+│   ├── traceability.md           # Q-F/P/T/U/V/R IDs
 │   └── post-implementation-verification.md
 ├── adapters/                     # 33 named host mappings + generic fallback (34 files)
 │   ├── opencode, codex, claude-code, cursor, windsurf, gemini-cli,
@@ -54,7 +54,7 @@ CouncilPrime/
 - **Companion independence:** Cloudflare Security Audit and Plannotator are
   never rewritten, silently installed, or auto-updated.
 - **Explicit updates:** installed skills are static snapshots with a
-  `.cp-manifest.json`; updates and rollbacks are user-run (`--status`,
+  `.quorum-manifest.json`; updates and rollbacks are user-run (`--status`,
   `--check-update`, `--update`, `--rollback`), never background or
   self-modifying.
 - **Safety gates:** read-only Audit, approval-gated Plan, authorized Build,

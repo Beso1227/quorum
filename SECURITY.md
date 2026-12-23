@@ -16,7 +16,7 @@ through GitHub.
 
 Please include:
 
-- affected CouncilPrime version and installation scope;
+- affected Quorum version and installation scope;
 - affected agent/host and version, if relevant;
 - reproduction steps and impact;
 - any relevant logs or output, with secrets removed.
@@ -26,7 +26,7 @@ public disclosure.
 
 ## Scope
 
-CouncilPrime is a Markdown skill and installer package. It never downloads or
+Quorum is a Markdown skill and installer package. It never downloads or
 executes companion code during installation. Vulnerabilities in companion
 projects (Cloudflare Security Audit, Plannotator) belong to their own
 maintainers.

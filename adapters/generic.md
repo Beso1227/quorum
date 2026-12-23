@@ -5,7 +5,7 @@ separate engineering method.
 
 ## Purpose
 Coverage for any coding agent not listed in `adapters/`, including future
-agents. CouncilPrime is designed to work with any agent that can read
+agents. Quorum is designed to work with any agent that can read
 project instruction files, skills, rules, or context files.
 
 ## Requirements for support
@@ -20,12 +20,12 @@ activation as manual and say so.
 Use a distinct, simple agent id (lowercase letters, digits, `.`, `_`, `-`):
 
 ```bash
-npx councilprime --agent <agent-id> --local --yes
+npx quorum --agent <agent-id> --local --yes
 ```
 
 For an unlisted id the installer uses an explicitly labeled **generic
-fallback** destination (project-local `.agents/<agent-id>/councilprime`, or
-global `<config>/<agent-id>/skills/councilprime`) and prints it in the review
+fallback** destination (project-local `.agents/<agent-id>/quorum`, or
+global `<config>/<agent-id>/skills/quorum`) and prints it in the review
 step. Verify that location against the host's current documentation before
 confirming. Nothing is written until you confirm.
 
@@ -34,8 +34,8 @@ If the host reads a different directory, pass that directory explicitly with
 `--rollback`, and `--uninstall`):
 
 ```bash
-npx councilprime --agent <agent-id> --local \
-  --dest ./.my-cli/skills/councilprime --companions none --yes
+npx quorum --agent <agent-id> --local \
+  --dest ./.my-cli/skills/quorum --companions none --yes
 ```
 
 This lets any CLI agent on Windows, macOS, or Linux receive the skill even when

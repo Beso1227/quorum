@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Quorum animated banner</title>
+<style>
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: block; src: url("fonts/inter-latin.woff2") format("woff2"); }
+  @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/dm-mono-400.woff2") format("woff2"); }
+  @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("fonts/dm-mono-500.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: block; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1200px; height: 320px; overflow: hidden; background: #2b2622; }
+  body { font-family: "Inter", sans-serif; color: #f7f5f0; -webkit-font-smoothing: antialiased; }
+
+  .banner {
+    position: relative;
+    width: 1200px;
+    height: 320px;
+    display: grid;
+    grid-template-columns: 716px 484px;
+    background: #2b2622;
+  }
+
+  /* ---------------- Left: brand + thesis + install command ---------------- */
+  .left {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px 44px 26px 52px;
+    overflow: hidden;
+    background:
+      radial-gradient(640px 320px at 10% -8%, rgba(247, 245, 240, 0.07), transparent 72%),
+      radial-gradient(420px 260px at 92% 110%, rgba(201, 192, 173, 0.05), transparent 72%),
+      radial-gradient(circle at 1px 1px, rgba(247, 245, 240, 0.05) 1px, transparent 1.3px) 0 0 / 26px 26px,
+      #2b2622;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0.165em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+  .pip { width: 5px; height: 5px; border-radius: 1px; background: #c9c0ad; flex: none; }
+
+  .brand { display: flex; align-items: center; gap: 14px; margin-top: 15px; }
+  .tile {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    border: 1px solid #514942;
+    background: #302b27;
+  }
+  .tile svg { display: block; width: 44px; height: 44px; }
+  .word {
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #f7f5f0;
+  }
+  .brand-rule { width: 28px; height: 1px; background: #514942; margin: 0 4px 0 6px; }
+  .brand-desc {
+    font-family: "DM Mono", monospace;
+    font-size: 8.5px;
+    line-height: 1.55;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8f877d;
+  }
+
+  h1 {
+    margin: 14px 0 0;
+    font-size: 35px;
+    line-height: 1.06;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    color: #f7f5f0;
+  }
+  h1 em {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.1em;
+    letter-spacing: -0.012em;
+    color: #dad2c1;
+  }
+
+  .left-foot { display: flex; flex-direction: column; gap: 7px; }
+  .cmd-bar {
+    width: fit-content;
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding: 7px 12px 7px 11px;
+    border: 1px solid #3f3a36;
+    border-radius: 4px;
+    background: rgba(24, 20, 17, 0.42);
+    font-family: "DM Mono", monospace;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: #f7f5f0;
+  }
+  .cmd-bar .dollar { color: #8f877d; }
+  .cmd-note {
+    padding-left: 1px;
+    font-family: "DM Mono", monospace;
+    font-size: 8.5px;
+    line-height: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8f877d;
+  }
+
+  /* ---------------- Right: animated review pipeline ---------------- */
+  .right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 36px 24px 38px;
+    border-left: 1px solid #3f3a36;
+    overflow: hidden;
+    background:
+      radial-gradient(340px 240px at 100% 0%, rgba(247, 245, 240, 0.05), transparent 75%),
+      radial-gradient(circle at 1px 1px, rgba(247, 245, 240, 0.045) 1px, transparent 1.3px) 0 0 / 26px 26px,
+      linear-gradient(165deg, #2f2a26 0%, #231f1c 100%);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 14px;
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+  .status {
+    position: relative;
+    width: 122px;
+    height: 14px;
+    font-family: "DM Mono", monospace;
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #8f877d;
+  }
+  .status span { position: absolute; right: 0; top: 0; white-space: nowrap; }
+  #statusQuorum { color: #f7f5f0; }
+
+  .stages {
+    list-style: none;
+    margin: 9px 0 0;
+    padding: 0;
+    border-bottom: 1px solid rgba(247, 245, 240, 0.10);
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 27px 1fr 136px;
+    align-items: center;
+    height: 38px;
+    padding: 0 9px;
+    margin: 0 -9px;
+    border-top: 1px solid rgba(247, 245, 240, 0.10);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .stage .row-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(247, 245, 240, 0.095), rgba(247, 245, 240, 0.025) 72%, rgba(247, 245, 240, 0));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stage .rail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #f7f5f0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stage .num,
+  .stage .name,
+  .stage .desc { position: relative; z-index: 1; }
+  .stage .num {
+    font-family: "DM Mono", monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    color: #7c746b;
+  }
+  .stage .name {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 22px;
+    letter-spacing: -0.02em;
+    color: #c9c0ad;
+  }
+  .stage .desc {
+    text-align: right;
+    font-family: "DM Mono", monospace;
+    font-size: 8px;
+    line-height: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #6e665e;
+  }
+
+  .panel-foot { display: flex; flex-direction: column; gap: 10px; }
+  .track {
+    position: relative;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(247, 245, 240, 0.13);
+  }
+  .track .fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    border-radius: 1px;
+    background: #f7f5f0;
+  }
+  .track .tick {
+    position: absolute;
+    top: -2px;
+    width: 1px;
+    height: 6px;
+    background: #514942;
+  }
+  .foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "DM Mono", monospace;
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #aea69c;
+  }
+  .foot-left { display: flex; align-items: center; gap: 9px; }
+  .foot-left .rule { width: 24px; height: 1px; background: #6c645c; flex: none; }
+  #stageCounter { color: #dad2c1; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <section class="left">
+    <div>
+      <div class="eyebrow"><span class="pip"></span>Open source&nbsp;&nbsp;·&nbsp;&nbsp;MIT License&nbsp;&nbsp;·&nbsp;&nbsp;Works with any CLI agent</div>
+      <div class="brand">
+        <div class="tile" id="markTile">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <g transform="translate(24 24) scale(1.16) translate(-24 -24)">
+              <rect class="seat" data-seat="0" x="10" y="10" width="6" height="6" rx="1" fill="#f7f5f0"/>
+              <rect class="seat" data-seat="1" x="21" y="21" width="6" height="6" rx="1" fill="#f7f5f0"/>
+              <rect class="seat" data-seat="2" x="32" y="32" width="6" height="6" rx="1" fill="#f7f5f0"/>
+              <rect class="seat-outline" x="32.5" y="10.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45" stroke-width="1"/>
+              <rect class="seat-outline" x="10.5" y="32.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45" stroke-width="1"/>
+            </g>
+          </svg>
+        </div>
+        <div class="word">Quorum</div>
+        <div class="brand-rule"></div>
+        <div class="brand-desc">AI engineering<br />review board</div>
+      </div>
+      <h1>An engineering review board<br />for your <em>AI agent.</em></h1>
+    </div>
+    <div class="left-foot">
+      <div class="cmd-bar"><span class="dollar">$</span><span>npx --yes github:Beso1227/quorum</span></div>
+      <div class="cmd-note">Not on npm yet — runs the installer from GitHub</div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div>
+      <div class="panel-head">
+        <div class="panel-title"><span class="pip"></span>Review pipeline</div>
+        <div class="status">
+          <span id="statusStages">05 stages</span>
+          <span id="statusQuorum">Quorum reached</span>
+        </div>
+      </div>
+      <ol class="stages" id="stages">
+        <li class="stage" data-i="0"><span class="row-fill"></span><span class="rail"></span><span class="num">01</span><span class="name">Scope</span><span class="desc">Choose what to review</span></li>
+        <li class="stage" data-i="1"><span class="row-fill"></span><span class="rail"></span><span class="num">02</span><span class="name">Audit</span><span class="desc">Read-only evidence</span></li>
+        <li class="stage" data-i="2"><span class="row-fill"></span><span class="rail"></span><span class="num">03</span><span class="name">Plan</span><span class="desc">Tasks, tests, rollback</span></li>
+        <li class="stage" data-i="3"><span class="row-fill"></span><span class="rail"></span><span class="num">04</span><span class="name">Build</span><span class="desc">Approved changes only</span></li>
+        <li class="stage" data-i="4"><span class="row-fill"></span><span class="rail"></span><span class="num">05</span><span class="name">Verify</span><span class="desc">Re-audit and rescore</span></li>
+      </ol>
+    </div>
+    <div class="panel-foot">
+      <div class="track" id="track">
+        <div class="tick" style="left:20%"></div>
+        <div class="tick" style="left:40%"></div>
+        <div class="tick" style="left:60%"></div>
+        <div class="tick" style="left:80%"></div>
+        <div class="fill" id="trackFill"></div>
+      </div>
+      <div class="foot-row">
+        <div class="foot-left"><span class="rule"></span>Evidence over claims</div>
+        <div id="stageCounter">01 / 05</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const STAGES = 5;
+  const T0 = 0.25;            // initial hold before the first stage lights
+  const STAGE_DUR = 0.72;     // seconds per stage
+  const COMPLETE = T0 + STAGE_DUR * STAGES; // 3.85s, all stages done
+  const RESET_START = 4.62;   // hold the quorum state for ~0.8s
+  const RESET_END = 5.0;      // ease back to the start for a seamless loop
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+  const easeInOut = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rgb = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const mix = (a, b, t) => {
+    t = clamp01(t);
+    const A = rgb(a), B = rgb(b);
+    return `rgb(${Math.round(lerp(A[0], B[0], t))}, ${Math.round(lerp(A[1], B[1], t))}, ${Math.round(lerp(A[2], B[2], t))})`;
+  };
+
+  const rows = [...document.querySelectorAll(".stage")].map((el) => ({
+    el,
+    fill: el.querySelector(".row-fill"),
+    rail: el.querySelector(".rail"),
+    num: el.querySelector(".num"),
+    name: el.querySelector(".name"),
+    desc: el.querySelector(".desc"),
+  }));
+  const seats = [...document.querySelectorAll(".seat")];
+  const outlines = [...document.querySelectorAll(".seat-outline")];
+  const tile = document.getElementById("markTile");
+  const trackFill = document.getElementById("trackFill");
+  const statusStages = document.getElementById("statusStages");
+  const statusQuorum = document.getElementById("statusQuorum");
+  const stageCounter = document.getElementById("stageCounter");
+
+  function progressAt(t) {
+    if (t < T0) return 0;
+    if (t < COMPLETE) return (t - T0) / STAGE_DUR;
+    if (t < RESET_START) return STAGES;
+    const r = clamp01((t - RESET_START) / (RESET_END - RESET_START));
+    return STAGES * (1 - easeInOut(r));
+  }
+
+  window.setFrame = (t) => {
+    const p = progressAt(t);
+    // Quorum reached: ramps during the tail of Verify, holds, then fades with the reset.
+    const q = smooth(clamp01((p - 4.55) / 0.45));
+
+    // Pipeline rows
+    rows.forEach((row, i) => {
+      const local = p - i;
+      let active = 0;
+      if (local >= 0 && local < 1) {
+        const enter = smooth(clamp01(local / 0.22));
+        const exit = smooth(clamp01((1 - local) / 0.22));
+        active = Math.min(enter, exit);
+      }
+      const lit = smooth(clamp01(local / 0.5)); // 0 pending -> 1 done
+      row.fill.style.opacity = (active * 0.95).toFixed(3);
+      row.rail.style.opacity = active.toFixed(3);
+      row.num.style.color = mix(mix("#6e665e", "#aea69c", lit), "#f7f5f0", active);
+      row.name.style.color = mix(mix("#9f978c", "#dad2c1", lit), "#ffffff", active);
+      row.desc.style.color = mix(mix("#6e665e", "#958d83", lit), "#dad2c1", active);
+    });
+
+    // Progress track + stage counter
+    trackFill.style.width = `${(p / STAGES) * 100}%`;
+    const stageNo = Math.max(1, Math.min(STAGES, Math.floor(p) + 1));
+    stageCounter.textContent = `${String(stageNo).padStart(2, "0")} / ${String(STAGES).padStart(2, "0")}`;
+
+    // Header status crossfade
+    statusStages.style.opacity = (1 - q).toFixed(3);
+    statusQuorum.style.opacity = q.toFixed(3);
+
+    // Five-seat mark: the three filled seats brighten through the run; all settle at quorum.
+    const windows = [
+      [0.0, 1.7],
+      [1.5, 3.6],
+      [3.4, 5.0],
+    ];
+    seats.forEach((seat, i) => {
+      const [a, b] = windows[i];
+      const glow = smooth(clamp01((p - a + 0.35) / 0.7)) * smooth(clamp01((b - p + 0.35) / 0.7));
+      const power = Math.max(glow, q);
+      seat.setAttribute("fill", mix(i === 1 ? "#dad2c1" : "#c9c0ad", "#ffffff", power));
+      seat.setAttribute("opacity", (0.72 + 0.28 * power).toFixed(3));
+    });
+    outlines.forEach((rect) => {
+      rect.setAttribute("stroke-opacity", (0.45 + 0.5 * q).toFixed(3));
+      rect.setAttribute("stroke", mix("#c9c0ad", "#f7f5f0", q));
+    });
+    tile.style.borderColor = mix("#514942", "#8f877d", q);
+    tile.style.background = mix("#302b27", "#39332e", q);
+  };
+
+  // Show every frame from a plain file:// open when not being driven by a renderer.
+  const params = new URLSearchParams(location.search);
+  if (params.has("static")) {
+    window.setFrame(Number(params.get("t") ?? 0));
+  } else if (!navigator.webdriver) {
+    const start = performance.now();
+    const tick = (now) => {
+      window.setFrame(((now - start) / 1000) % 5);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } else {
+    window.setFrame(0);
+  }
+})();
+</script>
+</body>
+</html>

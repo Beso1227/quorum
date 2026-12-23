@@ -1,22 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="131" height="44" viewBox="0 0 131 44" role="img" aria-label="STARS: 0">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1D1510"/>
-      <stop offset="1" stop-color="#100C09"/>
-    </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFB020"/>
-      <stop offset="1" stop-color="#FF9F2E"/>
-    </linearGradient>
-    <linearGradient id="val" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFE08A"/>
-      <stop offset="1" stop-color="#FFC078"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="129" height="42" rx="13" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.5"/>
-  <rect x="10" y="3" width="111" height="1" rx="0.5" fill="#ffffff" opacity="0.10"/>
-  <g class="icon" fill="none" stroke="#FFB020" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 16.2l1.8 3.7 4.1.6-3 2.9.7 4.1-3.6-1.9-3.6 1.9.7-4.1-3-2.9 4.1-.6z" fill="#FFB020" stroke="none"/></g>
-  <text x="36" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.2" fill="#CDBBA2">STARS</text>
-  <line x1="93" y1="12" x2="93" y2="32" stroke="#4A392C" stroke-width="1"/>
-  <text x="105" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1" fill="url(#val)">0</text>
+  <rect x="0.5" y="0.5" width="130" height="43" rx="4" fill="#2b2622" stroke="#4a423c" stroke-width="1"/>
+  <g class="icon" fill="none" stroke="#dad2c1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 16.2l1.8 3.7 4.1.6-3 2.9.7 4.1-3.6-1.9-3.6 1.9.7-4.1-3-2.9 4.1-.6z" fill="#dad2c1" stroke="none"/></g>
+  <text x="36" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="1.3" fill="#aea69c">STARS</text>
+  <line x1="93" y1="12" x2="93" y2="32" stroke="#4a423c" stroke-width="1"/>
+  <text x="105" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1" fill="#f7f5f0">0</text>
 </svg>

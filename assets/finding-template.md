@@ -1,4 +1,4 @@
-# Finding — `CP-F-###`
+# Finding — `Q-F-###`
 
 - Title:
 - Status: Pending | Approved | In progress | Completed | Partially completed | Blocked | Deferred | Rejected | Verified | Failed verification
@@ -23,7 +23,7 @@
 (Concrete, scoped, with trade-offs.)
 
 ## Links
-- Plan: `CP-P-###`
-- Tasks: `CP-T-###` / `CP-U-###`
-- Verification: `CP-V-###`
-- Re-audit: `CP-R-###`
+- Plan: `Q-P-###`
+- Tasks: `Q-T-###` / `Q-U-###`
+- Verification: `Q-V-###`
+- Re-audit: `Q-R-###`

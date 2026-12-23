@@ -8,7 +8,7 @@ Begins only after explicit user authorization of a specific approved plan.
 - Write relevant tests for each change.
 - Verify as you go: tests, builds, lint, type checks, security checks where
   relevant, and critical workflow checks.
-- Self-review the diff; track each `CP-T-###`/`CP-U-###` task status
+- Self-review the diff; track each `Q-T-###`/`Q-U-###` task status
   (`traceability.md`).
 - Report deviations from the plan explicitly, with reason.
 - On failure, stop the affected sequence and explain; do not guess forward.

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security report
-    url: https://github.com/Beso1227/councilprime/security/advisories/new
+    url: https://github.com/Beso1227/quorum/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.
   - name: Installation and usage docs
-    url: https://github.com/Beso1227/councilprime/blob/main/docs/INSTALLATION.md
+    url: https://github.com/Beso1227/quorum/blob/main/docs/INSTALLATION.md
     about: Read setup, update, rollback, and troubleshooting documentation first.

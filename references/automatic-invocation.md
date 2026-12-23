@@ -6,7 +6,7 @@ create a second trigger list — they only point to this mechanism.
 
 ## Principle
 
-CouncilPrime is **model-invoked** on every host that supports implicit
+Quorum is **model-invoked** on every host that supports implicit
 skill activation. Its top-level description is a permanent context pointer
 carrying distinct trigger branches. Keep it loaded; never disable it.
 

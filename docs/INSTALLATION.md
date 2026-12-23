@@ -1,20 +1,27 @@
 # Installation
 
-Core product: CouncilPrime. Companions (Plannotator, Cloudflare Security
+Core product: Quorum. Companions (Plannotator, Cloudflare Security
 Audit) are optional and independently managed.
 
-## Install with npx (the supported method)
+## Install from a clone (npm publication pending)
+
+The npm package is built and ready but **not yet published**, so
+`npx quorum` does not work yet. Clone the repository and run the CLI from
+the clone root:
 
 ```bash
-npx councilprime
-npx councilprime --local --agent opencode --companions none --yes
-npx councilprime@latest --update --yes
+git clone https://github.com/Beso1227/quorum.git
+cd quorum
+npx .                                              # interactive
+npx . --local --agent opencode --companions none --yes
 ```
 
-Requires Node.js 18+ and network access to the npm registry on first run.
-Nothing is installed permanently; `npx` fetches the package to its cache and
-runs the installer. Use `@latest` when you want to force the newest published
-version instead of a cached one.
+Requires Node.js 18+ and Git. Nothing is installed permanently. After
+publication the same commands run as `npx quorum` — commands elsewhere in
+this guide that use `npx quorum` describe that published form; from a
+clone, run them as `npx . ...`. Registry-backed options such as
+`npx quorum@latest --update` become available once the package is
+published.
 
 The npm package only delivers the CLI wrapper. All installation logic stays in
 `install/install.sh` and `install/install.ps1`.
@@ -88,7 +95,7 @@ pass `--dest PATH` with `--agent NAME` to install into the exact directory that
 agent reads:
 
 ```bash
-npx councilprime --local --agent my-cli --dest ./.my-cli/skills/councilprime --companions none --yes
+npx quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
 ```
 
 `--dest` also works with `--update`, `--status`, `--rollback`, and
@@ -102,11 +109,11 @@ Updating is always an explicit user action.
 
 ### Version manifest and backups
 
-Every install writes `.cp-manifest.json` inside the installed skill directory:
+Every install writes `.quorum-manifest.json` inside the installed skill directory:
 
 ```json
 {
-  "product": "councilprime",
+  "product": "quorum",
   "version": "4.0.0",
   "installed_at": "2026-12-17T13:59:18Z",
   "scope": "global",
@@ -116,7 +123,7 @@ Every install writes `.cp-manifest.json` inside the installed skill directory:
 ```
 
 When reinstalling over an existing install, the installer moves the old
-directory into `~/.councilprime/backups/<key>/<timestamp>` first (outside
+directory into `~/.quorum/backups/<key>/<timestamp>` first (outside
 agent skill directories, so hosts never discover backups as duplicate skills),
 then copies the new version, writes a fresh manifest, and prunes backups so
 only the 3 most recent remain per install path. Directories without a
@@ -127,43 +134,43 @@ their version as unknown and an update adds the manifest. Pre-4.0.0
 `project-counsel` installs (including `.pc-manifest.json`) are still detected
 by `--status`, flagged as legacy, and removed by `--uninstall` or
 `uninstall.sh` / `uninstall.ps1`. Installed copies of the old name are not
-migrated automatically: install `councilprime`, then uninstall the legacy copy.
+migrated automatically: install `quorum`, then uninstall the legacy copy.
 
 ### Commands
 
 ```bash
 # Show every detected install (global + current project), its version, and
 # the latest published version on npm. --offline skips the registry check.
-npx councilprime --status
-npx councilprime --status --offline
-npx councilprime --status --global --agent opencode
+npx quorum --status
+npx quorum --status --offline
+npx quorum --status --global --agent opencode
 
 # Compare installed vs latest published without changing anything.
 # Exit codes: 0 = up to date / no installs, 10 = update available,
 #             1 = could not determine latest version.
-npx councilprime --check-update
+npx quorum --check-update
 
 # Update: fetch the newest published package, back up, reinstall, prune.
-npx councilprime@latest --update --global --agent opencode --yes
-npx councilprime@latest --update --local --agent codex --yes
+npx quorum@latest --update --global --agent opencode --yes
+npx quorum@latest --update --local --agent codex --yes
 
 # Roll back: restore the most recent backup for the selected agent/scope.
 # The current install directory is replaced by the newest backup.
-npx councilprime --rollback --global --agent opencode --yes
+npx quorum --rollback --global --agent opencode --yes
 ```
 
 Direct scripts accept the same flags: `bash install/install.sh --status`,
 `powershell -ExecutionPolicy Bypass -File install\install.ps1 -Status`, etc.
 
 `--status` and `--check-update` query the npm registry with
-`npm view councilprime version` (5 s fetch timeout). If npm is missing,
+`npm view quorum version` (5 s fetch timeout). If npm is missing,
 the machine is offline, or the package is not yet published, `--status` says
 the latest version is unavailable and `--check-update` exits `1`; installed
 versions are still shown from local manifests.
 
 ### Companions
 
-Companions are independent and are **not** updated by CouncilPrime. Update
+Companions are independent and are **not** updated by Quorum. Update
 Cloudflare Security Audit and Plannotator through their own official
 mechanisms after reviewing upstream changes; never replace a user-owned
 companion silently. See `integrations/cloudflare-security-audit.md` and
@@ -177,7 +184,7 @@ companion silently. See `integrations/cloudflare-security-audit.md` and
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
 3. Commit, tag (`vX.Y.Z`), and publish with `npm publish` (requires
    `npm login`).
-4. Users update with `npx councilprime@latest --update ...`.
+4. Users update with `npx quorum@latest --update ...`.
 
 ## Uninstall
 ```bash
@@ -187,7 +194,7 @@ powershell -ExecutionPolicy Bypass -File install\uninstall.ps1 -Local -Agent ope
 Removes only directories that contain the shipped `SKILL.md` (or a legacy
 `name: project-counsel` frontmatter from pre-4.0.0 installs). Never deletes
 shared parents, user-managed skills, or companion files. Backups under
-`~/.councilprime/backups/` are left untouched; remove that directory manually
+`~/.quorum/backups/` are left untouched; remove that directory manually
 if desired.
 
 ## Automatic invocation

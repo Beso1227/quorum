@@ -26,7 +26,7 @@ checks pass.
 `prompts.json` (and `config/invocation-tests.yaml`) lists representative
 positive, negative, and scope-gate prompts. For each supported agent/version:
 
-1. Install CouncilPrime via `install/`.
+1. Install Quorum via `install/`.
 2. Confirm the skill is discoverable without typing its name.
 3. Run each prompt and record whether the skill loaded.
 4. For `scope_gate`, confirm a normal implementation request does **not** open

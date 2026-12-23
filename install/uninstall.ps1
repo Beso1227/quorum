@@ -1,19 +1,19 @@
-# CouncilPrime - safe uninstaller (Windows PowerShell 5.1+, PowerShell 7 on any OS)
-# Removes only CouncilPrime-owned files. Never deletes shared parent dirs,
+# Quorum - safe uninstaller (Windows PowerShell 5.1+, PowerShell 7 on any OS)
+# Removes only Quorum-owned files. Never deletes shared parent dirs,
 # user-managed skills, or unrelated config. Companions are managed separately.
 param(
   [string]$Agent, [string]$Dest, [string]$Project = (Get-Location).Path,
   [switch]$Yes, [switch]$Global, [switch]$Local
 )
 $Src = Split-Path -Parent $PSScriptRoot
-function Log($m){ Write-Host "[CP] $m" }
-function Err($m){ Write-Error "[CP] $m" }
+function Log($m){ Write-Host "[Quorum] $m" }
+function Err($m){ Write-Error "[Quorum] $m" }
 
 # Home directory: USERPROFILE on Windows, HOME on macOS/Linux (pwsh), profile fallback.
 $HomeDir = $env:USERPROFILE
 if(-not $HomeDir){ $HomeDir = $env:HOME }
 if(-not $HomeDir){ $HomeDir = [Environment]::GetFolderPath('UserProfile') }
-if(-not $HomeDir){ Write-Error "[CP] Cannot determine user home directory"; exit 1 }
+if(-not $HomeDir){ Write-Error "[Quorum] Cannot determine user home directory"; exit 1 }
 # Join path segments using the current OS separator (Windows or Unix).
 function P {
   param([string]$Base, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Parts)
@@ -30,18 +30,18 @@ if($Dest){
   $destRoot = [System.IO.Path]::GetPathRoot($Dest)
   if($Dest.Length -gt $destRoot.Length){ $Dest = $Dest.TrimEnd([char[]]@('\','/')) }
 }
-function IsCouncilPrimeDir($d){
+function IsQuorumDir($d){
   $f = Join-Path $d 'SKILL.md'
   if(-not (Test-Path $f)){ return $false }
   try {
     $head = @(Get-Content $f -TotalCount 5 -ErrorAction Stop)
     # Legacy `project-counsel` (pre-4.0.0) installs are also ours to remove.
-    return [bool]($head -match '^name:\s*(councilprime|project-counsel)')
+    return [bool]($head -match '^name:\s*(quorum|project-counsel)')
   } catch { return $false }
 }
 function LegacySibling($d){
-  # Legacy (pre-4.0.0) install directory next to a CouncilPrime one.
-  if($d -and $d.EndsWith('councilprime')){
+  # Legacy (pre-4.0.0) install directory next to a Quorum one.
+  if($d -and $d.EndsWith('quorum')){
     $parent = Split-Path -Parent $d
     if($parent){ return (Join-Path $parent 'project-counsel') }
   }
@@ -63,20 +63,20 @@ function GlobalFor($id){
   return (P $HomeDir '.config' $id 'skills')
 }
 function DestFor($id,$base,$project,$scope){
-  if($scope -eq 'global'){ return Join-Path $base 'councilprime' }
-  if($id -eq 'opencode')       { return P $project '.opencode' 'skills' 'councilprime' }
-  if($id -eq 'codex')          { return P $project '.codex' 'skills' 'councilprime' }
-  if($id -eq 'claude-code')    { return P $project '.claude' 'skills' 'councilprime' }
-  if($id -eq 'cursor')         { return P $project '.cursor' 'rules' 'councilprime' }
-  if($id -eq 'windsurf')       { return P $project '.windsurf' 'rules' 'councilprime' }
-  if($id -eq 'gemini-cli')     { return P $project '.gemini' 'skills' 'councilprime' }
-  if($id -eq 'github-copilot') { return P $project '.github' 'skills' 'councilprime' }
-  if($id -eq 'cline')          { return P $project '.cline' 'rules' 'councilprime' }
-  if($id -eq 'roo-code')       { return P $project '.roo' 'rules' 'councilprime' }
-  return P $project '.agents' $id 'councilprime'
+  if($scope -eq 'global'){ return Join-Path $base 'quorum' }
+  if($id -eq 'opencode')       { return P $project '.opencode' 'skills' 'quorum' }
+  if($id -eq 'codex')          { return P $project '.codex' 'skills' 'quorum' }
+  if($id -eq 'claude-code')    { return P $project '.claude' 'skills' 'quorum' }
+  if($id -eq 'cursor')         { return P $project '.cursor' 'rules' 'quorum' }
+  if($id -eq 'windsurf')       { return P $project '.windsurf' 'rules' 'quorum' }
+  if($id -eq 'gemini-cli')     { return P $project '.gemini' 'skills' 'quorum' }
+  if($id -eq 'github-copilot') { return P $project '.github' 'skills' 'quorum' }
+  if($id -eq 'cline')          { return P $project '.cline' 'rules' 'quorum' }
+  if($id -eq 'roo-code')       { return P $project '.roo' 'rules' 'quorum' }
+  return P $project '.agents' $id 'quorum'
 }
 
-Log "COUNCILPRIME - UNINSTALL"
+Log "QUORUM - UNINSTALL"
 $targets = New-Object System.Collections.ArrayList
 $seen = @{}
 function Add-Target($d){
@@ -102,10 +102,10 @@ if($Dest){
     foreach($a in $agents){ if($a.id -eq $Agent){ $known = $true } }
     if(-not $known -and $Agent -match '^[a-z0-9][a-z0-9._-]*$'){
       if($scope -eq 'global'){
-        Add-Target (P $HomeDir '.config' $Agent 'skills' 'councilprime')
+        Add-Target (P $HomeDir '.config' $Agent 'skills' 'quorum')
         Add-Target (P $HomeDir '.config' $Agent 'skills' 'project-counsel')
       } else {
-        Add-Target (P $Project '.agents' $Agent 'councilprime')
+        Add-Target (P $Project '.agents' $Agent 'quorum')
         Add-Target (P $Project '.agents' $Agent 'project-counsel')
       }
     }
@@ -115,7 +115,7 @@ if($Dest){
       $cfg = P $HomeDir '.config'
       if(Test-Path $cfg){
         foreach($g in @(Get-ChildItem $cfg -Directory -ErrorAction SilentlyContinue)){
-          Add-Target (P $g.FullName 'skills' 'councilprime')
+          Add-Target (P $g.FullName 'skills' 'quorum')
           Add-Target (P $g.FullName 'skills' 'project-counsel')
         }
       }
@@ -124,28 +124,28 @@ if($Dest){
       $base = P $Project '.agents'
       if(Test-Path $base){
         foreach($g in @(Get-ChildItem $base -Directory -ErrorAction SilentlyContinue)){
-          Add-Target (P $g.FullName 'councilprime')
+          Add-Target (P $g.FullName 'quorum')
           Add-Target (P $g.FullName 'project-counsel')
         }
       }
     }
   }
 }
-if($targets.Count -eq 0){ Log "No CouncilPrime installation found."; exit 0 }
+if($targets.Count -eq 0){ Log "No Quorum installation found."; exit 0 }
 
-Log "Will remove (CouncilPrime-owned only):"
+Log "Will remove (Quorum-owned only):"
 foreach($d in $targets){ Log "  - $d" }
 if(-not $Yes){
   $ans = Read-Host "Remove these directories? [y/N]"
   if($ans -ne 'y' -and $ans -ne 'Y' -and $ans -ne 'yes' -and $ans -ne 'YES'){ Log "Cancelled."; exit 0 }
 }
 foreach($d in $targets){
-  if(IsCouncilPrimeDir $d){
+  if(IsQuorumDir $d){
     Remove-Item $d -Recurse -Force
     Log "Removed: $d"
-    if($d -match '[\\/]\.codex[\\/]skills[\\/](councilprime|project-counsel)$'){
+    if($d -match '[\\/]\.codex[\\/]skills[\\/](quorum|project-counsel)$'){
       $adir = P (Split-Path -Parent (Split-Path -Parent $d)) 'agents'
-      $marker = Join-Path $adir '.cp-managed-openai-yaml'
+      $marker = Join-Path $adir '.quorum-managed-openai-yaml'
       $lmarker = Join-Path $adir '.pc-managed-openai-yaml'
       if((Test-Path $marker) -or (Test-Path $lmarker)){
         $yaml = Join-Path $adir 'openai.yaml'

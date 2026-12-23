@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Quorum mark">
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#2b2622" stroke="#514942" stroke-width="1"/>
+  <rect x="10" y="10" width="6" height="6" rx="1" fill="#f7f5f0"/>
+  <rect x="21" y="21" width="6" height="6" rx="1" fill="#f7f5f0"/>
+  <rect x="32" y="32" width="6" height="6" rx="1" fill="#f7f5f0"/>
+  <rect x="32.5" y="10.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45"/>
+  <rect x="10.5" y="32.5" width="5" height="5" rx="0.75" fill="none" stroke="#c9c0ad" stroke-opacity="0.45"/>
+</svg>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CouncilPrime — universal installer (Linux / macOS / Git Bash / WSL)
+# Quorum — universal installer (Linux / macOS / Git Bash / WSL)
 # Safe by default: previews paths, backs up existing installs, never touches
 # unrelated config. Companion installation is user-controlled and uses each
 # companion's official documented integration (never silent downloads).
@@ -18,16 +18,16 @@ if [ -z "${HOME:-}" ]; then
     HOME="$(cd ~ 2>/dev/null && pwd || true)"
   fi
 fi
-[ -n "${HOME:-}" ] || { printf '[CP] ERROR: HOME is not set\n' >&2; exit 1; }
+[ -n "${HOME:-}" ] || { printf '[Quorum] ERROR: HOME is not set\n' >&2; exit 1; }
 export HOME
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(tr -d '[:space:]' < "$SRC/VERSION")"
 
 # ---- logging ---------------------------------------------------------------
-log()  { printf '[CP] %s\n' "$*"; }
-warn() { printf '[CP] WARNING: %s\n' "$*" >&2; }
-err()  { printf '[CP] ERROR: %s\n' "$*" >&2; }
+log()  { printf '[Quorum] %s\n' "$*"; }
+warn() { printf '[Quorum] WARNING: %s\n' "$*" >&2; }
+err()  { printf '[Quorum] ERROR: %s\n' "$*" >&2; }
 die()  { err "$*"; exit 1; }
 hr()   { printf '────────────────────────────────────────────\n'; }
 
@@ -58,7 +58,7 @@ done
 
 if [ "$HELP" -eq 1 ]; then
   cat <<EOF
-CouncilPrime installer v$VERSION
+Quorum installer v$VERSION
 
 Usage: install.sh [options]
   --local              Install into the current project only
@@ -76,7 +76,7 @@ Usage: install.sh [options]
   --check-update       Compare installed vs latest (exit 10 if update available)
   --rollback           Restore the most recent backup for selected agent(s)
   --offline            With --status: skip the npm registry version check
-  --uninstall          Remove CouncilPrime-owned files (see uninstall.sh)
+  --uninstall          Remove Quorum-owned files (see uninstall.sh)
   --help               Show this help
 
 Supported agents (documented destinations):
@@ -204,16 +204,16 @@ local_dest_for() {
   local id="$1"
   # Project-local: agent-specific skill/rules folder under the project.
   case "$id" in
-    opencode)   printf '%s/.opencode/skills/councilprime' "$PROJECT" ;;
-    codex)      printf '%s/.codex/skills/councilprime' "$PROJECT" ;;
-    claude-code)printf '%s/.claude/skills/councilprime' "$PROJECT" ;;
-    cursor)     printf '%s/.cursor/rules/councilprime' "$PROJECT" ;;
-    windsurf)   printf '%s/.windsurf/rules/councilprime' "$PROJECT" ;;
-    gemini-cli) printf '%s/.gemini/skills/councilprime' "$PROJECT" ;;
-    github-copilot) printf '%s/.github/skills/councilprime' "$PROJECT" ;;
-    cline)      printf '%s/.cline/rules/councilprime' "$PROJECT" ;;
-    roo-code)   printf '%s/.roo/rules/councilprime' "$PROJECT" ;;
-    *)          printf '%s/.agents/%s/councilprime' "$PROJECT" "$id" ;;
+    opencode)   printf '%s/.opencode/skills/quorum' "$PROJECT" ;;
+    codex)      printf '%s/.codex/skills/quorum' "$PROJECT" ;;
+    claude-code)printf '%s/.claude/skills/quorum' "$PROJECT" ;;
+    cursor)     printf '%s/.cursor/rules/quorum' "$PROJECT" ;;
+    windsurf)   printf '%s/.windsurf/rules/quorum' "$PROJECT" ;;
+    gemini-cli) printf '%s/.gemini/skills/quorum' "$PROJECT" ;;
+    github-copilot) printf '%s/.github/skills/quorum' "$PROJECT" ;;
+    cline)      printf '%s/.cline/rules/quorum' "$PROJECT" ;;
+    roo-code)   printf '%s/.roo/rules/quorum' "$PROJECT" ;;
+    *)          printf '%s/.agents/%s/quorum' "$PROJECT" "$id" ;;
   esac
 }
 
@@ -221,7 +221,7 @@ dest_for() {
   local id="$1"
   if [ -n "$DEST" ]; then printf '%s' "$DEST"; return; fi
   if [ "$SCOPE" = "global" ]; then
-    printf '%s/councilprime' "$(global_base "$id")"
+    printf '%s/quorum' "$(global_base "$id")"
   else
     local_dest_for "$id"
   fi
@@ -230,9 +230,9 @@ dest_for() {
 # Any existing directory may only be replaced/removed when its SKILL.md is ours.
 # Legacy `project-counsel` installs (pre-4.0.0) count as ours so that updates,
 # rollbacks, and uninstalls keep handling them after the rename.
-is_councilprime_dir() {
+is_quorum_dir() {
   local d="$1"
-  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(councilprime|project-counsel)' "$d/SKILL.md" 2>/dev/null
+  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(quorum|project-counsel)' "$d/SKILL.md" 2>/dev/null
 }
 
 is_catalog_agent() {
@@ -263,7 +263,7 @@ fi
 
 # ---- update system helpers --------------------------------------------------
 manifest_version() {
-  local f="$1/.cp-manifest.json"
+  local f="$1/.quorum-manifest.json"
   [ -f "$f" ] || f="$1/.pc-manifest.json"   # legacy (pre-4.0.0) manifest
   [ -f "$f" ] || return 0
   sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$f" | head -n 1
@@ -273,9 +273,9 @@ write_manifest() {
   local id="$1" dest="$2" ts origin
   ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   origin="$(printf '%s' "$SRC" | sed 's/\\/\\\\/g; s/"/\\"/g')"
-  cat > "$dest/.cp-manifest.json" <<EOF
+  cat > "$dest/.quorum-manifest.json" <<EOF
 {
-  "product": "councilprime",
+  "product": "quorum",
   "version": "$VERSION",
   "installed_at": "$ts",
   "scope": "$SCOPE",
@@ -286,7 +286,7 @@ EOF
 }
 
 backup_root() {
-  printf '%s/.councilprime/backups' "$HOME"
+  printf '%s/.quorum/backups' "$HOME"
 }
 
 dest_key() {
@@ -331,7 +331,7 @@ prune_backups() {
 latest_version() {
   command -v npm >/dev/null 2>&1 || return 1
   local v
-  v="$(npm view councilprime version --fetch-timeout=5000 --fetch-retries=0 2>/dev/null | tr -d '[:space:]' || true)"
+  v="$(npm view quorum version --fetch-timeout=5000 --fetch-retries=0 2>/dev/null | tr -d '[:space:]' || true)"
   [ -n "$v" ] || return 1
   printf '%s' "$v"
 }
@@ -346,10 +346,10 @@ add_install() {
 }
 
 legacy_sibling() {
-  # Legacy (pre-4.0.0) install directory that sits next to a CouncilPrime one.
+  # Legacy (pre-4.0.0) install directory that sits next to a Quorum one.
   local d="$1"
   case "$d" in
-    */councilprime) printf '%s/project-counsel' "${d%/councilprime}" ;;
+    */quorum) printf '%s/project-counsel' "${d%/quorum}" ;;
   esac
 }
 
@@ -374,16 +374,16 @@ collect_installs() {
     for row in "${AGENTS[@]}"; do
       id="${row%%|*}"
       [ -z "$want_agent" ] || [ "$want_agent" = "$id" ] || continue
-      add_install_with_legacy global "$id" "$(global_base "$id")/councilprime"
+      add_install_with_legacy global "$id" "$(global_base "$id")/quorum"
     done
     for row in "${EXTRA_AGENTS[@]}"; do
       id="${row%%|*}"
       [ -z "$want_agent" ] || [ "$want_agent" = "$id" ] || continue
-      add_install_with_legacy global "$id" "$HOME/.config/$id/skills/councilprime"
+      add_install_with_legacy global "$id" "$HOME/.config/$id/skills/quorum"
     done
     if [ -z "$want_agent" ]; then
       shopt -s nullglob
-      for d in "$HOME"/.config/*/skills/councilprime "$HOME"/.config/*/skills/project-counsel; do
+      for d in "$HOME"/.config/*/skills/quorum "$HOME"/.config/*/skills/project-counsel; do
         id="${d#"$HOME"/.config/}"; id="${id%%/*}"
         add_install global "$id" "$d"
       done
@@ -403,7 +403,7 @@ collect_installs() {
     done
     if [ -z "$want_agent" ]; then
       shopt -s nullglob
-      for d in "$PROJECT"/.agents/*/councilprime "$PROJECT"/.agents/*/project-counsel; do
+      for d in "$PROJECT"/.agents/*/quorum "$PROJECT"/.agents/*/project-counsel; do
         id="${d#"$PROJECT"/.agents/}"; id="${id%%/*}"
         add_install local "$id" "$d"
       done
@@ -413,7 +413,7 @@ collect_installs() {
   if [ -n "$want_agent" ] && ! is_catalog_agent "$want_agent"; then
     # Arbitrary/custom agent ids use the generic fallback destinations.
     if [ "$want_scope" != "local" ]; then
-      add_install_with_legacy global "$want_agent" "$HOME/.config/$want_agent/skills/councilprime"
+      add_install_with_legacy global "$want_agent" "$HOME/.config/$want_agent/skills/quorum"
     fi
     if [ "$want_scope" != "global" ]; then
       add_install_with_legacy local "$want_agent" "$(local_dest_for "$want_agent")"
@@ -424,13 +424,13 @@ collect_installs() {
 # ---- status / check-update / rollback (no installation changes) ------------
 if [ "$STATUS" -eq 1 ]; then
   hr
-  log "COUNCILPRIME — STATUS (CLI v$VERSION)"
+  log "QUORUM — STATUS (CLI v$VERSION)"
   hr
   collect_installs "${SCOPE:-all}" "$AGENT"
   latest=""
   if [ "$OFFLINE" -eq 0 ]; then latest="$(latest_version || true)"; fi
   if [ ${#INSTALLS[@]} -eq 0 ]; then
-    log "No CouncilPrime installations found."
+    log "No Quorum installations found."
   else
     for row in "${INSTALLS[@]}"; do
       s="${row%%|*}"; rest="${row#*|}"; id="${rest%%|*}"; d="${rest#*|}"
@@ -457,11 +457,11 @@ fi
 
 if [ "$CHECK_UPDATE" -eq 1 ]; then
   hr
-  log "COUNCILPRIME — CHECK FOR UPDATES"
+  log "QUORUM — CHECK FOR UPDATES"
   hr
   collect_installs "${SCOPE:-all}" "$AGENT"
   if [ ${#INSTALLS[@]} -eq 0 ]; then
-    log "No CouncilPrime installations found."
+    log "No Quorum installations found."
     exit 0
   fi
   latest="$(latest_version || true)"
@@ -484,7 +484,7 @@ if [ "$CHECK_UPDATE" -eq 1 ]; then
     fi
   done
   if [ "$pending" -eq 1 ]; then
-    log "Update with: npx councilprime@latest --update --yes"
+    log "Update with: npx quorum@latest --update --yes"
     exit 10
   fi
   log "All installations are up to date."
@@ -493,7 +493,7 @@ fi
 
 if [ "$ROLLBACK" -eq 1 ]; then
   hr
-  log "COUNCILPRIME — ROLLBACK"
+  log "QUORUM — ROLLBACK"
   hr
   TARGETS=""
   if [ "$ALL" -eq 1 ]; then
@@ -529,11 +529,11 @@ if [ "$ROLLBACK" -eq 1 ]; then
       case "$ans" in y|Y|yes|YES) ;; *) log "Skipped."; continue ;; esac
     fi
     if [ -e "$dest" ]; then
-      if ! is_councilprime_dir "$dest"; then
-        warn "Refusing to replace unrecognized directory (not a CouncilPrime install): $dest"
+      if ! is_quorum_dir "$dest"; then
+        warn "Refusing to replace unrecognized directory (not a Quorum install): $dest"
         continue
       fi
-      tmp="${dest}.cp-rollback-tmp.$$"
+      tmp="${dest}.quorum-rollback-tmp.$$"
       mv "$dest" "$tmp" || { warn "Could not move current install; skipping."; continue; }
       if mv "$bak" "$dest"; then
         rm -rf "$tmp"
@@ -556,7 +556,7 @@ if [ "$ROLLBACK" -eq 1 ]; then
 fi
 
 hr
-log "COUNCILPRIME — UNIVERSAL INSTALLER v$VERSION"
+log "QUORUM — UNIVERSAL INSTALLER v$VERSION"
 hr
 
 # ---- companion detection (global and project-local) ------------------------
@@ -591,7 +591,7 @@ detect_plannotator() {
 pl_guidance() {
   log "Plannotator: https://plannotator.ai/  docs: https://docs.plannotator.ai/"
   log "Install using its official documented integration for your agent."
-  log "CouncilPrime does not download or execute it automatically."
+  log "Quorum does not download or execute it automatically."
 }
 cf_guidance() {
   log "Cloudflare Security Audit: https://github.com/cloudflare/security-audit-skill"
@@ -659,15 +659,15 @@ fi
 # ---- install core -----------------------------------------------------------
 install_one() {
   local id="$1" dest legacy; dest="$(dest_for "$id")"
-  log "Installing CouncilPrime for $(display_for "$id") -> $dest"
+  log "Installing Quorum for $(display_for "$id") -> $dest"
   legacy="$(legacy_sibling "$dest")"
   if [ -n "$legacy" ] && [ "$legacy" != "$dest" ] && [ -d "$legacy" ]; then
     warn "Legacy project-counsel install found at $legacy; remove it with --uninstall after confirming this install."
   fi
   is_catalog_agent "$id" || warn "Generic fallback path — verify against the agent's docs."
   if [ -e "$dest" ]; then
-    if ! is_councilprime_dir "$dest"; then
-      warn "Refusing to replace unrecognized directory (not a CouncilPrime install): $dest"
+    if ! is_quorum_dir "$dest"; then
+      warn "Refusing to replace unrecognized directory (not a Quorum install): $dest"
       return 0
     fi
     local old_v bak bak_root
@@ -694,13 +694,13 @@ install_one() {
     codex_base="$(dirname "$(dirname "$dest")")"
     adir="$codex_base/agents"
     yaml="$adir/openai.yaml"
-    marker="$adir/.cp-managed-openai-yaml"
+    marker="$adir/.quorum-managed-openai-yaml"
     if [ -e "$yaml" ]; then
       warn "Existing agents/openai.yaml preserved; implicit invocation needs manual config."
     else
       mkdir -p "$adir"
       cp "$SRC/config/agents/openai.yaml" "$yaml"
-      printf 'councilprime\n' > "$marker"
+      printf 'quorum\n' > "$marker"
       log "  Implicit invocation enabled via agents/openai.yaml"
     fi
   fi

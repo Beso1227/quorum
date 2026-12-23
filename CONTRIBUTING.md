@@ -19,11 +19,11 @@ PowerShell for installer changes.
 3. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
 4. Create a GitHub Release from the tag with the matching CHANGELOG notes.
 5. Publish with `npm publish` (requires `npm login`).
-6. Users update with `npx councilprime@latest --update ...`.
+6. Users update with `npx quorum@latest --update ...`.
 
 ## License and contributions
 
-CouncilPrime is released under the **MIT License** — see
+Quorum is released under the **MIT License** — see
 [LICENSE](LICENSE). By submitting a pull request you agree that your
 contribution is provided under the same MIT License; no CLA is required. Do not
 contribute code you cannot license under MIT.

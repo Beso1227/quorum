@@ -10,10 +10,10 @@ Aider is a terminal-first AI pair programmer. It loads instruction files and con
 Project instruction files (commonly `CONVENTIONS.md`, `.aider.conf.yml`, and any `AGENTS.md`-style file) — confirm against current Aider docs.
 
 ## Activation
-Manual / recommendation-based: place a short CouncilPrime routing note in the project instruction file. The skill itself is loaded by the coding agent when that note is present.
+Manual / recommendation-based: place a short Quorum routing note in the project instruction file. The skill itself is loaded by the coding agent when that note is present.
 
 ## Installation
-Install with `npx councilprime --agent aider ...`. The installer shows the
+Install with `npx quorum --agent aider ...`. The installer shows the
 exact destination in its review step before writing anything. Where the host
 has no documented skill directory, a clearly labeled generic fallback is used;
 confirm that path against this host's current documentation before accepting.

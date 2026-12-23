@@ -1,4 +1,4 @@
-# Security (CouncilPrime native methodology)
+# Security (Quorum native methodology)
 
 The official Cloudflare Security Audit skill is the dedicated security
 specialist. See `integrations/cloudflare-security-audit.md` for when and how to
@@ -6,7 +6,7 @@ invoke it. This reference is the fallback and the coordination layer; it does
 not reimplement Cloudflare's advanced workflows.
 
 ## Division of responsibilities
-CouncilPrime decides whether security is in scope, coordinates the
+Quorum decides whether security is in scope, coordinates the
 investigation, receives findings, links them into the central report, folds
 recommendations into the plan, tracks approved fixes, and organizes
 verification. Cloudflare Security Audit performs the deep security

@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We want participation in CouncilPrime to be a harassment-free experience for
+We want participation in Quorum to be a harassment-free experience for
 everyone, regardless of background, identity, experience, or ability.
 
 ## Expected behavior

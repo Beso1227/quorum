@@ -1,37 +1,37 @@
-# CouncilPrime
+# Quorum
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/banner.svg" alt="CouncilPrime — Universal AI Engineering Review Board" width="100%" />
+  <img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/banner.gif" alt="Quorum — Universal AI Engineering Review Board" width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/Beso1227/councilprime/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/ci.svg" alt="CI status" /></a>
-  <a href="https://github.com/Beso1227/councilprime/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/codeql.svg" alt="CodeQL status" /></a>
-  <a href="https://github.com/Beso1227/councilprime/releases"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/release.svg" alt="Latest release" /></a>
-  <a href="LICENSE"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/license.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg" alt="CI status" /></a>
+  <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg" alt="CodeQL status" /></a>
+  <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg" alt="Latest release" /></a>
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/license.svg" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="docs/agent-support.md"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/agents.svg" alt="34 agents supported" /></a>
-  <a href="docs/INSTALLATION.md"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/platforms.svg" alt="Windows, macOS, Linux" /></a>
-  <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/node.svg" alt="Node.js 18 or newer" /></a>
-  <a href="#how-it-works"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/stages.svg" alt="3 gated stages" /></a>
-  <a href="docs/INSTALLATION.md"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
-  <a href="CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/prs.svg" alt="PRs welcome" /></a>
+  <a href="docs/agent-support.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/agents.svg" alt="34 agents supported" /></a>
+  <a href="docs/INSTALLATION.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/platforms.svg" alt="Windows, macOS, Linux" /></a>
+  <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 18 or newer" /></a>
+  <a href="#how-it-works"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stages.svg" alt="3 gated stages" /></a>
+  <a href="docs/INSTALLATION.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
+  <a href="CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/prs.svg" alt="PRs welcome" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Beso1227/councilprime/stargazers"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/stars.svg" alt="GitHub stars" /></a>
-  <a href="https://github.com/Beso1227/councilprime/forks"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/forks.svg" alt="GitHub forks" /></a>
-  <a href="https://github.com/Beso1227/councilprime/issues"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/issues.svg" alt="Open issues" /></a>
-  <a href="https://github.com/Beso1227/councilprime/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/commit.svg" alt="Last commit" /></a>
-  <a href="https://github.com/Beso1227/councilprime/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/councilprime/main/.github/badges/contributors.svg" alt="Contributors" /></a>
+  <a href="https://github.com/Beso1227/quorum/stargazers"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stars.svg" alt="GitHub stars" /></a>
+  <a href="https://github.com/Beso1227/quorum/forks"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/forks.svg" alt="GitHub forks" /></a>
+  <a href="https://github.com/Beso1227/quorum/issues"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/issues.svg" alt="Open issues" /></a>
+  <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg" alt="Last commit" /></a>
+  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg" alt="Contributors" /></a>
 </p>
 
 **Universal AI Engineering Review Board, Whole-Product Auditor, Software
 Maintenance & Improvement System.**
 
-CouncilPrime is a distributable, agent-agnostic skill that behaves like a
+Quorum is a distributable, agent-agnostic skill that behaves like a
 professional engineering organization: it understands any software project,
 assembles specialist reviewers, verifies findings with real evidence, scores
 engineering maturity honestly, detects outdated technology, plans improvements,
@@ -39,9 +39,10 @@ waits for explicit authorization, implements approved work, and proves the
 result with a re-audit.
 
 > **Status - v4.0.0**
-> Source: [github.com/Beso1227/councilprime](https://github.com/Beso1227/councilprime)
+> Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx`. The npm package is built and ready but
-> **not yet published** — until publication, use `npx .` from a clone.
+> **not yet published** — until publication, run
+> `npx --yes github:Beso1227/quorum` (or `npx .` from a clone).
 > Verification: **all static checks pass** (`python tests/verify.py`) and CodeQL
 > code scanning is enabled. Host-level automatic activation has not been tested
 > and is recorded as unverified in the
@@ -81,7 +82,7 @@ result with a re-audit.
 - **Companions** — official Cloudflare Security Audit for deep security work,
   and Plannotator for visual plan/code-diff review. Both independent and
   optional.
-- **Traceability and proof** — stable `CP-F/P/T/U/V/R` IDs, status lifecycle,
+- **Traceability and proof** — stable `Q-F/P/T/U/V/R` IDs, status lifecycle,
   and a mandatory before/after re-audit. Code changed is not proof a bug is fixed.
 - **Persistent knowledge** — with consent, stores architecture, stack, findings,
   scores, plans, update history, and verification — never secrets or full sources.
@@ -96,7 +97,7 @@ flowchart LR
     G -- "No" --> S["Compact scope selector<br/>full audit or multi-select 8 categories"]
     G -- "Yes" --> L
     S --> L["Scope Ledger"]
-    L --> A["Stage 1 · Audit (read-only)<br/>evidence, PC IDs, 6-pillar scores,<br/>12-section report"]
+    L --> A["Stage 1 · Audit (read-only)<br/>evidence, Q IDs, 6-pillar scores,<br/>12-section report"]
     A --> Q1{"Plan?"}
     Q1 -- "No" --> E1(["Report delivered"])
     Q1 -- "Yes" --> P["Stage 2 · Plan (read-only)<br/>task-level plan via Plannotator<br/>or Markdown fallback"]
@@ -152,7 +153,7 @@ test.
 ```
 SKILL.md                 # entry point + self-sufficient core workflow
 package.json             # npm package definition (delivery vehicle)
-bin/councilprime.js   # npx CLI wrapper (delegates to install/ scripts)
+bin/quorum.js   # npx CLI wrapper (delegates to install/ scripts)
 references/              # 17 modular methodology files
 adapters/                # 33 named host adapters + generic fallback (34 files)
 integrations/            # Cloudflare Security Audit + Plannotator adapters
@@ -167,9 +168,9 @@ Full layout: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Installation
 
-`npx` is the single supported install method. It needs Node.js 18+ and, for the
-published package, network access to the npm registry. Nothing is installed
-permanently. It works on **Windows, macOS, and Linux** (plus any other OS with
+`npx` is the single supported install method. It needs Node.js 18+ and network
+access to GitHub (and, for the published package, the npm registry). Nothing is
+installed permanently. It works on **Windows, macOS, and Linux** (plus any other OS with
 Node.js 18+ and bash or PowerShell 7): the CLI picks PowerShell on Windows and
 bash on macOS/Linux, with the other shell as fallback. See
 [platform notes](docs/INSTALLATION.md#platforms-and-shells).
@@ -180,29 +181,22 @@ Copy this prompt into your coding agent (OpenCode, Codex, Claude Code, Cursor,
 Cline, Roo Code, Aider, Kiro, or any other):
 
 ```text
-Install CouncilPrime. Act as the installer: ask me these choices and use my
-answers:
-1) Scope: project-local or global?
-2) Companions: none / Plannotator / Cloudflare Security Audit / both / already installed (detect and reuse)?
-3) Confirm before writing anything.
-
-Detect your own agent id, show me the exact install path, then run:
-npx councilprime --local|--global --agent <id> --companions <choice> --yes --project "<project path>"
-
-If not published yet, clone https://github.com/Beso1227/councilprime and run
-the same as `npx . ...` from the clone. After install, verify SKILL.md exists and
-test discovery; report the result honestly.
+Install this: npx --yes github:Beso1227/quorum.
 ```
 
 ```bash
-# From a clone, before publication:
+# Straight from GitHub (before npm publication):
+npx --yes github:Beso1227/quorum                     # interactive
+npx --yes github:Beso1227/quorum --local --agent opencode --companions none --yes
+
+# From a clone:
 npx .                                              # interactive
 npx . --local --agent opencode --companions none --yes
 
 # After publication:
-npx councilprime                                # interactive
-npx councilprime --local --agent opencode --companions none --yes
-npx councilprime@latest --update --global --agent opencode --yes
+npx quorum                                # interactive
+npx quorum --local --agent opencode --companions none --yes
+npx quorum@latest --update --global --agent opencode --yes
 ```
 
 Options (all optional; missing values are asked interactively):
@@ -222,7 +216,7 @@ Options (all optional; missing values are asked interactively):
 | `--check-update` | Compare installed vs latest published; exit `10` if an update is available |
 | `--rollback` | Restore the most recent backup for the selected agent(s) |
 | `--offline` | With `--status`: skip the npm registry version check |
-| `--uninstall` | Remove CouncilPrime-owned installation files |
+| `--uninstall` | Remove Quorum-owned installation files |
 | `--help`, `--version` | Show help or CLI package version |
 
 Installers preview exact paths, back up on update, require confirmation, and
@@ -231,26 +225,26 @@ companion's official documented integration — nothing is downloaded or execute
 silently. Uninstall example:
 
 ```bash
-npx councilprime --uninstall --local --agent opencode --yes
+npx quorum --uninstall --local --agent opencode --yes
 ```
 
 ### Updating
 
-Installed copies are static snapshots. CouncilPrime never updates itself in
+Installed copies are static snapshots. Quorum never updates itself in
 the background and never modifies the installed skill while it runs. Each
-install writes `.cp-manifest.json` (version, scope, agent, timestamp, origin).
-Reinstalls move the old copy into `~/.councilprime/backups/<key>/<timestamp>`
+install writes `.quorum-manifest.json` (version, scope, agent, timestamp, origin).
+Reinstalls move the old copy into `~/.quorum/backups/<key>/<timestamp>`
 (outside agent skill directories, so hosts never discover backups), copy the
 new version, and keep the 3 most recent backups per install path. Pre-4.0.0
 `project-counsel` installs are still listed by `--status` (marked legacy) and
-removed by `--uninstall`; install `councilprime`, then uninstall the legacy
+removed by `--uninstall`; install `quorum`, then uninstall the legacy
 copy.
 
 ```bash
-npx councilprime --status                       # installed + latest published
-npx councilprime --check-update                 # exit 10 if update available
-npx councilprime@latest --update --global --agent opencode --yes
-npx councilprime --rollback --global --agent opencode --yes
+npx quorum --status                       # installed + latest published
+npx quorum --check-update                 # exit 10 if update available
+npx quorum@latest --update --global --agent opencode --yes
+npx quorum --rollback --global --agent opencode --yes
 ```
 
 Companions (Cloudflare Security Audit, Plannotator) are **not** updated by this
@@ -264,7 +258,7 @@ Details: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 ### Cloudflare Security Audit
 Official independent security specialist:
 https://github.com/cloudflare/security-audit-skill
-(skill id `security-audit`). CouncilPrime decides scope and coordinates;
+(skill id `security-audit`). Quorum decides scope and coordinates;
 Cloudflare performs deep security investigation under its own current workflow,
 sandboxing, approval, classification, and verification rules. Its source, MIT
 license, and update mechanism are preserved. Never faked, weakened, or

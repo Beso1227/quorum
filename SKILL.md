@@ -1,5 +1,5 @@
 ---
-name: councilprime
+name: quorum
 description: >-
   Universal AI engineering review board and whole-product auditor. Use
   AUTOMATICALLY for any task that benefits from disciplined software
@@ -21,7 +21,7 @@ description: >-
   predefined scope selector first and never launch a full audit automatically.
 ---
 
-# CouncilPrime
+# Quorum
 
 A universal, agent-agnostic engineering review board and whole-product
 improvement system. One canonical methodology lives here; every adapter,
@@ -97,7 +97,7 @@ reference, and companion points back to it.
    read-only (`references/software-maintenance.md`).
 6. **Cross-examine.** Consolidate, deduplicate, resolve conflicts, verify file
    references, challenge critical claims and proposed complexity, and preserve
-   genuine disagreements. Assign stable IDs (`CP-F-###`, etc.).
+   genuine disagreements. Assign stable IDs (`Q-F-###`, etc.).
 7. **Score.** Score the six applicable pillars 0–10 independently — (1)
    Architecture & Modularity, (2) Code Quality & Maintainability, (3) Security
    & Data Integrity, (4) Reliability & Error Handling, (5) Testing & CI/CD,
@@ -108,8 +108,8 @@ reference, and companion points back to it.
 8. **Report.** Use `assets/report-template.md` and the 12-section structure in
    `references/engineering-assessments.md`. End by asking whether the user
    wants a complete implementation and/or update plan.
-9. **Plan (Stage 2) only after approval.** One task per `CP-P-###`/`CP-T-###`/
-   `CP-U-###` with objective, affected files, steps, target versions,
+9. **Plan (Stage 2) only after approval.** One task per `Q-P-###`/`Q-T-###`/
+   `Q-U-###` with objective, affected files, steps, target versions,
    compatibility, dependencies, risk, acceptance criteria, tests, rollback.
    Present through Plannotator when available (`integrations/plannotator.md`),
    otherwise Markdown. Obtain final approval. No project changes.
@@ -131,7 +131,7 @@ reference, and companion points back to it.
 - **Stage 2 Plan** — after user approval, no changes.
 - **Stage 3 Build** — after explicit authorization, approved changes only.
 
-Never skip a gate. "Loading CouncilPrime" is not approval for any stage.
+Never skip a gate. "Loading Quorum" is not approval for any stage.
 
 ## Reference index (load only what the selected scope needs)
 

@@ -1,0 +1,931 @@
+@import "tailwindcss";
+
+/* Pinned (scroll-driven) layout only when the viewport can fit the panel. */
+@custom-variant pinned (@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference));
+
+/* ------------------------------------------------------------------ */
+/* Warp design tokens                                                  */
+/*                                                                     */
+/* Warm near-charcoal canvas, off-white primary, hairline elevation.   */
+/* There is no chromatic brand accent: the off-white-on-warm-dark      */
+/* pairing carries the identity. Light mode is a warm parchment        */
+/* polarity flip of the same neutral roles.                            */
+/*                                                                     */
+/* Theme-aware tokens (flip under html.dark):                          */
+/*   paper / paper-2 / paper-3   canvas, canvas-soft, raised surface   */
+/*   ink / ink-2 / ink-3         off-white + secondary/strong text     */
+/*   body / mute / tan           body copy + lowest-priority text      */
+/*   line                        hairline divider                      */
+/*   elev / elev-2               card + inset surfaces                 */
+/*   primary / on-primary        off-white CTA fill + warm-dark label  */
+/*                                                                     */
+/* Fixed tokens (never flip):                                          */
+/*   carbon / carbon-2           fixed warm-dark bands + soft surface  */
+/*   hairline                    fixed warm hairline                   */
+/*   cream / cream-2 / cream-3   fixed light text on carbon            */
+/* ------------------------------------------------------------------ */
+
+@theme {
+  /* Default (light) polarity — warm parchment. */
+  --color-paper: #f4f0e8;
+  --color-paper-2: #ebe5db;
+  --color-paper-3: #e0d9cd;
+  --color-ink: #2b2622;
+  --color-ink-2: #3d3630;
+  --color-ink-3: #1a1613;
+  --color-body: #574f47;
+  --color-mute: #6b6259;
+  --color-tan: #5f574f;
+  --color-line: #d8d0c3;
+  --color-elev: #fbf9f5;
+  --color-elev-2: #ffffff;
+  --color-primary: #2b2622;
+  --color-on-primary: #f7f5f0;
+
+  /* Legacy accent names now resolve to Warp neutrals. No chromatic accent. */
+  --color-ember: #2b2622;
+  --color-ember-soft: #3d3630;
+  --color-gold: #3d3630;
+  --color-rose: #6b6259;
+  --color-ember-text: #2b2622;
+  --color-gold-text: #3d3630;
+  --color-rose-text: #6b6259;
+  --color-mute-dark: #6b6259;
+
+  /* Fixed warm-dark band tokens (never flip). */
+  --color-carbon: #2b2622;
+  --color-carbon-2: #383330;
+  --color-carbon-3: #3f3a36;
+  --color-hairline: #3f3a36;
+  --color-cream: #f7f5f0;
+  --color-cream-2: #dad2c1;
+  --color-cream-3: #c9c0ad;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+
+  --animate-marquee: marquee 46s linear infinite;
+}
+
+/* Dark theme — Warp's defining warm-dark canvas. */
+html.dark {
+  --color-paper: #2b2622;
+  --color-paper-2: #383330;
+  --color-paper-3: #3f3a36;
+  --color-ink: #f7f5f0;
+  --color-ink-2: #dad2c1;
+  --color-ink-3: #ffffff;
+  --color-body: #c9c0ad;
+  --color-mute: #aea69c;
+  --color-tan: #dad2c1;
+  --color-line: #3f3a36;
+  --color-elev: #383330;
+  --color-elev-2: #3f3a36;
+  --color-primary: #f7f5f0;
+  --color-on-primary: #2b2622;
+
+  --color-ember: #f7f5f0;
+  --color-ember-soft: #dad2c1;
+  --color-gold: #dad2c1;
+  --color-rose: #c9c0ad;
+  --color-ember-text: #f7f5f0;
+  --color-gold-text: #dad2c1;
+  --color-rose-text: #c9c0ad;
+  --color-mute-dark: #aea69c;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "calt" on, "liga" on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  select option {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-ink));
+    outline-offset: 3px;
+  }
+
+  /* Fixed warm-dark bands always keep a light focus ring. */
+  [data-surface="dark"] {
+    --focus-ring: #f7f5f0;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  section[id],
+  footer[id] {
+    scroll-margin-top: 4.25rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .marquee-track {
+      animation: none !important;
+    }
+  }
+}
+
+/* Theme switch — circular reveal via the View Transitions API ------ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Lenis (smooth scroll) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 1.5rem);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: 3px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    transition: transform 0.2s ease;
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline-color: #f7f5f0;
+  }
+
+  /* Editorial Instrument Serif italic moments (Warp's occasional third face) */
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Pointer-lit paragraph words (see AnimatedText.tsx) ------------- */
+  .spot-text {
+    --spot-base: var(--color-body);
+    --spot-lit: var(--color-ink);
+    color: var(--color-body);
+  }
+
+  .spot-text-dark {
+    --spot-base: #c9c0ad;
+    --spot-lit: #f7f5f0;
+    color: #c9c0ad;
+  }
+
+  .spot-word {
+    display: inline-block;
+    color: var(--spot-base);
+    color: color-mix(in oklab, var(--spot-lit) calc(var(--lit, 0) * 100%), var(--spot-base));
+    transition: color 0.3s ease;
+  }
+
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  /* Buttons — tight 3px-radius Warp geometry ------------------------ */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 3px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .btn .lucide-arrow-up-right {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn:hover .lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--color-primary) 88%, var(--color-paper));
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    background: color-mix(in oklab, var(--color-ink) 7%, transparent);
+  }
+
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Marquee ---------------------------------------------------------- */
+  .marquee {
+    overflow: hidden;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: var(--animate-marquee);
+  }
+
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-item {
+    transition: color 0.25s ease;
+  }
+
+  /* Subtle dot grid for dark bands (fixed warm neutrals) */
+  .bg-dots {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-ink) 10%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+
+  .bg-dots-light {
+    background-image: radial-gradient(rgba(247, 245, 240, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Footer wordmark: off-white gradient + neutral sheen sweep */
+  .wordmark {
+    position: relative;
+    display: block;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background-image:
+      linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 48% 52%, transparent 62%),
+      linear-gradient(180deg, #f7f5f0 0%, #dad2c1 55%, #aea69c 100%);
+    background-position:
+      190% 0,
+      0 0;
+    background-repeat: no-repeat;
+    background-size:
+      260% 100%,
+      100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: 7s cubic-bezier(0.4, 0, 0.2, 1) infinite wordmark-sheen;
+  }
+
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .wordmark {
+      color: #f7f5f0;
+      -webkit-text-fill-color: currentColor;
+      background: none;
+      animation: none;
+    }
+  }
+
+  .scroll-cue {
+    animation: scroll-nudge 1.9s ease-in-out infinite;
+  }
+
+  /* Ambient drift for the interactive background ------------------- */
+  .aurora {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    filter: blur(90px);
+    opacity: 0.55;
+    will-change: transform;
+    animation: aurora-drift 22s ease-in-out infinite alternate;
+  }
+
+  .aurora-slow {
+    animation-duration: 28s;
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(4%, -6%, 0) scale(1.08);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-4%, 4%, 0) scale(0.96);
+    opacity: 0.45;
+  }
+}
+
+@keyframes scroll-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes wordmark-sheen {
+  0%,
+  58% {
+    background-position:
+      190% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -90% 0,
+      0 0;
+  }
+}
+
+/* Agent showcase ------------------------------------------------------ */
+/* One brand colour drives the ambient wash (glow + drifting orbs), plate
+   tint, halo and status dot, cross-fading between agents. The aura is mixed
+   with the theme ink so it stays a warm, restrained neutral rather than a
+   chromatic accent. Every hand-off is pure motion: the slide exits, then
+   the plate and name letters spring in through their own gesture. */
+@property --agent-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a8a29e;
+}
+
+.agent-showcase {
+  --agent-glow: #a8a29e;
+  --agent-aura: color-mix(in srgb, var(--color-ink) 32%, var(--color-paper));
+  transition: --agent-glow 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.agent-showcase:focus {
+  outline: none;
+}
+
+.agent-showcase:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+/* Free-floating ambient stage: a restrained warm wash with drifting orbs.
+   Sized and feathered on its own so every gradient reaches zero alpha before
+   the stage bounds, never clipped into a rectangle. */
+.agent-ambient-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: min(100%, 1600px);
+  height: calc(100% + 16rem);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+html:not(.dark) .agent-ambient-stage {
+  opacity: 0.4;
+}
+
+.agent-ambient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      40% 66% at 50% 50%,
+      color-mix(in srgb, var(--agent-aura) 26%, transparent) 0%,
+      color-mix(in srgb, var(--agent-aura) 10%, transparent) 38%,
+      transparent 74%
+    ),
+    radial-gradient(
+      30% 50% at 30% 56%,
+      color-mix(in srgb, var(--agent-aura) 16%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      34% 55% at 70% 42%,
+      color-mix(in srgb, var(--agent-aura) 14%, transparent) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      24% 42% at 62% 76%,
+      color-mix(in srgb, var(--agent-aura) 9%, transparent) 0%,
+      transparent 76%
+    ),
+    radial-gradient(
+      58% 88% at 50% 50%,
+      color-mix(in srgb, var(--agent-aura) 7%, transparent) 0%,
+      transparent 80%
+    );
+  animation: agent-ambient-breathe 8s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.agent-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.agent-ambient-orb-a {
+  left: 0%;
+  top: 0%;
+  width: 44%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--agent-aura) 22%, transparent) 0%,
+    color-mix(in srgb, var(--agent-aura) 8%, transparent) 38%,
+    transparent 70%
+  );
+  filter: blur(38px);
+  animation: agent-orb-a 17s ease-in-out infinite alternate;
+}
+
+.agent-ambient-orb-b {
+  right: -2%;
+  top: -10%;
+  width: 44%;
+  height: 112%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--agent-aura) 18%, transparent) 0%,
+    color-mix(in srgb, var(--agent-aura) 7%, transparent) 42%,
+    transparent 72%
+  );
+  filter: blur(42px);
+  animation: agent-orb-b 21s ease-in-out infinite alternate;
+}
+
+.agent-ambient-orb-c {
+  left: 30%;
+  bottom: -16%;
+  width: 40%;
+  height: 64%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--agent-aura) 16%, transparent) 0%,
+    color-mix(in srgb, var(--agent-aura) 6%, transparent) 42%,
+    transparent 74%
+  );
+  filter: blur(44px);
+  animation: agent-orb-c 24s ease-in-out infinite alternate;
+}
+
+@keyframes agent-ambient-breathe {
+  from {
+    opacity: 0.72;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes agent-orb-a {
+  from {
+    transform: translate3d(-6%, -3%, 0) scale(0.92);
+    opacity: 0.5;
+  }
+  to {
+    transform: translate3d(8%, 6%, 0) scale(1.16);
+    opacity: 0.85;
+  }
+}
+
+@keyframes agent-orb-b {
+  from {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate3d(-7%, -5%, 0) scale(0.9);
+    opacity: 0.8;
+  }
+}
+
+@keyframes agent-orb-c {
+  from {
+    transform: translate3d(-8%, 4%, 0) scale(0.94);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(9%, -6%, 0) scale(1.14);
+    opacity: 0.65;
+  }
+}
+
+/* Fixed stage height keeps surrounding content still while the outgoing slide
+   exits and the incoming one arrives. */
+.agent-stage {
+  position: relative;
+  display: grid;
+  min-height: clamp(12.5rem, 20vw, 13.5rem);
+}
+
+.agent-slide {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agent-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  max-width: 100%;
+}
+
+.agent-plate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-elev);
+}
+
+.agent-plate-halo {
+  position: absolute;
+  inset: -68%;
+  z-index: -2;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--agent-aura) 28%, transparent) 0%,
+    color-mix(in srgb, var(--agent-aura) 12%, transparent) 38%,
+    transparent 68%
+  );
+  filter: blur(22px);
+  opacity: 0.7;
+  animation: agent-halo-pulse 5.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes agent-halo-pulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+.agent-plate-logo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  color: var(--color-ink);
+}
+
+.agent-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.agent-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.agent-name-visual {
+  display: block;
+  perspective: 700px;
+}
+
+.agent-name-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.agent-name-char {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.agent-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-mute);
+}
+
+.agent-meta-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--agent-aura);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--agent-aura) 12%, transparent),
+    0 0 10px color-mix(in srgb, var(--agent-aura) 22%, transparent);
+  animation: agent-dot-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes agent-dot-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--agent-aura) 12%, transparent),
+      0 0 10px color-mix(in srgb, var(--agent-aura) 22%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--agent-aura) 7%, transparent),
+      0 0 16px color-mix(in srgb, var(--agent-aura) 36%, transparent);
+  }
+}
+
+@media (min-width: 640px) {
+  .agent-stage {
+    min-height: 12rem;
+  }
+
+  .agent-identity {
+    flex-direction: row;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .agent-plate {
+    width: clamp(5rem, 8vw, 6.25rem);
+    height: clamp(5rem, 8vw, 6.25rem);
+  }
+
+  .agent-copy {
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .agent-name {
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    text-align: left;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll-driven pipeline                                              */
+/*                                                                     */
+/* `.pipe` is the pinned desktop playground. Every vertical dimension  */
+/* scales with viewport height so the full stage fits from 640px up.   */
+/* The shared stage markup also renders in the stacked timeline, so    */
+/* these classes carry sensible base sizes outside `.pipe`.            */
+/* ------------------------------------------------------------------ */
+
+.pipe {
+  --pipe-h2: clamp(1.7rem, min(2.45vw, 4.4vh), 2.75rem);
+  --pipe-title: clamp(1.05rem, min(1.75vw, 2.8vh), 1.5rem);
+  --pipe-tab: clamp(15px, min(1.5vw, 2.3vh), 19px);
+  --pipe-body: clamp(11.5px, 1.62vh, 13px);
+  --pipe-small: clamp(10px, 1.35vh, 12px);
+  --pipe-mono: clamp(9.5px, 1.3vh, 11px);
+  --pipe-pad: clamp(0.6rem, 1.75vh, 1.25rem);
+  --pipe-row: clamp(0.28rem, 0.9vh, 0.6rem);
+  --pipe-gap: clamp(0.35rem, 1.05vh, 0.85rem);
+  --pipe-gate: clamp(16px, 2.7vh, 26px);
+}
+
+.pipe-h2 {
+  font-size: clamp(2rem, 4.6vw, 3rem);
+}
+
+.pipe-title {
+  font-size: clamp(1.3rem, 4.4vw, 1.75rem);
+}
+
+.pipe-tab {
+  font-size: clamp(16px, 4.2vw, 19px);
+}
+
+.pipe-body {
+  font-size: 14px;
+}
+
+.pipe-mono {
+  font-size: 10.5px;
+}
+
+.pipe .pipe-h2 {
+  font-size: var(--pipe-h2);
+}
+
+.pipe .pipe-title {
+  font-size: var(--pipe-title);
+}
+
+.pipe .pipe-tab {
+  font-size: var(--pipe-tab);
+}
+
+.pipe .pipe-body {
+  font-size: var(--pipe-body);
+}
+
+.pipe .pipe-mono {
+  font-size: var(--pipe-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .scroll-cue {
+    opacity: 0;
+  }
+  .wordmark {
+    animation: none;
+    background-position:
+      190% 0,
+      0 0;
+  }
+  .spot-word {
+    transition: none;
+  }
+  .agent-showcase {
+    transition: none;
+  }
+  .agent-ambient,
+  .agent-ambient-orb,
+  .agent-plate-halo,
+  .agent-meta-dot {
+    animation: none;
+  }
+  .agent-ambient-orb,
+  .agent-plate-halo {
+    opacity: 0.5;
+  }
+}
+
+/* Short laptop viewports: tighten hero padding so the ticker stays in view. */
+@media (max-height: 800px) {
+  .hero-wrap {
+    padding-block: 0.75rem;
+  }
+
+  .hero-ticker {
+    padding-bottom: 1rem;
+  }
+
+  .hero-ticker-label {
+    margin-bottom: 0.5rem;
+  }
+}
