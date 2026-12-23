@@ -6,6 +6,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/content";
 import { asset, cn, GITHUB_URL, REPO_BLOB } from "@/lib/utils";
 import GithubMark from "./ui/GithubMark";
+import QuorumMark from "./ui/QuorumMark";
 import ThemeToggle from "./ui/ThemeToggle";
 
 const SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
@@ -162,13 +163,7 @@ export default function SiteNav({ variant = "home" }: { variant?: "home" | "page
             aria-label={isHome ? "Quorum — back to top" : "Quorum — home"}
             onClick={() => setOpen(false)}
           >
-            <img
-              src={asset("/crest.png")}
-              alt=""
-              width={36}
-              height={36}
-              className="size-9 rounded-[4px] ring-1 ring-line transition-opacity duration-200 group-hover:opacity-85"
-            />
+            <QuorumMark className="size-9 transition-opacity duration-200 group-hover:opacity-85" />
             <span className="hidden text-[17px] font-medium leading-6 tracking-[-0.015em] text-ink min-[360px]:inline">
               Quorum
             </span>

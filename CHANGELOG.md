@@ -13,6 +13,10 @@ All notable changes to Quorum are documented here.
   a majority), warm-carbon and off-white palette, tight radii and hairlines;
   website, icons, social preview, README wording, install commands and site
   URLs all use the Quorum name.
+- The website header, footer and 404 logo now plays the same five-seat quorum
+  animation as the banner (`website/components/ui/QuorumMark.tsx`): seats
+  brighten in turn, settle at full quorum and ease back, sharing one 5s clock
+  and holding the fully lit mark under reduced motion.
 - Added an animated 1200x320, 50fps GIF README banner (`banner.gif`) that steps
   through the five-stage review pipeline and settles on **Quorum reached**;
   its HTML source and deterministic frame renderer live in `brand-concepts/`.

@@ -311,6 +311,22 @@ if banner_p.is_file():
     ok("banner is lightweight (<1.5 MB)", 0 < len(gif) < 1_500_000, f"{len(gif)} bytes")
 ok("stale neon banner.svg removed", not (ROOT / ".github" / "badges" / "banner.svg").exists())
 
+# Animated Quorum mark on the website (same timeline/palette as the banner).
+mark_tsx = read("website/components/ui/QuorumMark.tsx")
+ok("website has animated five-seat Quorum mark",
+   bool(mark_tsx) and "use client" in mark_tsx and "data-seat" in mark_tsx
+   and "requestAnimationFrame" in mark_tsx)
+ok("website mark mirrors banner timing and palette",
+   all(tok in mark_tsx for tok in ["const DURATION = 5", "const STAGE_DUR = 0.72",
+                                   "#302b27", "#39332e", "#8f877d"]))
+ok("website mark respects reduced motion",
+   "usePrefersReducedMotion" in mark_tsx and "STATIC_HOLD" in mark_tsx)
+for comp in ["website/components/SiteNav.tsx", "website/components/Footer.tsx",
+             "website/app/not-found.tsx"]:
+    comp_src = read(comp)
+    ok(f"{comp} uses animated Quorum mark",
+       "QuorumMark" in comp_src and 'crest.png' not in comp_src)
+
 badge_files = ["license.svg", "agents.svg", "node.svg",
                "platforms.svg", "prs.svg", "stages.svg", "docs.svg"]
 for b in badge_files:

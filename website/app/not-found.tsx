@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import GithubMark from "@/components/ui/GithubMark";
+import QuorumMark from "@/components/ui/QuorumMark";
 import { asset, GITHUB_URL } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -21,13 +22,7 @@ export default function NotFound() {
             className="flex min-h-11 items-center gap-2.5"
             aria-label="Quorum — home"
           >
-            <img
-              src={asset("/crest.png")}
-              alt=""
-              width={36}
-              height={36}
-              className="size-9 rounded-[4px] ring-1 ring-line"
-            />
+            <QuorumMark className="size-9" />
             <span className="text-[17px] font-medium leading-6 tracking-[-0.015em] text-ink">
               Quorum
             </span>

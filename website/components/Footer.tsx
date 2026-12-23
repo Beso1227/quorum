@@ -3,6 +3,7 @@ import { FOOTER_COLUMNS } from "@/lib/content";
 import { asset, GITHUB_URL } from "@/lib/utils";
 import { SpotlightText } from "./ui/AnimatedText";
 import GithubMark from "./ui/GithubMark";
+import QuorumMark from "./ui/QuorumMark";
 
 const TICKER = [
   "Whole-product audits",
@@ -39,13 +40,7 @@ export default function Footer() {
         <div className="grid gap-8 py-12 sm:grid-cols-3 lg:gap-10 lg:py-16 xl:grid-cols-[1.9fr_1fr_1fr_1fr]">
           <div className="sm:col-span-3 xl:col-span-1">
             <a href="#top" className="inline-flex min-h-11 items-center gap-2.5">
-              <img
-                src={asset("/crest.png")}
-                alt=""
-                width={34}
-                height={34}
-                className="size-[34px] rounded-[4px] ring-1 ring-hairline"
-              />
+              <QuorumMark className="size-[34px]" />
               <span className="text-[17px] font-medium leading-6 tracking-[-0.015em] text-cream">
                 Quorum
               </span>
