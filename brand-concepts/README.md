@@ -42,7 +42,7 @@ dark and light header surfaces inside the concept sheet.
 - `quorum-mark.svg`, `assay-mark.svg`, `rubric-mark.svg` — standalone marks
 - `quorum-og.html` — source for the 1200×630 Quorum OG card
 - `quorum-banner.html` — deterministic 1200×320 animated README banner source
-- `render-quorum-banner.mjs` — captures frames with Playwright and encodes `.github/badges/banner.gif` via ffmpeg
+- `render-quorum-banner.mjs` — captures 250 frames with Playwright and encodes the 50fps `.github/badges/banner.gif` via ffmpeg (highest uniform GIF rate; 60fps needs 1cs delays browsers clamp to 100ms)
 - `banner-poster.png` — first-frame poster of the animated banner
 - `render-quorum-assets.mjs` — renders the site icons, OG card and social preview from the Quorum mark
 - `fonts/` — local Inter / DM Mono / Instrument Serif Latin subsets for the sheet and banner

@@ -15,7 +15,10 @@ const framesDir = path.join(os.tmpdir(), "quorum-banner-frames");
 const WIDTH = 1200;
 const HEIGHT = 320;
 const DURATION = 5; // seconds, matches the loop in quorum-banner.html
-const FPS = 20;
+// GIF stores frame delays in centiseconds, and browsers clamp 1cs (10ms)
+// frames to 100ms. 50fps (2cs) is the highest uniform rate GIF plays back
+// reliably; a 60fps GIF stutters because its 1cs frames get clamped.
+const FPS = 50;
 
 fs.rmSync(framesDir, { recursive: true, force: true });
 fs.mkdirSync(framesDir, { recursive: true });

@@ -13,9 +13,11 @@ All notable changes to Quorum are documented here.
   a majority), warm-carbon and off-white palette, tight radii and hairlines;
   website, icons, social preview, README wording, install commands and site
   URLs all use the Quorum name.
-- Added an animated 1200x320 GIF README banner (`banner.gif`) that steps
+- Added an animated 1200x320, 50fps GIF README banner (`banner.gif`) that steps
   through the five-stage review pipeline and settles on **Quorum reached**;
   its HTML source and deterministic frame renderer live in `brand-concepts/`.
+  (50fps is the highest uniform rate GIF supports reliably; 60fps requires
+  1cs frame delays that browsers clamp to 100ms.)
 - Legacy cleanup: `--status` and `--uninstall` still discover pre-4.0.0
   `project-counsel` installs, the replacement/rollback guards accept their
   `name: project-counsel` frontmatter and `.pc-manifest.json`, Codex config
