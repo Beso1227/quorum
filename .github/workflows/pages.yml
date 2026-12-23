@@ -39,12 +39,12 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Configure site URLs
+        run: |
+          echo "NEXT_PUBLIC_BASE_PATH=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SITE_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
+
       - name: Build static export
-        env:
-          # Project sites are served from /<repo>. Swap for a custom domain by
-          # removing NEXT_PUBLIC_BASE_PATH and setting NEXT_PUBLIC_SITE_URL to the origin.
-          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
-          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: npm run build
 
       - uses: actions/configure-pages@v6
