@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="232" height="44" viewBox="0 0 232 44" role="img" aria-label="LAST COMMIT: DEC 17">
-  <rect x="0.5" y="0.5" width="231" height="43" rx="4" fill="#2b2622" stroke="#4a423c" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="222" height="44" viewBox="0 0 222 44" role="img" aria-label="LAST COMMIT: TODAY">
+  <rect x="0.5" y="0.5" width="221" height="43" rx="4" fill="#2b2622" stroke="#4a423c" stroke-width="1"/>
   <g class="icon" fill="none" stroke="#f7f5f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="22" r="3.2"/><path d="M16.2 22h3.6M26.2 22h3.6"/></g>
   <text x="36" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="1.3" fill="#aea69c">LAST COMMIT</text>
   <line x1="145" y1="12" x2="145" y2="32" stroke="#4a423c" stroke-width="1"/>
-  <text x="157" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1" fill="#f7f5f0">DEC 17</text>
+  <text x="157" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1" fill="#f7f5f0">TODAY</text>
 </svg>
