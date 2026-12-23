@@ -416,6 +416,15 @@ if og_png.is_file():
     w = int.from_bytes(raw[16:20], "big")
     h = int.from_bytes(raw[20:24], "big")
     ok("website OG PNG is 1200x630", (w, h) == (1200, 630), f"{w}x{h}")
+gsc_file = ROOT / "website" / "public" / "googleaabd628b0397ed69.html"
+ok("Google Search Console verification file exists", gsc_file.is_file())
+if gsc_file.is_file():
+    ok("Google Search Console verification file matches token",
+       gsc_file.read_text(encoding="utf-8") ==
+       "google-site-verification: googleaabd628b0397ed69.html")
+pages_wf = read(".github/workflows/pages.yml")
+ok("website workflow lowercases canonical site URL",
+   "NEXT_PUBLIC_SITE_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/" in pages_wf)
 
 # 12. MIT license (free for all)
 lic = read("LICENSE")
