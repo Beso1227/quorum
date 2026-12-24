@@ -1,4 +1,9 @@
-# Identity directions (Warp-aligned)
+# Quorum brand assets
+
+Design source for the Warp-aligned Quorum identity. This directory is not
+included in the published npm package.
+
+## Identity directions
 
 **Chosen: 01 - Quorum.** Rolled out across the website, repository visuals,
 package, CLI, skill, installers and docs: Quorum five-seat mark and crest,

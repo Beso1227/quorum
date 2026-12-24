@@ -23,8 +23,8 @@ checks pass.
 
 ## 2. Automatic-invocation tests (host-specific, manual/assisted)
 
-`prompts.json` (and `config/invocation-tests.yaml`) lists representative
-positive, negative, and scope-gate prompts. For each supported agent/version:
+`tests/prompts.json` lists representative positive, negative, and scope-gate
+prompts. For each supported agent/version:
 
 1. Install Quorum via `install/`.
 2. Confirm the skill is discoverable without typing its name.

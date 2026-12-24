@@ -5,7 +5,7 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 /* Five-seat Quorum mark. The timeline and colours mirror the animated banner
-   source in brand-concepts/quorum-banner.html: each filled seat brightens in
+   source in brand/quorum-banner.html: each filled seat brightens in
    turn as the review pipeline advances, then all five seats settle at quorum
    before the loop eases back to the start. */
 const DURATION = 5; // seconds

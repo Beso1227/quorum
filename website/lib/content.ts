@@ -480,7 +480,7 @@ export const TOP_AGENT_NAMES: string[] = [
 /* Install                                                             */
 /* ------------------------------------------------------------------ */
 
-export const AGENT_INSTALL_PROMPT = `Install this: npx --yes github:Beso1227/quorum.`;
+export const AGENT_INSTALL_PROMPT = `Install this: npx --yes --allow-git=all github:Beso1227/quorum.`;
 
 /* ------------------------------------------------------------------ */
 /* FAQ                                                                 */
@@ -510,7 +510,7 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "Is the npm package published yet?",
-    "a": "Not yet. The package is built and ready, but until it is published you can install straight from GitHub with npx --yes github:Beso1227/quorum, or clone the repository and run npx . from the clone. After publication the same install runs as npx quorum. We won't claim it's published until it is."
+    "a": "Not yet. The package is built and ready under @beso1227/quorum, but until it is published you can install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone. After publication the same install runs as npx @beso1227/quorum. We won't claim it's published until it is."
   },
   {
     "q": "Does it work with my coding agent?",
@@ -590,11 +590,11 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       },
       {
         "label": "Architecture",
-        "href": `${REPO_BLOB}/docs/ARCHITECTURE.md`
+        "href": `${REPO_BLOB}/docs/architecture.md`
       },
       {
         "label": "Installation guide",
-        "href": `${REPO_BLOB}/docs/INSTALLATION.md`
+        "href": `${REPO_BLOB}/docs/installation.md`
       },
       {
         "label": "Compatibility matrix",

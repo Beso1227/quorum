@@ -2,11 +2,13 @@
 
 ## Development
 
-Requirements: Node.js 18+, Python 3.10+ (for `tests/verify.py`), and bash and/or
+Requirements: Node.js 22+, Python 3.12+ (for `tests/verify.py`), and bash and/or
 PowerShell for installer changes.
 
 - Run `python tests/verify.py` before every commit.
 - Run `npm pack --dry-run` to inspect the published file list.
+- Run `shellcheck install/install.sh install/uninstall.sh` when changing bash
+  scripts; CI runs ShellCheck on Linux.
 - Installer changes must be smoke-tested on bash and PowerShell: install,
   `--status --offline`, `--update`, `--rollback`, and `--uninstall`.
 - Keep LF line endings for shell scripts and repository text files; `.ps1`
@@ -18,9 +20,10 @@ PowerShell for installer changes.
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
 3. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
 4. Create a GitHub Release from the tag with the matching CHANGELOG notes.
-5. Publish with `npm publish` (requires `npm login`).
+5. Publish with `npm publish` (requires `npm login` and access to the
+   `@beso1227` npm scope).
 6. Users update with `npx --yes --allow-git=all github:Beso1227/quorum --update ...` (or
-   `npx quorum@latest --update ...` once published to npm).
+   `npx @beso1227/quorum@latest --update ...` once published to npm).
 
 ## License and contributions
 

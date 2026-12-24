@@ -15,13 +15,13 @@ const HELP = `Quorum v${VERSION}
 Install the Quorum skill into a supported coding agent.
 
 Platforms: Windows, macOS, Linux; other OSes work when bash or PowerShell 7
-(pwsh) is available alongside Node.js 18+. The CLI picks PowerShell on Windows
+(pwsh) is available alongside Node.js 22+. The CLI picks PowerShell on Windows
 and bash on macOS/Linux, falling back to the other shell when needed.
 
 Usage:
   npx --yes --allow-git=all github:Beso1227/quorum [options]   (current install channel)
-  npx quorum [options]                          (once published to npm)
-  npx quorum@latest [options]                   (force newest published version)
+  npx @beso1227/quorum [options]                (once published to npm)
+  npx @beso1227/quorum@latest [options]         (force newest published version)
 
 Options (all optional; missing values are asked interactively):
   --local              Install into the current project only

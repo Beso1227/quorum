@@ -9,7 +9,7 @@ Key facts:
 - Workflow: Scope → Audit (read-only) → Plan (read-only) → Build (approved tasks only) → Verify (mandatory re-audit).
 - Scoring: six engineering pillars scored 0–10 with citations; excluded areas are never scored zero. Product, UI/UX, discoverability, update health, security posture, platform and operational readiness get separate verdicts.
 - Companions: optional Plannotator and Cloudflare Security Audit integrations.
-- Installation: Node.js 18+. The npm package is not yet published; until then install straight from GitHub with `npx --yes github:Beso1227/quorum`, or clone the repository and run `npx .` from the clone. After publication the same install runs as `npx quorum`.
+- Installation: Node.js 22+. The scoped npm package `@beso1227/quorum` is not yet published; until then install straight from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`, or clone the repository and run `npx .` from the clone. After publication the same install runs as `npx @beso1227/quorum`.
 - Host activation levels differ by agent and are tracked honestly in the compatibility matrix.
 
 Links:
@@ -17,7 +17,7 @@ Links:
 - FAQ: https://beso1227.github.io/quorum/faq/
 - GitHub: https://github.com/Beso1227/quorum
 - README: https://github.com/Beso1227/quorum/blob/main/README.md
-- Architecture: https://github.com/Beso1227/quorum/blob/main/docs/ARCHITECTURE.md
-- Installation guide: https://github.com/Beso1227/quorum/blob/main/docs/INSTALLATION.md
+- Architecture: https://github.com/Beso1227/quorum/blob/main/docs/architecture.md
+- Installation guide: https://github.com/Beso1227/quorum/blob/main/docs/installation.md
 - Compatibility matrix: https://github.com/Beso1227/quorum/blob/main/docs/compatibility-matrix.md
 - Changelog: https://github.com/Beso1227/quorum/blob/main/CHANGELOG.md

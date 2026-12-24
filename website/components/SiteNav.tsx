@@ -10,7 +10,7 @@ import QuorumMark from "./ui/QuorumMark";
 import ThemeToggle from "./ui/ThemeToggle";
 
 const SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
-const INSTALL_URL = `${REPO_BLOB}/docs/INSTALLATION.md`;
+const INSTALL_URL = `${REPO_BLOB}/docs/installation.md`;
 
 export default function SiteNav({ variant = "home" }: { variant?: "home" | "page" }) {
   const isHome = variant === "home";

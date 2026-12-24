@@ -17,20 +17,26 @@ jobs:
   verify:
     name: Verify (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, windows-latest, macos-26]
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - uses: actions/setup-node@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Static verification
         run: python tests/verify.py
@@ -45,7 +51,14 @@ jobs:
 
       - name: Bash syntax
         if: runner.os != 'Windows'
-        run: bash -n install/install.sh install/uninstall.sh
+        run: |
+          for script in install/install.sh install/uninstall.sh; do
+            bash -n "$script"
+          done
+
+      - name: ShellCheck
+        if: runner.os == 'Linux'
+        run: shellcheck install/install.sh install/uninstall.sh
 
       - name: PowerShell 7 syntax
         shell: pwsh
@@ -75,16 +88,21 @@ jobs:
   install-smoke:
     name: Installer smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, windows-latest, macos-26]
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "20"
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
 
       - name: Install, status, update, rollback, uninstall (Linux / macOS)
         if: runner.os != 'Windows'
@@ -123,30 +141,6 @@ jobs:
           node bin/quorum.js --uninstall --global --agent codex --yes
           test ! -e "$HOME/.codex/skills/quorum"
           test ! -e "$HOME/.codex/agents/openai.yaml"
-          # Legacy old-name installs: reported, migrated by update, removed by uninstall.
-          for legacy_name in project-counsel councilprime; do
-            legacy="$tmp/proj/.opencode/skills/$legacy_name"
-            mkdir -p "$legacy"
-            sed "s/^name: quorum$/name: $legacy_name/" SKILL.md > "$legacy/SKILL.md"
-            case "$legacy_name" in
-              project-counsel) legacy_manifest=.pc-manifest.json ;;
-              *) legacy_manifest=.cp-manifest.json ;;
-            esac
-            printf '{\n  "product": "%s",\n  "version": "3.0.0"\n}\n' "$legacy_name" > "$legacy/$legacy_manifest"
-            status_out="$(node bin/quorum.js --status --local --offline --project "$tmp/proj")"
-            grep -q 'legacy old-name install' <<< "$status_out"
-            node bin/quorum.js --update --local --agent opencode --companions none --yes --project "$tmp/proj"
-            test ! -e "$legacy"
-            test -f "$tmp/proj/.opencode/skills/quorum/SKILL.md"
-            test -f "$tmp/proj/.opencode/skills/quorum/.quorum-manifest.json"
-            node bin/quorum.js --uninstall --local --agent opencode --yes --project "$tmp/proj"
-            test ! -e "$tmp/proj/.opencode/skills/quorum"
-            mkdir -p "$legacy"
-            sed "s/^name: quorum$/name: $legacy_name/" SKILL.md > "$legacy/SKILL.md"
-            printf '{\n  "product": "%s",\n  "version": "3.0.0"\n}\n' "$legacy_name" > "$legacy/$legacy_manifest"
-            node bin/quorum.js --uninstall --local --agent opencode --yes --project "$tmp/proj"
-            test ! -e "$legacy"
-          done
 
       - name: Install, status, update, rollback, uninstall (Windows)
         if: runner.os == 'Windows'
@@ -181,27 +175,6 @@ jobs:
           if (-not (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\quorum\SKILL.md'))) { exit 1 }
           node bin/quorum.js --uninstall --global --agent claude-code --yes
           if (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\quorum')) { exit 1 }
-          # Legacy old-name installs: reported, migrated by update, removed by uninstall.
-          foreach ($legacyName in @('project-counsel', 'councilprime')) {
-            $legacy = Join-Path $proj ".opencode\skills\$legacyName"
-            $manifestName = if ($legacyName -eq 'project-counsel') { '.pc-manifest.json' } else { '.cp-manifest.json' }
-            New-Item -ItemType Directory -Force -Path $legacy | Out-Null
-            (Get-Content SKILL.md) -replace '^name: quorum$', "name: $legacyName" | Set-Content (Join-Path $legacy 'SKILL.md') -Encoding ascii
-            Set-Content -Path (Join-Path $legacy $manifestName) -Value "{`n  `"product`": `"$legacyName`",`n  `"version`": `"3.0.0`"`n}" -Encoding ascii
-            $statusOut = node bin/quorum.js --status --local --offline --project $proj | Out-String
-            if ($statusOut -notmatch 'legacy old-name install') { exit 1 }
-            node bin/quorum.js --update --local --agent opencode --companions none --yes --project $proj
-            if (Test-Path $legacy) { exit 1 }
-            if (-not (Test-Path (Join-Path $proj '.opencode\skills\quorum\SKILL.md'))) { exit 1 }
-            if (-not (Test-Path (Join-Path $proj '.opencode\skills\quorum\.quorum-manifest.json'))) { exit 1 }
-            node bin/quorum.js --uninstall --local --agent opencode --yes --project $proj
-            if (Test-Path (Join-Path $proj '.opencode\skills\quorum')) { exit 1 }
-            New-Item -ItemType Directory -Force -Path $legacy | Out-Null
-            (Get-Content SKILL.md) -replace '^name: quorum$', "name: $legacyName" | Set-Content (Join-Path $legacy 'SKILL.md') -Encoding ascii
-            Set-Content -Path (Join-Path $legacy $manifestName) -Value "{`n  `"product`": `"$legacyName`",`n  `"version`": `"3.0.0`"`n}" -Encoding ascii
-            node bin/quorum.js --uninstall --local --agent opencode --yes --project $proj
-            if (Test-Path $legacy) { exit 1 }
-          }
 
       - name: PowerShell 7 installer smoke (Linux / macOS)
         if: runner.os != 'Windows'
@@ -224,21 +197,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           if (Test-Path (Join-Path $proj '.codex/skills/quorum')) { exit 1 }
           if (Test-Path (Join-Path $proj '.codex/agents/openai.yaml')) { exit 1 }
-          # Legacy old-name migration via the PowerShell installer.
-          $legacy = Join-Path $proj '.codex/skills/councilprime'
-          New-Item -ItemType Directory -Force -Path $legacy | Out-Null
-          (Get-Content SKILL.md) -replace '^name: quorum$', 'name: councilprime' | Set-Content (Join-Path $legacy 'SKILL.md') -Encoding ascii
-          Set-Content -Path (Join-Path $legacy '.cp-manifest.json') -Value "{`n  `"product`": `"councilprime`",`n  `"version`": `"4.0.0`"`n}" -Encoding ascii
-          $statusOut = & pwsh -NoProfile -File install/install.ps1 -Status -Local -Agent codex -Offline -Project $proj | Out-String
-          if ($statusOut -notmatch 'legacy old-name install') { exit 1 }
-          & pwsh -NoProfile -File install/install.ps1 -Update -Local -Agent codex -Companions none -Yes -Project $proj
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          if (Test-Path $legacy) { exit 1 }
-          if (-not (Test-Path (Join-Path $proj '.codex/skills/quorum/SKILL.md'))) { exit 1 }
-          if (-not (Test-Path (Join-Path $proj '.codex/skills/quorum/.quorum-manifest.json'))) { exit 1 }
-          & pwsh -NoProfile -File install/install.ps1 -Uninstall -Local -Agent codex -Yes -Project $proj
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          if (Test-Path (Join-Path $proj '.codex/skills/quorum')) { exit 1 }
           $dest = Join-Path $proj '.custom-cli/skills/quorum'
           & pwsh -NoProfile -File install/install.ps1 -Local -Agent my.cli-agent -Dest $dest -Companions none -Yes -Project $proj
           if ($LASTEXITCODE -ne 0) { exit 1 }

@@ -228,16 +228,9 @@ dest_for() {
 }
 
 # Any existing directory may only be replaced/removed when its SKILL.md is ours.
-# Legacy old-name installs count as ours so updates migrate and uninstalls
-# clean them up after the rename.
 is_quorum_dir() {
   local d="$1"
-  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(quorum|project-counsel|councilprime)' "$d/SKILL.md" 2>/dev/null
-}
-
-is_legacy_dir() {
-  local d="$1"
-  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(project-counsel|councilprime)' "$d/SKILL.md" 2>/dev/null
+  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*quorum[[:space:]]*$' "$d/SKILL.md" 2>/dev/null
 }
 
 is_catalog_agent() {
@@ -255,7 +248,7 @@ valid_agent() {
 # ---- custom destination normalization / validation --------------------------
 if [ -n "$DEST" ]; then
   case "$DEST" in
-    "~/"*) DEST="$HOME/${DEST#\~/}" ;;
+    \~/*) DEST="$HOME/${DEST#\~/}" ;;
   esac
   case "$DEST" in
     /*|[A-Za-z]:[\\/]*) ;;
@@ -268,27 +261,9 @@ fi
 
 # ---- update system helpers --------------------------------------------------
 manifest_version() {
-  local dir="$1" f="$1/.quorum-manifest.json"
-  if [ ! -f "$f" ]; then
-    for f in "$dir/.cp-manifest.json" "$dir/.pc-manifest.json"; do
-      [ -f "$f" ] && break
-    done
-  fi
+  local f="$1/.quorum-manifest.json"
   [ -f "$f" ] || return 0
   sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$f" | head -n 1
-}
-
-legacy_siblings() {
-  # Print legacy old-name install directories next to a Quorum destination.
-  local d="$1" parent name
-  case "$d" in
-    */quorum) parent="${d%/quorum}" ;;
-    *) return 0 ;;
-  esac
-  for name in project-counsel councilprime; do
-    [ -d "$parent/$name" ] && printf '%s\n' "$parent/$name"
-  done
-  return 0
 }
 
 write_manifest() {
@@ -350,45 +325,6 @@ prune_backups() {
   done <<< "$(backups_for "$id" "$dest")"
 }
 
-cleanup_legacy_codex_markers() {
-  local id="$1" dest="$2" base adir m
-  [ "$id" = "codex" ] || return 0
-  base="$(dirname "$(dirname "$dest")")"
-  adir="$base/agents"
-  for m in "$adir/.pc-managed-openai-yaml" "$adir/.cp-managed-openai-yaml"; do
-    if [ -f "$m" ]; then
-      rm -f "$adir/openai.yaml" "$m"
-      log "  Removed legacy managed config: $adir/openai.yaml"
-    fi
-  done
-}
-
-migrate_legacy_siblings() {
-  # Move old-name installs next to the Quorum destination into backups so the
-  # user is updated to Quorum without a duplicate legacy skill left behind.
-  local id="$1" dest="$2" legacy old_v bak_root bak
-  while IFS= read -r legacy; do
-    [ -n "$legacy" ] || continue
-    if ! is_legacy_dir "$legacy"; then
-      warn "Skipping unrecognized directory at old-name path: $legacy"
-      continue
-    fi
-    old_v="$(manifest_version "$legacy")"; [ -n "$old_v" ] || old_v="unknown"
-    bak_root="$(backup_root)/$(dest_key "$id" "$legacy")"
-    mkdir -p "$bak_root"
-    bak="$bak_root/$(date -u +%Y%m%d%H%M%S)"
-    if [ -e "$bak" ]; then bak="${bak}.$$"; fi
-    if mv "$legacy" "$bak"; then
-      log "  Migrated legacy old-name install: $legacy (v$old_v)"
-      log "  Backup: $bak"
-      cleanup_legacy_codex_markers "$id" "$dest"
-    else
-      warn "Could not move legacy install out of the way: $legacy"
-    fi
-  done <<< "$(legacy_siblings "$dest")"
-  return 0
-}
-
 github_latest_version() {
   local v=""
   if command -v curl >/dev/null 2>&1; then
@@ -435,40 +371,29 @@ add_install() {
   INSTALLS+=("$s|$id|$d")
 }
 
-add_install_with_legacy() {
-  # Usage: add_install_with_legacy <scope> <agent-id> <dest>
-  add_install "$1" "$2" "$3"
-  local legacy
-  while IFS= read -r legacy; do
-    if [ -n "$legacy" ]; then add_install "$1" "$2" "$legacy"; fi
-  done <<< "$(legacy_siblings "$3")"
-  return 0
-}
-
 collect_installs() {
   # Usage: collect_installs all|global|local [agent-id]
   local want_scope="$1" want_agent="$2" row id d
   INSTALLS=()
   if [ -n "$DEST" ]; then
-    # --dest overrides every computed destination: exactly one target (plus
-    # adjacent legacy old-name installs so status/check-update find them too).
-    add_install_with_legacy "${SCOPE:-local}" "$want_agent" "$DEST"
+    # --dest overrides every computed destination: exactly one target.
+    add_install "${SCOPE:-local}" "$want_agent" "$DEST"
     return 0
   fi
   if [ "$want_scope" != "local" ]; then
     for row in "${AGENTS[@]}"; do
       id="${row%%|*}"
       [ -z "$want_agent" ] || [ "$want_agent" = "$id" ] || continue
-      add_install_with_legacy global "$id" "$(global_base "$id")/quorum"
+      add_install global "$id" "$(global_base "$id")/quorum"
     done
     for row in "${EXTRA_AGENTS[@]}"; do
       id="${row%%|*}"
       [ -z "$want_agent" ] || [ "$want_agent" = "$id" ] || continue
-      add_install_with_legacy global "$id" "$HOME/.config/$id/skills/quorum"
+      add_install global "$id" "$HOME/.config/$id/skills/quorum"
     done
     if [ -z "$want_agent" ]; then
       shopt -s nullglob
-      for d in "$HOME"/.config/*/skills/quorum "$HOME"/.config/*/skills/project-counsel "$HOME"/.config/*/skills/councilprime; do
+      for d in "$HOME"/.config/*/skills/quorum; do
         id="${d#"$HOME"/.config/}"; id="${id%%/*}"
         add_install global "$id" "$d"
       done
@@ -479,16 +404,16 @@ collect_installs() {
     for row in "${AGENTS[@]}"; do
       id="${row%%|*}"
       [ -z "$want_agent" ] || [ "$want_agent" = "$id" ] || continue
-      add_install_with_legacy local "$id" "$(local_dest_for "$id")"
+      add_install local "$id" "$(local_dest_for "$id")"
     done
     for row in "${EXTRA_AGENTS[@]}"; do
       id="${row%%|*}"
       [ -z "$want_agent" ] || [ "$want_agent" = "$id" ] || continue
-      add_install_with_legacy local "$id" "$(local_dest_for "$id")"
+      add_install local "$id" "$(local_dest_for "$id")"
     done
     if [ -z "$want_agent" ]; then
       shopt -s nullglob
-      for d in "$PROJECT"/.agents/*/quorum "$PROJECT"/.agents/*/project-counsel "$PROJECT"/.agents/*/councilprime; do
+      for d in "$PROJECT"/.agents/*/quorum; do
         id="${d#"$PROJECT"/.agents/}"; id="${id%%/*}"
         add_install local "$id" "$d"
       done
@@ -498,10 +423,10 @@ collect_installs() {
   if [ -n "$want_agent" ] && ! is_catalog_agent "$want_agent"; then
     # Arbitrary/custom agent ids use the generic fallback destinations.
     if [ "$want_scope" != "local" ]; then
-      add_install_with_legacy global "$want_agent" "$HOME/.config/$want_agent/skills/quorum"
+      add_install global "$want_agent" "$HOME/.config/$want_agent/skills/quorum"
     fi
     if [ "$want_scope" != "global" ]; then
-      add_install_with_legacy local "$want_agent" "$(local_dest_for "$want_agent")"
+      add_install local "$want_agent" "$(local_dest_for "$want_agent")"
     fi
   fi
 }
@@ -521,17 +446,7 @@ if [ "$STATUS" -eq 1 ]; then
       s="${row%%|*}"; rest="${row#*|}"; id="${rest%%|*}"; d="${rest#*|}"
       v="$(manifest_version "$d")"
       note=""
-      if is_legacy_dir "$d"; then
-        if [ -z "$v" ]; then
-          v="unknown (legacy pre-manifest; update migrates)"
-          note=" [legacy old-name install; update migrates to Quorum]"
-        elif [ -n "$latest" ]; then
-          if [ "$v" = "$latest" ]; then note=" [legacy old-name install; update migrates to Quorum]"
-          else note=" [update available: $latest; legacy old-name install]"; fi
-        else
-          note=" [legacy old-name install; update migrates to Quorum]"
-        fi
-      elif [ -z "$v" ]; then
+      if [ -z "$v" ]; then
         v="unknown (pre-manifest install; reinstall with --update)"
       elif [ -n "$latest" ]; then
         if [ "$v" = "$latest" ]; then note=" [up to date]"; else note=" [update available: $latest]"; fi
@@ -567,14 +482,7 @@ if [ "$CHECK_UPDATE" -eq 1 ]; then
   for row in "${INSTALLS[@]}"; do
     rest="${row#*|}"; d="${rest#*|}"
     v="$(manifest_version "$d")"
-    if is_legacy_dir "$d"; then
-      if [ -z "$v" ]; then
-        log "  $d: legacy old-name install (version unknown), latest $latest — migration available"
-      else
-        log "  $d: legacy old-name install v$v, latest $latest — migration available"
-      fi
-      pending=1
-    elif [ -z "$v" ]; then
+    if [ -z "$v" ]; then
       log "  $d: installed version unknown (reinstall with --update) — update recommended"
       pending=1
     elif [ "$v" = "$latest" ]; then
@@ -762,9 +670,6 @@ install_one() {
   local id="$1" dest; dest="$(dest_for "$id")"
   log "Installing Quorum for $(display_for "$id") -> $dest"
   is_catalog_agent "$id" || warn "Generic fallback path — verify against the agent's docs."
-  # Move pre-4.0.0 / pre-rename old-name copies out of agent skill dirs first,
-  # so updating leaves only the latest Quorum install.
-  migrate_legacy_siblings "$id" "$dest"
   if [ -e "$dest" ]; then
     if ! is_quorum_dir "$dest"; then
       warn "Refusing to replace unrecognized directory (not a Quorum install): $dest"
@@ -804,7 +709,6 @@ install_one() {
       log "  Implicit invocation enabled via agents/openai.yaml"
     fi
   fi
-  rm -f "$dest/.pc-manifest.json" "$dest/.cp-manifest.json"
   write_manifest "$id" "$dest"
   prune_backups "$id" "$dest" 3
   log "  Done."

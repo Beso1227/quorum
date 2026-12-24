@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/Beso1227/quorum/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.
   - name: Installation and usage docs
-    url: https://github.com/Beso1227/quorum/blob/main/docs/INSTALLATION.md
+    url: https://github.com/Beso1227/quorum/blob/main/docs/installation.md
     about: Read setup, update, rollback, and troubleshooting documentation first.

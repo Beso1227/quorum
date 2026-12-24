@@ -13,10 +13,10 @@
 
 <p align="center">
   <a href="docs/agent-support.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/agents.svg" alt="34 agents supported" /></a>
-  <a href="docs/INSTALLATION.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/platforms.svg" alt="Windows, macOS, Linux" /></a>
-  <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 18 or newer" /></a>
+  <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/platforms.svg" alt="Windows, macOS, Linux" /></a>
+  <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 22 or newer" /></a>
   <a href="#how-it-works"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stages.svg" alt="3 gated stages" /></a>
-  <a href="docs/INSTALLATION.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
+  <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
   <a href="CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/prs.svg" alt="PRs welcome" /></a>
 </p>
 
@@ -40,9 +40,10 @@ result with a re-audit.
 
 > **Status - v4.0.3**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
-> (public, MIT). Install method: `npx`. The npm package is built and ready but
-> **not yet published** — until publication, run
-> `npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone).
+> (public, MIT). Install method: `npx`. The scoped npm package
+> `@beso1227/quorum` is built and ready but **not yet published** — until
+> publication, run `npx --yes --allow-git=all github:Beso1227/quorum` (or
+> `npx .` from a clone).
 > Verification: **all static checks pass** (`python tests/verify.py`) and CodeQL
 > code scanning is enabled. Host-level automatic activation has not been tested
 > and is recorded as unverified in the
@@ -151,29 +152,33 @@ test.
 ## Repository structure
 
 ```
-SKILL.md                 # entry point + self-sufficient core workflow
-package.json             # npm package definition (delivery vehicle)
-bin/quorum.js   # npx CLI wrapper (delegates to install/ scripts)
-references/              # 17 modular methodology files
-adapters/                # 33 named host adapters + generic fallback (34 files)
-integrations/            # Cloudflare Security Audit + Plannotator adapters
-assets/                  # audit selector + templates
-config/                  # Codex config + invocation test prompts
-install/                 # cross-OS installers: bash (Linux/macOS/Git Bash/WSL) + PowerShell 5.1/7
-tests/                   # static verifier + invocation prompts
-docs/                    # compatibility matrix, installation, architecture
+Quorum/
+??? SKILL.md              # canonical entry point + self-sufficient core workflow
+??? package.json          # npm package definition (delivery vehicle)
+??? bin/quorum.js         # npx CLI wrapper (delegates to install/ scripts)
+??? references/           # 17 modular methodology files
+??? adapters/             # 33 named host adapters + generic fallback (34 files)
+??? integrations/         # Cloudflare Security Audit + Plannotator adapters
+??? assets/               # audit selector + templates
+??? config/               # Codex agent metadata (config/agents/openai.yaml)
+??? install/              # cross-OS installers/uninstallers: bash + PowerShell 5.1/7
+??? tests/                # static verifier + invocation prompts
+??? docs/                 # architecture, installation, compatibility, agent policy
+??? brand/                # design source for marks, banner, and social/OG assets
+??? website/              # Next.js static marketing site and FAQ
+??? .github/              # CI, Pages, badge renderer, and repository templates
 ```
 
-Full layout: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full layout: [docs/architecture.md](docs/architecture.md).
 
 ## Installation
 
-`npx` is the single supported install method. It needs Node.js 18+ and network
+`npx` is the single supported install method. It needs Node.js 22+ and network
 access to GitHub (and, for the published package, the npm registry). Nothing is
 installed permanently. It works on **Windows, macOS, and Linux** (plus any other OS with
-Node.js 18+ and bash or PowerShell 7): the CLI picks PowerShell on Windows and
+Node.js 22+ and bash or PowerShell 7): the CLI picks PowerShell on Windows and
 bash on macOS/Linux, with the other shell as fallback. See
-[platform notes](docs/INSTALLATION.md#platforms-and-shells).
+[platform notes](docs/installation.md#platforms-and-shells).
 
 ### Easiest option — let your agent install it
 
@@ -194,9 +199,9 @@ npx .                                              # interactive
 npx . --local --agent opencode --companions none --yes
 
 # After publication:
-npx quorum                                # interactive
-npx quorum --local --agent opencode --companions none --yes
-npx quorum@latest --update --global --agent opencode --yes
+npx @beso1227/quorum                                # interactive
+npx @beso1227/quorum --local --agent opencode --companions none --yes
+npx @beso1227/quorum@latest --update --global --agent opencode --yes
 ```
 
 Options (all optional; missing values are asked interactively):
@@ -225,7 +230,7 @@ companion's official documented integration — nothing is downloaded or execute
 silently. Uninstall example:
 
 ```bash
-npx quorum --uninstall --local --agent opencode --yes
+npx @beso1227/quorum --uninstall --local --agent opencode --yes
 ```
 
 ### Updating
@@ -236,27 +241,18 @@ install writes `.quorum-manifest.json` (version, scope, agent, timestamp, origin
 
 The latest available version is read from the repository's `VERSION` on `main`
 (`raw.githubusercontent.com/Beso1227/quorum/main/VERSION`). The npm registry
-is only consulted when the package's `repository.url` belongs to
-`Beso1227/quorum`, so the unrelated package currently occupying the bare
-`quorum` npm name is never reported or installed. Until npm publication, use
-`npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone) to install or
-update.
+is only consulted as a fallback for `@beso1227/quorum`, and only when its
+`repository.url` belongs to `Beso1227/quorum`. Until npm publication, use
+`npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone)
+to install or update.
 
 Reinstalls move the old copy into `~/.quorum/backups/<key>/<timestamp>`
 (outside agent skill directories, so hosts never discover backups), copy the
 new version, and keep the 3 most recent backups per install path.
 
-Installs under either old product name are migrated automatically: `project-counsel`
-(pre-4.0.0, `.pc-manifest.json`) and `councilprime` (4.0.0, `.cp-manifest.json`)
-are still discovered by `--status` and `--check-update`, marked legacy, and
-removed from agent skill directories by `--update`, which backs them up under
-`~/.quorum/backups/` and installs the latest Quorum in their place. `--uninstall`
-also removes them. Old Codex config markers from those names are cleaned up.
-Existing `quorum` copies and legacy old-name installs update to 4.0.3.
-
 ```bash
 npx --yes --allow-git=all github:Beso1227/quorum --status             # installed + latest available
-npx --yes --allow-git=all github:Beso1227/quorum --check-update       # exit 10 if update or migration available
+npx --yes --allow-git=all github:Beso1227/quorum --check-update       # exit 10 if update available
 npx --yes --allow-git=all github:Beso1227/quorum --update --global --all --yes
 npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent opencode --yes
 npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
@@ -264,9 +260,9 @@ npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent ope
 
 Companions (Cloudflare Security Audit, Plannotator) are **not** updated by this
 system; update them through their own official mechanisms after reviewing
-upstream changes. Details and release flow: [docs/INSTALLATION.md](docs/INSTALLATION.md#updating).
+upstream changes. Details and release flow: [docs/installation.md](docs/installation.md#updating).
 
-Details: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Details: [docs/installation.md](docs/installation.md).
 
 ## Companion integrations
 

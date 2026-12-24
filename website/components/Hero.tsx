@@ -78,7 +78,7 @@ export default function Hero() {
           >
             Not on npm yet - the command runs the installer from GitHub.
             <a
-              href={`${REPO_BLOB}/docs/INSTALLATION.md`}
+              href={`${REPO_BLOB}/docs/installation.md`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"

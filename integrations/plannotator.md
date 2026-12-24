@@ -3,8 +3,8 @@
 - Official website: https://plannotator.ai/
 - Documentation: https://docs.plannotator.ai/
 
-Plannotator specializes in visual plan review and code-diff review. Project
-Counsel specializes in engineering assessment, findings, recommendations, and
+Plannotator specializes in visual plan review and code-diff review. Quorum
+specializes in engineering assessment, findings, recommendations, and
 implementation plans. Use Plannotator to improve visual plan review,
 section-level annotations, plan feedback/revision, user approval, code-diff
 inspection, and implementation review.
@@ -17,8 +17,8 @@ inspection, and implementation review.
 4. Do not assume every agent supports identical integrations.
 
 ## If unavailable
-Continue with Markdown plans and normal diff review. Never block Project
-Counsel workflows on Plannotator.
+Continue with Markdown plans and normal diff review. Never block Quorum
+workflows on Plannotator.
 
 ## Autonomy
 Do not silently install Plannotator. Preserve its independent lifecycle and

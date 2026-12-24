@@ -46,9 +46,9 @@ required = [
     "assets/audit-selector.md", "assets/scope-ledger-template.md",
     "assets/finding-template.md", "assets/report-template.md", "assets/plan-template.md",
     "install/install.sh", "install/install.ps1", "install/uninstall.sh", "install/uninstall.ps1",
-    "config/agents/openai.yaml", "config/invocation-tests.yaml",
+    "config/agents/openai.yaml",
     "tests/prompts.json", "tests/README.md", "tests/verify.py",
-    "docs/compatibility-matrix.md", "docs/INSTALLATION.md", "docs/ARCHITECTURE.md",
+    "docs/compatibility-matrix.md", "docs/installation.md", "docs/architecture.md",
     "docs/agent-support.md",
 ]
 for rel in required:
@@ -89,11 +89,23 @@ except Exception as exc:  # noqa: BLE001
 try:
     pkg = json.loads(read("package.json"))
     ok("package.json valid JSON", True)
-    ok("package name", pkg.get("name") == "quorum")
+    ok("package name is scoped", pkg.get("name") == "@beso1227/quorum")
     ok("package bin entry", "quorum" in pkg.get("bin", {}))
     ok("package files whitelist", isinstance(pkg.get("files"), list) and "install/" in pkg["files"])
     ok("package zero runtime deps", not pkg.get("dependencies"))
-    ok("package node engine", int(pkg.get("engines", {}).get("node", "0").split(">=")[-1]) >= 18)
+    engine_text = pkg.get("engines", {}).get("node", "")
+    ok("package node engine requires supported Node.js",
+       engine_text.startswith(">=") and engine_text[2:].isdigit() and int(engine_text[2:]) >= 22,
+       engine_text)
+    lock = json.loads(read("package-lock.json"))
+    ok("package-lock matches package name and engine",
+       lock.get("name") == pkg.get("name")
+       and lock.get("packages", {}).get("", {}).get("engines", {}).get("node") == engine_text)
+    web_pkg = json.loads(read("website/package.json"))
+    ok("website node engine matches root", web_pkg.get("engines", {}).get("node") == engine_text)
+    web_lock = json.loads(read("website/package-lock.json"))
+    ok("website package-lock root engine matches root",
+       web_lock.get("packages", {}).get("", {}).get("engines", {}).get("node") == engine_text)
 except Exception as exc:  # noqa: BLE001
     ok("package.json valid JSON", False, str(exc))
 binjs = read("bin/quorum.js")
@@ -179,9 +191,9 @@ ok("bin has no pnpm example", "pnpm" not in binjs.lower())
 readme = read("README.md")
 for tok in ["--status", "--check-update", "--rollback", ".quorum-manifest.json", "Updating"]:
     ok(f"README documents {tok}", tok in readme)
-inst_doc = read("docs/INSTALLATION.md")
+inst_doc = read("docs/installation.md")
 for tok in ["--status", "--check-update", "--rollback", "--offline", ".quorum-manifest.json", "Release flow"]:
-    ok(f"INSTALLATION.md documents {tok}", tok in inst_doc)
+    ok(f"installation.md documents {tok}", tok in inst_doc)
 ok("CHANGELOG documents update system", "--check-update" in read("CHANGELOG.md") and "--rollback" in read("CHANGELOG.md"))
 readme_text = read("README.md")
 ok("README contains compact workflow diagram",
@@ -224,25 +236,6 @@ ok("install.ps1 -Dest yields a single target",
 ok("installers guard replacements with frontmatter check",
    "is_quorum_dir" in inst_sh and "IsQuorumDir" in inst_ps
    and "is_quorum_dir" in uninst_sh and "IsQuorumDir" in uninst_ps)
-ok("installers guard Quorum and legacy old-name frontmatter",
-   "(quorum|project-counsel|councilprime)" in inst_sh and "(quorum|project-counsel|councilprime)" in inst_ps
-   and "(quorum|project-counsel|councilprime)" in uninst_sh and "(quorum|project-counsel|councilprime)" in uninst_ps)
-ok("installers read old-name manifests during migration",
-   ".pc-manifest.json" in inst_sh and ".cp-manifest.json" in inst_sh
-   and ".pc-manifest.json" in inst_ps and ".cp-manifest.json" in inst_ps)
-ok("installers detect both legacy old-name directories",
-   "legacy_siblings" in inst_sh and "legacy_siblings" in uninst_sh
-   and "LegacySiblings" in inst_ps and "LegacySiblings" in uninst_ps
-   and "project-counsel" in inst_sh and "councilprime" in inst_sh
-   and "project-counsel" in inst_ps and "councilprime" in inst_ps)
-ok("install/update migrates legacy old-name installs into backups",
-   "migrate_legacy_siblings" in inst_sh and "Move-LegacySiblings" in inst_ps
-   and ".pc-managed-openai-yaml" in inst_sh and ".cp-managed-openai-yaml" in inst_sh
-   and ".pc-managed-openai-yaml" in inst_ps and ".cp-managed-openai-yaml" in inst_ps)
-ok("status/check-update flag old-name installs as legacy migrations",
-   "is_legacy_dir" in inst_sh and "IsLegacyDir" in inst_ps
-   and "legacy old-name install" in inst_sh and "legacy old-name install" in inst_ps
-   and "legacy_siblings" in inst_sh and "LegacySiblings" in inst_ps)
 ok("installers resolve latest version from GitHub VERSION",
    "github_latest_version" in inst_sh and "Get-GitHubLatestVersion" in inst_ps
    and "https://raw.githubusercontent.com/Beso1227/quorum/main/VERSION" in inst_sh
@@ -253,11 +246,8 @@ ok("npm latest fallback verifies package ownership",
 ok("update hint uses the working GitHub install command",
    "npx --yes --allow-git=all github:Beso1227/quorum --update --yes" in inst_sh
    and "npx --yes --allow-git=all github:Beso1227/quorum --update --yes" in inst_ps)
-ok("README and INSTALLATION document legacy old-name migration",
-   all(t in readme_text for t in ["project-counsel", "councilprime", "legacy"])
-   and all(t in inst_doc for t in ["project-counsel", "councilprime", "legacy"]))
 for doc_name, doc_text in [("README.md", read("README.md")),
-                           ("INSTALLATION.md", read("docs/INSTALLATION.md")),
+                           ("installation.md", read("docs/installation.md")),
                            ("generic adapter", read("adapters/generic.md")),
                            ("agent-support.md", read("docs/agent-support.md"))]:
     ok(f"{doc_name} documents --dest for any CLI agent", "--dest" in doc_text)
@@ -290,20 +280,35 @@ for f in [".gitattributes", ".editorconfig", ".github/workflows/ci.yml",
 ci = read(".github/workflows/ci.yml")
 ok("CI runs verifier and installer smoke", "tests/verify.py" in ci and "--rollback" in ci)
 ok("CI matrix covers Linux, Windows, and macOS",
-   "ubuntu-latest" in ci and "windows-latest" in ci and "macos-15" in ci)
+   "ubuntu-latest" in ci and "windows-latest" in ci and "macos-26" in ci)
 ok("CI runs PowerShell 7 installer smoke on Unix", "PowerShell 7 installer smoke" in ci)
 ok("CI checks PowerShell syntax on all OSes",
    "PowerShell 7 syntax" in ci and "Windows PowerShell 5.1 syntax" in ci)
+ok("CI syntax-checks both bash scripts",
+   'for script in install/install.sh install/uninstall.sh; do' in ci
+   and 'bash -n "$script"' in ci)
+ok("CI runs ShellCheck on Linux", "shellcheck install/install.sh install/uninstall.sh" in ci)
 ok("CI smoke tests generic fallback agent", "my-custom-agent" in ci)
-ok("CI smoke tests legacy old-name migration and cleanup",
-   "project-counsel" in ci and "councilprime" in ci
-   and ".pc-manifest.json" in ci and ".cp-manifest.json" in ci)
 ok("CI uses least-privilege permissions", "permissions:" in ci and "contents: read" in ci)
+for wf_rel in [".github/workflows/ci.yml", ".github/workflows/pages.yml",
+               ".github/workflows/badges.yml"]:
+    wf_text = read(wf_rel)
+    uses = re.findall(r"uses:\s*([^\s#]+)", wf_text)
+    ok(f"{wf_rel} pins actions to full commit SHAs",
+       bool(uses) and all(re.fullmatch(r"[^@\s]+@[0-9a-f]{40}", u) for u in uses))
+    ok(f"{wf_rel} disables persisted checkout credentials",
+       "persist-credentials: false" in wf_text)
+    ok(f"{wf_rel} sets job timeouts", "timeout-minutes:" in wf_text)
+dependabot = read(".github/dependabot.yml")
+ok("Dependabot covers root npm, website npm, and GitHub Actions",
+   dependabot.count('package-ecosystem: "npm"') == 2
+   and 'directory: "/website"' in dependabot
+   and 'package-ecosystem: "github-actions"' in dependabot)
 matrix_doc = read("docs/compatibility-matrix.md")
-for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-15", "windows-latest"]:
+for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-26", "windows-latest"]:
     ok(f"compatibility-matrix covers platform token '{tok}'", tok in matrix_doc)
 for tok in ["Platforms and shells", "Windows", "macOS", "Linux", "pwsh", "Git Bash", "WSL", "USERPROFILE"]:
-    ok(f"INSTALLATION.md covers platform token '{tok}'", tok in inst_doc)
+    ok(f"installation.md covers platform token '{tok}'", tok in inst_doc)
 pkg_obj = json.loads(read("package.json"))
 ok("package has author and repository metadata",
    "author" in pkg_obj and "repository" in pkg_obj and "bugs" in pkg_obj)
@@ -311,8 +316,11 @@ ok("README links contributing and security docs",
    "CONTRIBUTING.md" in readme_text and "SECURITY.md" in readme_text)
 gitignore = read(".gitignore")
 for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
-            "*.quorum-bak.*", ".opencode/", ".agents/", ".github/skills/"]:
+            "*.quorum-bak.*", ".opencode/", ".agents/", ".github/skills/",
+            ".github/modernize/", "website/out/", "website/.next/"]:
     ok(f".gitignore covers {pat}", pat in gitignore)
+ok("stale static sitemap duplicate removed",
+   not (ROOT / "website" / "public" / "sitemap.txt").exists())
 
 # 13. README visuals (animated banner + custom Warp badges)
 import xml.etree.ElementTree as ET
@@ -449,6 +457,10 @@ if gsc_file.is_file():
 pages_wf = read(".github/workflows/pages.yml")
 ok("website workflow lowercases canonical site URL",
    "NEXT_PUBLIC_SITE_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/" in pages_wf)
+ok("website workflow scopes Pages write permissions to deploy job",
+   pages_wf.count("pages: write") == 1 and pages_wf.count("id-token: write") == 1
+   and "deploy:" in pages_wf
+   and pages_wf.index("deploy:") < pages_wf.index("pages: write"))
 
 # 12. MIT license (free for all)
 lic = read("LICENSE")

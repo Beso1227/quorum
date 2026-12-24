@@ -2,34 +2,52 @@
 
 All notable changes to Quorum are documented here.
 
+## Unreleased
+
+- Renamed the planned npm package to `@beso1227/quorum` (CLI binary
+  `quorum`), since the unscoped `quorum` name on npm belongs to an unrelated
+  package. GitHub install and update commands are unchanged.
+- Normalized repository layout and docs: `brand/` replaces the design-source
+  directory, docs use lowercase kebab-case names, and the duplicated
+  `config/invocation-tests.yaml` was removed in favor of `tests/prompts.json`.
+- Removed legacy old-name detection, migration, backup cleanup, tests, and CI
+  checks; installers now recognize only Quorum frontmatter and
+  `.quorum-manifest.json`.
+- Hardened CI and repository automation: actions pinned to full commit SHAs,
+  least-privilege Pages permissions, job timeouts, ShellCheck and bash syntax
+  checks for both scripts, Node.js 22 and macOS 26 runners, and Dependabot
+  coverage for the website.
+- Raised supported runtimes to Node.js 22+ and Python 3.12+, and updated
+  `SECURITY.md` to list the 4.0.x series as supported.
+- Removed the stale static `website/public/sitemap.txt` duplicate (the
+  generated `sitemap.xml` is the single sitemap) and ignored the harness
+  `.github/modernize/` directory; WOFF2 font assets are marked binary.
+
 ## 4.0.3
 
-- Fixed the bash installer and uninstaller on Linux/macOS when no legacy
-  old-name directory is present: `--status`, `--check-update`, and
-  `--uninstall` no longer stop early under `set -e` while scanning sibling
-  `project-counsel` / `councilprime` paths. Empty scan results are now handled
-  explicitly for install, status, check-update, update, and uninstall.
+- Fixed the bash installer and uninstaller on Linux/macOS when no sibling
+  install directory is present: `--status`, `--check-update`, and
+  `--uninstall` no longer stop early under `set -e` while scanning paths.
+  Empty scan results are now handled explicitly for install, status,
+  check-update, update, and uninstall.
 - Website metadata, footer, `llms.txt`, release badge snapshot, and docs now
   report the current version (4.0.3).
-- Update channel for all existing installs (Quorum 4.0.0+, legacy
-  `project-counsel` and `councilprime`):
+- Update channel for all existing installs (Quorum 4.0.0+):
   `npx --yes --allow-git=all github:Beso1227/quorum --update --yes` (the
   `--allow-git=all` flag is required by npm 12+).
-- Includes the update-discovery and legacy-migration changes from 4.0.2:
+- Includes the update-discovery changes from 4.0.2:
   `VERSION` is read from `main` on GitHub first, the npm fallback only accepts
-  a package whose `repository.url` belongs to `Beso1227/quorum`, and old-name
-  installs are reported by `--status`/`--check-update`, backed up under
-  `~/.quorum/backups/`, and replaced by the latest Quorum on `--update`, with
-  `--uninstall` removing them too.
+  a package whose `repository.url` belongs to `Beso1227/quorum`, and installed
+  copies are reported by `--status`/`--check-update` and replaced by the latest
+  Quorum on `--update`.
 
 ## 4.0.2
 
 - Update commands now pass `--allow-git=all` to `npx`. npm 12 disables
   git-sourced packages by default (`EALLOWGIT`), so
   `npx --yes github:Beso1227/quorum` failed before installing; the flag works
-  on npm 10 through 12. Existing Quorum 4.0.0/4.0.1 installs and legacy
-  old-name installs can now update with
-  `npx --yes --allow-git=all github:Beso1227/quorum --update ...`.
+  on npm 10 through 12. Existing Quorum 4.0.0/4.0.1 installs can now update
+  with `npx --yes --allow-git=all github:Beso1227/quorum --update ...`.
 
 ## 4.0.1
 
@@ -40,22 +58,14 @@ All notable changes to Quorum are documented here.
   the npm fallback is accepted only when the published package's
   `repository.url` belongs to `Beso1227/quorum`. Update hints point at GitHub
   (`github:Beso1227/quorum`); npm 12+ also needs `--allow-git=all` (see 4.0.2).
-- Legacy migration and cleanup for every old product name: `--status` and
-  `--check-update` discover `project-counsel` (pre-4.0.0, `.pc-manifest.json`)
-  and `councilprime` (4.0.0, `.cp-manifest.json`) installs, flag them as legacy,
-  and report that an update is available. Installing or updating with Quorum
-  moves each old-name skill directory into `~/.quorum/backups/<key>/<timestamp>`
-  (so it leaves agent discovery), removes `.pc-manifest.json` /
-  `.cp-manifest.json`, cleans old Codex markers
-  (`.pc-managed-openai-yaml`, `.cp-managed-openai-yaml`), and installs the
-  latest Quorum. `--uninstall` removes legacy copies too.
 - This release is the only supported update target; previous releases and
-  their tags were removed so old-name installs cannot resolve to older builds.
+  their tags were removed so installs cannot resolve to older builds.
 
 ## 4.0.0
 
 - Renamed the project and skill to **Quorum**: GitHub repository
-  `Beso1227/quorum`, npm package and CLI `quorum` (`npx quorum`), skill id
+  `Beso1227/quorum`, npm package `@beso1227/quorum` and CLI `quorum`
+  (`npx @beso1227/quorum`), skill id
   `quorum`, skill directories `.../skills/quorum`, manifest
   `.quorum-manifest.json`, backups under `~/.quorum/backups/`, and
   traceability IDs `Q-F/P/T/U/V/R`.
@@ -69,7 +79,7 @@ All notable changes to Quorum are documented here.
   and holding the fully lit mark under reduced motion.
 - Added an animated 1200x320, 50fps GIF README banner (`banner.gif`) that steps
   through the five-stage review pipeline and settles on **Quorum reached**;
-  its HTML source and deterministic frame renderer live in `brand-concepts/`.
+  its HTML source and deterministic frame renderer live in `brand/`.
   (50fps is the highest uniform rate GIF supports reliably; 60fps requires
   1cs frame delays that browsers clamp to 100ms.)
 - Cross-OS installer hardening for Windows, macOS, and Linux: the Node CLI
@@ -175,4 +185,4 @@ Initial complete release.
   matrix marking host activation as unverified until tested.
 - README, installation guide, architecture, LICENSE, version.
 - npm package with a cross-platform CLI wrapper; supported install method is
-  `npx quorum`.
+  `npx @beso1227/quorum`.

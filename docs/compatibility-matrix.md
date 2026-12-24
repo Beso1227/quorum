@@ -52,14 +52,14 @@ Full policy and rationale: [`docs/agent-support.md`](agent-support.md).
 - Windows: `install/install.ps1` / `install/uninstall.ps1` (Windows PowerShell
   5.1+ and PowerShell 7); the Node CLI prefers `powershell.exe`, then `pwsh`,
   then Git Bash `bash` when available.
-- Other OSes: supported when Node.js 18+ and either `bash` or PowerShell 7
+- Other OSes: supported when Node.js 22+ and either `bash` or PowerShell 7
   (`pwsh`) are installed; `install.ps1` runs anywhere `pwsh` is available.
-- npm delivery: `npx quorum ...` on Node.js 18+ (Windows, macOS, Linux).
+- npm delivery: `npx @beso1227/quorum ...` on Node.js 22+ (Windows, macOS, Linux).
 - All 33 named adapters plus the generic fallback are OS-independent Markdown;
   the installers build paths with the host separator and resolve the home
   directory from `USERPROFILE` (Windows) or `HOME` (macOS/Linux).
 
-Automated installer smoke tests run in CI on `ubuntu-latest`, `macos-15`, and
+Automated installer smoke tests run in CI on `ubuntu-latest`, `macos-26`, and
 `windows-latest`, plus PowerShell 7 installer smoke on Linux/macOS. Host agent
 activation remains **unverified** (see the table above); OS installer support
 does not imply a specific agent runtime was tested.

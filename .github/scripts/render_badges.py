@@ -61,7 +61,7 @@ STATIC_BADGES = {
     "license.svg": ("LICENSE", "MIT", "cream", "License: MIT"),
     "agents.svg": ("AGENTS", "34", "cream", "Agents: 34"),
     "platforms.svg": ("PLATFORMS", "WIN · MAC · LINUX", "stone", "Platforms: Windows, macOS, Linux"),
-    "node.svg": ("RUNTIME", "NODE 18+", "stone", "Runtime: Node.js 18 or newer"),
+    "node.svg": ("RUNTIME", "NODE 22+", "stone", "Runtime: Node.js 22 or newer"),
     "stages.svg": ("WORKFLOW", "3 GATED STAGES", "sand", "Workflow: 3 gated stages"),
     "docs.svg": ("DOCS", "COMPLETE", "cream", "Docs: complete"),
     "prs.svg": ("CONTRIBUTIONS", "PRS WELCOME", "stone", "Contributions: PRs welcome"),
