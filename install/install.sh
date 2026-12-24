@@ -440,8 +440,9 @@ add_install_with_legacy() {
   add_install "$1" "$2" "$3"
   local legacy
   while IFS= read -r legacy; do
-    [ -n "$legacy" ] && add_install "$1" "$2" "$legacy"
+    if [ -n "$legacy" ]; then add_install "$1" "$2" "$legacy"; fi
   done <<< "$(legacy_siblings "$3")"
+  return 0
 }
 
 collect_installs() {

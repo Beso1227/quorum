@@ -38,7 +38,7 @@ engineering maturity honestly, detects outdated technology, plans improvements,
 waits for explicit authorization, implements approved work, and proves the
 result with a re-audit.
 
-> **Status - v4.0.2**
+> **Status - v4.0.3**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx`. The npm package is built and ready but
 > **not yet published** — until publication, run
@@ -252,7 +252,7 @@ are still discovered by `--status` and `--check-update`, marked legacy, and
 removed from agent skill directories by `--update`, which backs them up under
 `~/.quorum/backups/` and installs the latest Quorum in their place. `--uninstall`
 also removes them. Old Codex config markers from those names are cleaned up.
-Existing `quorum` 4.0.0 copies update to 4.0.1.
+Existing `quorum` copies and legacy old-name installs update to 4.0.3.
 
 ```bash
 npx --yes --allow-git=all github:Beso1227/quorum --status             # installed + latest available

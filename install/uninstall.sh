@@ -100,8 +100,9 @@ add_target_with_legacy() {
   local legacy
   add_target "$1"
   while IFS= read -r legacy; do
-    [ -n "$legacy" ] && add_target "$legacy"
+    if [ -n "$legacy" ]; then add_target "$legacy"; fi
   done <<< "$(legacy_siblings "$1")"
+  return 0
 }
 is_quorum_dir() {
   local d="$1"

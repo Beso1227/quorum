@@ -3,7 +3,7 @@
 > Quorum is an open-source (MIT) AI engineering review board, whole-product auditor and software maintenance system for AI coding agents. It turns your existing CLI agent into a board of specialist reviewers that investigate with evidence, score your product honestly, plan approved changes and re-audit to prove the result.
 
 Key facts:
-- Version: 4.0.0
+- Version: 4.0.3
 - License: MIT
 - Works with 34 agent adapters: 33 named hosts plus a generic fallback for any lowercase CLI agent id.
 - Workflow: Scope → Audit (read-only) → Plan (read-only) → Build (approved tasks only) → Verify (mandatory re-audit).

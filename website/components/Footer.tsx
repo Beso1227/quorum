@@ -116,7 +116,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-hairline py-7 text-center text-[12px] leading-4 text-cream-3 sm:flex-row sm:text-left">
           <p>© 2026 Quorum · MIT License · Built with evidence, not claims.</p>
           <div className="flex items-center gap-4">
-            <p className="font-mono text-[11px] leading-4 tracking-[0.1em] text-cream-3">v4.0.0</p>
+            <p className="font-mono text-[11px] leading-4 tracking-[0.1em] text-cream-3">v4.0.3</p>
             <a
               href="#top"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-[3px] px-2.5 text-[13px] font-medium leading-5 text-cream-2 transition-colors duration-200 hover:bg-cream/[0.06] hover:text-cream"

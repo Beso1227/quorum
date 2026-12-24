@@ -2,6 +2,26 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.0.3
+
+- Fixed the bash installer and uninstaller on Linux/macOS when no legacy
+  old-name directory is present: `--status`, `--check-update`, and
+  `--uninstall` no longer stop early under `set -e` while scanning sibling
+  `project-counsel` / `councilprime` paths. Empty scan results are now handled
+  explicitly for install, status, check-update, update, and uninstall.
+- Website metadata, footer, `llms.txt`, release badge snapshot, and docs now
+  report the current version (4.0.3).
+- Update channel for all existing installs (Quorum 4.0.0+, legacy
+  `project-counsel` and `councilprime`):
+  `npx --yes --allow-git=all github:Beso1227/quorum --update --yes` (the
+  `--allow-git=all` flag is required by npm 12+).
+- Includes the update-discovery and legacy-migration changes from 4.0.2:
+  `VERSION` is read from `main` on GitHub first, the npm fallback only accepts
+  a package whose `repository.url` belongs to `Beso1227/quorum`, and old-name
+  installs are reported by `--status`/`--check-update`, backed up under
+  `~/.quorum/backups/`, and replaced by the latest Quorum on `--update`, with
+  `--uninstall` removing them too.
+
 ## 4.0.2
 
 - Update commands now pass `--allow-git=all` to `npx`. npm 12 disables
@@ -18,8 +38,8 @@ All notable changes to Quorum are documented here.
   `raw.githubusercontent.com/Beso1227/quorum/main/VERSION` first (8 s timeout)
   instead of blindly trusting the unrelated third-party npm `quorum` package;
   the npm fallback is accepted only when the published package's
-  `repository.url` belongs to `Beso1227/quorum`. Update hints use
-  `npx --yes --allow-git=all github:Beso1227/quorum --update --yes` until npm publication.
+  `repository.url` belongs to `Beso1227/quorum`. Update hints point at GitHub
+  (`github:Beso1227/quorum`); npm 12+ also needs `--allow-git=all` (see 4.0.2).
 - Legacy migration and cleanup for every old product name: `--status` and
   `--check-update` discover `project-counsel` (pre-4.0.0, `.pc-manifest.json`)
   and `councilprime` (4.0.0, `.cp-manifest.json`) installs, flag them as legacy,
