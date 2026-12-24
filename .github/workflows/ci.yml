@@ -133,7 +133,8 @@ jobs:
               *) legacy_manifest=.cp-manifest.json ;;
             esac
             printf '{\n  "product": "%s",\n  "version": "3.0.0"\n}\n' "$legacy_name" > "$legacy/$legacy_manifest"
-            node bin/quorum.js --status --local --offline --project "$tmp/proj" | grep -q 'legacy old-name install'
+            status_out="$(node bin/quorum.js --status --local --offline --project "$tmp/proj")"
+            grep -q 'legacy old-name install' <<< "$status_out"
             node bin/quorum.js --update --local --agent opencode --companions none --yes --project "$tmp/proj"
             test ! -e "$legacy"
             test -f "$tmp/proj/.opencode/skills/quorum/SKILL.md"

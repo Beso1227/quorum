@@ -138,7 +138,7 @@ latest Quorum:
 - `project-counsel` (pre-4.0.0, `.pc-manifest.json`, Codex marker
   `.pc-managed-openai-yaml`) and `councilprime` (4.0.0, `.cp-manifest.json`,
   Codex marker `.cp-managed-openai-yaml`) are discovered next to the Quorum
-  destination (globally, project-locally, and under `--dest`) by `--status`,
+  destination (globally, project-locally, and next to `--dest`) by `--status`,
   `--check-update`, and the uninstall scripts.
 - `--status` marks them `[legacy old-name install; update migrates to Quorum]`;
   `--check-update` reports a migration as available and exits `10`.
