@@ -38,11 +38,11 @@ engineering maturity honestly, detects outdated technology, plans improvements,
 waits for explicit authorization, implements approved work, and proves the
 result with a re-audit.
 
-> **Status - v4.0.1**
+> **Status - v4.0.2**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx`. The npm package is built and ready but
 > **not yet published** — until publication, run
-> `npx --yes github:Beso1227/quorum` (or `npx .` from a clone).
+> `npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone).
 > Verification: **all static checks pass** (`python tests/verify.py`) and CodeQL
 > code scanning is enabled. Host-level automatic activation has not been tested
 > and is recorded as unverified in the
@@ -181,13 +181,13 @@ Copy this prompt into your coding agent (OpenCode, Codex, Claude Code, Cursor,
 Cline, Roo Code, Aider, Kiro, or any other):
 
 ```text
-Install this: npx --yes github:Beso1227/quorum.
+Install this: npx --yes --allow-git=all github:Beso1227/quorum.
 ```
 
 ```bash
 # Straight from GitHub (before npm publication):
-npx --yes github:Beso1227/quorum                     # interactive
-npx --yes github:Beso1227/quorum --local --agent opencode --companions none --yes
+npx --yes --allow-git=all github:Beso1227/quorum                     # interactive
+npx --yes --allow-git=all github:Beso1227/quorum --local --agent opencode --companions none --yes
 
 # From a clone:
 npx .                                              # interactive
@@ -239,7 +239,7 @@ The latest available version is read from the repository's `VERSION` on `main`
 is only consulted when the package's `repository.url` belongs to
 `Beso1227/quorum`, so the unrelated package currently occupying the bare
 `quorum` npm name is never reported or installed. Until npm publication, use
-`npx --yes github:Beso1227/quorum` (or `npx .` from a clone) to install or
+`npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone) to install or
 update.
 
 Reinstalls move the old copy into `~/.quorum/backups/<key>/<timestamp>`
@@ -255,11 +255,11 @@ also removes them. Old Codex config markers from those names are cleaned up.
 Existing `quorum` 4.0.0 copies update to 4.0.1.
 
 ```bash
-npx --yes github:Beso1227/quorum --status             # installed + latest available
-npx --yes github:Beso1227/quorum --check-update       # exit 10 if update or migration available
-npx --yes github:Beso1227/quorum --update --global --all --yes
-npx --yes github:Beso1227/quorum --update --global --agent opencode --yes
-npx --yes github:Beso1227/quorum --rollback --global --agent opencode --yes
+npx --yes --allow-git=all github:Beso1227/quorum --status             # installed + latest available
+npx --yes --allow-git=all github:Beso1227/quorum --check-update       # exit 10 if update or migration available
+npx --yes --allow-git=all github:Beso1227/quorum --update --global --all --yes
+npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent opencode --yes
+npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
 ```
 
 Companions (Cloudflare Security Audit, Plannotator) are **not** updated by this

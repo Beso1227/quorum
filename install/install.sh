@@ -584,7 +584,7 @@ if [ "$CHECK_UPDATE" -eq 1 ]; then
     fi
   done
   if [ "$pending" -eq 1 ]; then
-    log "Update with: npx --yes github:Beso1227/quorum --update --yes"
+    log "Update with: npx --yes --allow-git=all github:Beso1227/quorum --update --yes"
     exit 10
   fi
   log "All installations are up to date."

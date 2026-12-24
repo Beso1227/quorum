@@ -2,6 +2,15 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.0.2
+
+- Update commands now pass `--allow-git=all` to `npx`. npm 12 disables
+  git-sourced packages by default (`EALLOWGIT`), so
+  `npx --yes github:Beso1227/quorum` failed before installing; the flag works
+  on npm 10 through 12. Existing Quorum 4.0.0/4.0.1 installs and legacy
+  old-name installs can now update with
+  `npx --yes --allow-git=all github:Beso1227/quorum --update ...`.
+
 ## 4.0.1
 
 - Fixed update discovery so existing installs can reach the latest release:
@@ -10,7 +19,7 @@ All notable changes to Quorum are documented here.
   instead of blindly trusting the unrelated third-party npm `quorum` package;
   the npm fallback is accepted only when the published package's
   `repository.url` belongs to `Beso1227/quorum`. Update hints use
-  `npx --yes github:Beso1227/quorum --update --yes` until npm publication.
+  `npx --yes --allow-git=all github:Beso1227/quorum --update --yes` until npm publication.
 - Legacy migration and cleanup for every old product name: `--status` and
   `--check-update` discover `project-counsel` (pre-4.0.0, `.pc-manifest.json`)
   and `councilprime` (4.0.0, `.cp-manifest.json`) installs, flag them as legacy,

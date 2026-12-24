@@ -251,8 +251,8 @@ ok("npm latest fallback verifies package ownership",
    "repository.url" in inst_sh and "Beso1227/quorum" in inst_sh
    and "repository.url" in inst_ps and "Beso1227/quorum" in inst_ps)
 ok("update hint uses the working GitHub install command",
-   "npx --yes github:Beso1227/quorum --update --yes" in inst_sh
-   and "npx --yes github:Beso1227/quorum --update --yes" in inst_ps)
+   "npx --yes --allow-git=all github:Beso1227/quorum --update --yes" in inst_sh
+   and "npx --yes --allow-git=all github:Beso1227/quorum --update --yes" in inst_ps)
 ok("README and INSTALLATION document legacy old-name migration",
    all(t in readme_text for t in ["project-counsel", "councilprime", "legacy"])
    and all(t in inst_doc for t in ["project-counsel", "councilprime", "legacy"]))

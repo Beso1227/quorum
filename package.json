@@ -1,6 +1,6 @@
 {
   "name": "quorum",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Universal AI engineering review board and whole-product auditor. Installs the Quorum skill into supported coding agents.",
   "author": "Basem Hany (https://github.com/Beso1227)",
   "bin": {

@@ -19,7 +19,7 @@ Platforms: Windows, macOS, Linux; other OSes work when bash or PowerShell 7
 and bash on macOS/Linux, falling back to the other shell when needed.
 
 Usage:
-  npx --yes github:Beso1227/quorum [options]   (current install channel)
+  npx --yes --allow-git=all github:Beso1227/quorum [options]   (current install channel)
   npx quorum [options]                          (once published to npm)
   npx quorum@latest [options]                   (force newest published version)
 
@@ -45,13 +45,13 @@ Options (all optional; missing values are asked interactively):
   --version            Show the CLI package version
 
 Examples:
-  npx --yes github:Beso1227/quorum --local --agent opencode --companions none --yes
-  npx --yes github:Beso1227/quorum --global --all --companions both --yes
-  npx --yes github:Beso1227/quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
-  npx --yes github:Beso1227/quorum --status
-  npx --yes github:Beso1227/quorum --check-update
-  npx --yes github:Beso1227/quorum --update --global --agent opencode --yes
-  npx --yes github:Beso1227/quorum --rollback --global --agent opencode --yes
+  npx --yes --allow-git=all github:Beso1227/quorum --local --agent opencode --companions none --yes
+  npx --yes --allow-git=all github:Beso1227/quorum --global --all --companions both --yes
+  npx --yes --allow-git=all github:Beso1227/quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
+  npx --yes --allow-git=all github:Beso1227/quorum --status
+  npx --yes --allow-git=all github:Beso1227/quorum --check-update
+  npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent opencode --yes
+  npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
 
 Companions are optional and use their own official integrations; this
 installer never downloads or executes companion code silently.
