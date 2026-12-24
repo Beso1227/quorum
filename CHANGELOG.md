@@ -2,6 +2,27 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.0.1
+
+- Fixed update discovery so existing installs can reach the latest release:
+  `--status` and `--check-update` read
+  `raw.githubusercontent.com/Beso1227/quorum/main/VERSION` first (8 s timeout)
+  instead of blindly trusting the unrelated third-party npm `quorum` package;
+  the npm fallback is accepted only when the published package's
+  `repository.url` belongs to `Beso1227/quorum`. Update hints use
+  `npx --yes github:Beso1227/quorum --update --yes` until npm publication.
+- Legacy migration and cleanup for every old product name: `--status` and
+  `--check-update` discover `project-counsel` (pre-4.0.0, `.pc-manifest.json`)
+  and `councilprime` (4.0.0, `.cp-manifest.json`) installs, flag them as legacy,
+  and report that an update is available. Installing or updating with Quorum
+  moves each old-name skill directory into `~/.quorum/backups/<key>/<timestamp>`
+  (so it leaves agent discovery), removes `.pc-manifest.json` /
+  `.cp-manifest.json`, cleans old Codex markers
+  (`.pc-managed-openai-yaml`, `.cp-managed-openai-yaml`), and installs the
+  latest Quorum. `--uninstall` removes legacy copies too.
+- This release is the only supported update target; previous releases and
+  their tags were removed so old-name installs cannot resolve to older builds.
+
 ## 4.0.0
 
 - Renamed the project and skill to **Quorum**: GitHub repository
@@ -22,12 +43,6 @@ All notable changes to Quorum are documented here.
   its HTML source and deterministic frame renderer live in `brand-concepts/`.
   (50fps is the highest uniform rate GIF supports reliably; 60fps requires
   1cs frame delays that browsers clamp to 100ms.)
-- Legacy cleanup: `--status` and `--uninstall` still discover pre-4.0.0
-  `project-counsel` installs, the replacement/rollback guards accept their
-  `name: project-counsel` frontmatter and `.pc-manifest.json`, Codex config
-  markers from either name are cleaned up, and `--status` flags legacy copies
-  as `[legacy project-counsel install; remove with --uninstall]`. Installing
-  next to a legacy copy prints a warning.
 - Cross-OS installer hardening for Windows, macOS, and Linux: the Node CLI
   tries `powershell.exe` then `pwsh` on Windows and `bash` then `pwsh` on
   macOS/Linux, with a clear error if neither exists; PowerShell installers

@@ -19,7 +19,8 @@ PowerShell for installer changes.
 3. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
 4. Create a GitHub Release from the tag with the matching CHANGELOG notes.
 5. Publish with `npm publish` (requires `npm login`).
-6. Users update with `npx quorum@latest --update ...`.
+6. Users update with `npx --yes github:Beso1227/quorum --update ...` (or
+   `npx quorum@latest --update ...` once published to npm).
 
 ## License and contributions
 

@@ -224,16 +224,38 @@ ok("install.ps1 -Dest yields a single target",
 ok("installers guard replacements with frontmatter check",
    "is_quorum_dir" in inst_sh and "IsQuorumDir" in inst_ps
    and "is_quorum_dir" in uninst_sh and "IsQuorumDir" in uninst_ps)
-ok("guards accept legacy project-counsel frontmatter",
-   "(quorum|project-counsel)" in inst_sh and "(quorum|project-counsel)" in inst_ps
-   and "(quorum|project-counsel)" in uninst_sh and "(quorum|project-counsel)" in uninst_ps)
-ok("installers read legacy .pc-manifest.json",
-   ".pc-manifest.json" in inst_sh and ".pc-manifest.json" in inst_ps)
-ok("status and uninstall discover legacy project-counsel dirs",
-   uninst_sh.count("project-counsel") >= 6 and uninst_ps.count("project-counsel") >= 6
-   and "legacy_sibling" in inst_sh and "LegacySibling" in inst_ps)
-ok("README and INSTALLATION document legacy cleanup",
-   "legacy" in readme_text.lower() and "legacy" in inst_doc.lower())
+ok("installers guard Quorum and legacy old-name frontmatter",
+   "(quorum|project-counsel|councilprime)" in inst_sh and "(quorum|project-counsel|councilprime)" in inst_ps
+   and "(quorum|project-counsel|councilprime)" in uninst_sh and "(quorum|project-counsel|councilprime)" in uninst_ps)
+ok("installers read old-name manifests during migration",
+   ".pc-manifest.json" in inst_sh and ".cp-manifest.json" in inst_sh
+   and ".pc-manifest.json" in inst_ps and ".cp-manifest.json" in inst_ps)
+ok("installers detect both legacy old-name directories",
+   "legacy_siblings" in inst_sh and "legacy_siblings" in uninst_sh
+   and "LegacySiblings" in inst_ps and "LegacySiblings" in uninst_ps
+   and "project-counsel" in inst_sh and "councilprime" in inst_sh
+   and "project-counsel" in inst_ps and "councilprime" in inst_ps)
+ok("install/update migrates legacy old-name installs into backups",
+   "migrate_legacy_siblings" in inst_sh and "Move-LegacySiblings" in inst_ps
+   and ".pc-managed-openai-yaml" in inst_sh and ".cp-managed-openai-yaml" in inst_sh
+   and ".pc-managed-openai-yaml" in inst_ps and ".cp-managed-openai-yaml" in inst_ps)
+ok("status/check-update flag old-name installs as legacy migrations",
+   "is_legacy_dir" in inst_sh and "IsLegacyDir" in inst_ps
+   and "legacy old-name install" in inst_sh and "legacy old-name install" in inst_ps
+   and "legacy_siblings" in inst_sh and "LegacySiblings" in inst_ps)
+ok("installers resolve latest version from GitHub VERSION",
+   "github_latest_version" in inst_sh and "Get-GitHubLatestVersion" in inst_ps
+   and "https://raw.githubusercontent.com/Beso1227/quorum/main/VERSION" in inst_sh
+   and "https://raw.githubusercontent.com/Beso1227/quorum/main/VERSION" in inst_ps)
+ok("npm latest fallback verifies package ownership",
+   "repository.url" in inst_sh and "Beso1227/quorum" in inst_sh
+   and "repository.url" in inst_ps and "Beso1227/quorum" in inst_ps)
+ok("update hint uses the working GitHub install command",
+   "npx --yes github:Beso1227/quorum --update --yes" in inst_sh
+   and "npx --yes github:Beso1227/quorum --update --yes" in inst_ps)
+ok("README and INSTALLATION document legacy old-name migration",
+   all(t in readme_text for t in ["project-counsel", "councilprime", "legacy"])
+   and all(t in inst_doc for t in ["project-counsel", "councilprime", "legacy"]))
 for doc_name, doc_text in [("README.md", read("README.md")),
                            ("INSTALLATION.md", read("docs/INSTALLATION.md")),
                            ("generic adapter", read("adapters/generic.md")),
@@ -273,7 +295,9 @@ ok("CI runs PowerShell 7 installer smoke on Unix", "PowerShell 7 installer smoke
 ok("CI checks PowerShell syntax on all OSes",
    "PowerShell 7 syntax" in ci and "Windows PowerShell 5.1 syntax" in ci)
 ok("CI smoke tests generic fallback agent", "my-custom-agent" in ci)
-ok("CI smoke tests legacy project-counsel cleanup", "project-counsel" in ci and ".pc-manifest.json" in ci)
+ok("CI smoke tests legacy old-name migration and cleanup",
+   "project-counsel" in ci and "councilprime" in ci
+   and ".pc-manifest.json" in ci and ".cp-manifest.json" in ci)
 ok("CI uses least-privilege permissions", "permissions:" in ci and "contents: read" in ci)
 matrix_doc = read("docs/compatibility-matrix.md")
 for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-15", "windows-latest"]:

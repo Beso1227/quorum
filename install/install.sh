@@ -72,10 +72,10 @@ Usage: install.sh [options]
   --companions LIST    plannotator | cloudflare | both | none | existing
   --yes                Non-interactive: accept detected defaults
   --update             Back up, then reinstall (keeps the last 3 backups)
-  --status             Show installed versions/paths and latest published
-  --check-update       Compare installed vs latest (exit 10 if update available)
+  --status             Show installed versions/paths and latest available
+  --check-update       Compare installed vs latest available (exit 10 if update available)
   --rollback           Restore the most recent backup for selected agent(s)
-  --offline            With --status: skip the npm registry version check
+  --offline            With --status/--check-update: skip the latest-version check
   --uninstall          Remove Quorum-owned files (see uninstall.sh)
   --help               Show this help
 
@@ -228,11 +228,16 @@ dest_for() {
 }
 
 # Any existing directory may only be replaced/removed when its SKILL.md is ours.
-# Legacy `project-counsel` installs (pre-4.0.0) count as ours so that updates,
-# rollbacks, and uninstalls keep handling them after the rename.
+# Legacy old-name installs count as ours so updates migrate and uninstalls
+# clean them up after the rename.
 is_quorum_dir() {
   local d="$1"
-  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(quorum|project-counsel)' "$d/SKILL.md" 2>/dev/null
+  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(quorum|project-counsel|councilprime)' "$d/SKILL.md" 2>/dev/null
+}
+
+is_legacy_dir() {
+  local d="$1"
+  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(project-counsel|councilprime)' "$d/SKILL.md" 2>/dev/null
 }
 
 is_catalog_agent() {
@@ -263,10 +268,27 @@ fi
 
 # ---- update system helpers --------------------------------------------------
 manifest_version() {
-  local f="$1/.quorum-manifest.json"
-  [ -f "$f" ] || f="$1/.pc-manifest.json"   # legacy (pre-4.0.0) manifest
+  local dir="$1" f="$1/.quorum-manifest.json"
+  if [ ! -f "$f" ]; then
+    for f in "$dir/.cp-manifest.json" "$dir/.pc-manifest.json"; do
+      [ -f "$f" ] && break
+    done
+  fi
   [ -f "$f" ] || return 0
   sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$f" | head -n 1
+}
+
+legacy_siblings() {
+  # Print legacy old-name install directories next to a Quorum destination.
+  local d="$1" parent name
+  case "$d" in
+    */quorum) parent="${d%/quorum}" ;;
+    *) return 0 ;;
+  esac
+  for name in project-counsel councilprime; do
+    [ -d "$parent/$name" ] && printf '%s\n' "$parent/$name"
+  done
+  return 0
 }
 
 write_manifest() {
@@ -328,12 +350,80 @@ prune_backups() {
   done <<< "$(backups_for "$id" "$dest")"
 }
 
-latest_version() {
+cleanup_legacy_codex_markers() {
+  local id="$1" dest="$2" base adir m
+  [ "$id" = "codex" ] || return 0
+  base="$(dirname "$(dirname "$dest")")"
+  adir="$base/agents"
+  for m in "$adir/.pc-managed-openai-yaml" "$adir/.cp-managed-openai-yaml"; do
+    if [ -f "$m" ]; then
+      rm -f "$adir/openai.yaml" "$m"
+      log "  Removed legacy managed config: $adir/openai.yaml"
+    fi
+  done
+}
+
+migrate_legacy_siblings() {
+  # Move old-name installs next to the Quorum destination into backups so the
+  # user is updated to Quorum without a duplicate legacy skill left behind.
+  local id="$1" dest="$2" legacy old_v bak_root bak
+  while IFS= read -r legacy; do
+    [ -n "$legacy" ] || continue
+    if ! is_legacy_dir "$legacy"; then
+      warn "Skipping unrecognized directory at old-name path: $legacy"
+      continue
+    fi
+    old_v="$(manifest_version "$legacy")"; [ -n "$old_v" ] || old_v="unknown"
+    bak_root="$(backup_root)/$(dest_key "$id" "$legacy")"
+    mkdir -p "$bak_root"
+    bak="$bak_root/$(date -u +%Y%m%d%H%M%S)"
+    if [ -e "$bak" ]; then bak="${bak}.$$"; fi
+    if mv "$legacy" "$bak"; then
+      log "  Migrated legacy old-name install: $legacy (v$old_v)"
+      log "  Backup: $bak"
+      cleanup_legacy_codex_markers "$id" "$dest"
+    else
+      warn "Could not move legacy install out of the way: $legacy"
+    fi
+  done <<< "$(legacy_siblings "$dest")"
+  return 0
+}
+
+github_latest_version() {
+  local v=""
+  if command -v curl >/dev/null 2>&1; then
+    v="$(curl -fsSL --max-time 8 https://raw.githubusercontent.com/Beso1227/quorum/main/VERSION 2>/dev/null | tr -d '[:space:]' || true)"
+  elif command -v wget >/dev/null 2>&1; then
+    v="$(wget -qO- --timeout=8 https://raw.githubusercontent.com/Beso1227/quorum/main/VERSION 2>/dev/null | tr -d '[:space:]' || true)"
+  fi
+  if [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+    printf '%s' "$v"
+    return 0
+  fi
+  return 1
+}
+
+npm_latest_version() {
   command -v npm >/dev/null 2>&1 || return 1
-  local v
+  local v repo
   v="$(npm view quorum version --fetch-timeout=5000 --fetch-retries=0 2>/dev/null | tr -d '[:space:]' || true)"
   [ -n "$v" ] || return 1
-  printf '%s' "$v"
+  # Only trust the npm package when it actually belongs to this repository.
+  # The bare `quorum` name is currently held by an unrelated package.
+  repo="$(npm view quorum repository.url --fetch-timeout=5000 --fetch-retries=0 2>/dev/null | tr -d '\r\n' || true)"
+  case "$repo" in
+    *Beso1227/quorum*) printf '%s' "$v"; return 0 ;;
+  esac
+  return 1
+}
+
+latest_version() {
+  local v
+  v="$(github_latest_version || true)"
+  if [ -n "$v" ]; then printf '%s' "$v"; return 0; fi
+  v="$(npm_latest_version || true)"
+  if [ -n "$v" ]; then printf '%s' "$v"; return 0; fi
+  return 1
 }
 
 add_install() {
@@ -345,20 +435,13 @@ add_install() {
   INSTALLS+=("$s|$id|$d")
 }
 
-legacy_sibling() {
-  # Legacy (pre-4.0.0) install directory that sits next to a Quorum one.
-  local d="$1"
-  case "$d" in
-    */quorum) printf '%s/project-counsel' "${d%/quorum}" ;;
-  esac
-}
-
 add_install_with_legacy() {
   # Usage: add_install_with_legacy <scope> <agent-id> <dest>
   add_install "$1" "$2" "$3"
   local legacy
-  legacy="$(legacy_sibling "$3")"
-  [ -n "$legacy" ] && add_install "$1" "$2" "$legacy"
+  while IFS= read -r legacy; do
+    [ -n "$legacy" ] && add_install "$1" "$2" "$legacy"
+  done <<< "$(legacy_siblings "$3")"
 }
 
 collect_installs() {
@@ -366,7 +449,8 @@ collect_installs() {
   local want_scope="$1" want_agent="$2" row id d
   INSTALLS=()
   if [ -n "$DEST" ]; then
-    # --dest overrides every computed destination: exactly one target.
+    # --dest overrides every computed destination: exactly one target (plus
+    # adjacent legacy old-name installs so status/check-update find them too).
     add_install_with_legacy "${SCOPE:-local}" "$want_agent" "$DEST"
     return 0
   fi
@@ -383,7 +467,7 @@ collect_installs() {
     done
     if [ -z "$want_agent" ]; then
       shopt -s nullglob
-      for d in "$HOME"/.config/*/skills/quorum "$HOME"/.config/*/skills/project-counsel; do
+      for d in "$HOME"/.config/*/skills/quorum "$HOME"/.config/*/skills/project-counsel "$HOME"/.config/*/skills/councilprime; do
         id="${d#"$HOME"/.config/}"; id="${id%%/*}"
         add_install global "$id" "$d"
       done
@@ -403,7 +487,7 @@ collect_installs() {
     done
     if [ -z "$want_agent" ]; then
       shopt -s nullglob
-      for d in "$PROJECT"/.agents/*/quorum "$PROJECT"/.agents/*/project-counsel; do
+      for d in "$PROJECT"/.agents/*/quorum "$PROJECT"/.agents/*/project-counsel "$PROJECT"/.agents/*/councilprime; do
         id="${d#"$PROJECT"/.agents/}"; id="${id%%/*}"
         add_install local "$id" "$d"
       done
@@ -436,21 +520,30 @@ if [ "$STATUS" -eq 1 ]; then
       s="${row%%|*}"; rest="${row#*|}"; id="${rest%%|*}"; d="${rest#*|}"
       v="$(manifest_version "$d")"
       note=""
-      if [ -z "$v" ]; then
+      if is_legacy_dir "$d"; then
+        if [ -z "$v" ]; then
+          v="unknown (legacy pre-manifest; update migrates)"
+          note=" [legacy old-name install; update migrates to Quorum]"
+        elif [ -n "$latest" ]; then
+          if [ "$v" = "$latest" ]; then note=" [legacy old-name install; update migrates to Quorum]"
+          else note=" [update available: $latest; legacy old-name install]"; fi
+        else
+          note=" [legacy old-name install; update migrates to Quorum]"
+        fi
+      elif [ -z "$v" ]; then
         v="unknown (pre-manifest install; reinstall with --update)"
       elif [ -n "$latest" ]; then
         if [ "$v" = "$latest" ]; then note=" [up to date]"; else note=" [update available: $latest]"; fi
       fi
-      case "$d" in */project-counsel) note="$note [legacy project-counsel install; remove with --uninstall]" ;; esac
       log "  $s  $id  v$v  $d$note"
     done
   fi
   if [ "$OFFLINE" -eq 1 ]; then
-    log "Latest published: skipped (--offline)"
+    log "Latest available: skipped (--offline)"
   elif [ -n "$latest" ]; then
-    log "Latest published: $latest"
+    log "Latest available: $latest"
   else
-    log "Latest published: unavailable (offline, npm missing, or package not yet published)"
+    log "Latest available: unavailable (offline or could not reach GitHub/npm)"
   fi
   exit 0
 fi
@@ -466,14 +559,21 @@ if [ "$CHECK_UPDATE" -eq 1 ]; then
   fi
   latest="$(latest_version || true)"
   if [ -z "$latest" ]; then
-    err "Could not determine latest published version (offline, npm missing, or not yet published)."
+    err "Could not determine latest available version (offline or could not reach GitHub/npm)."
     exit 1
   fi
   pending=0
   for row in "${INSTALLS[@]}"; do
     rest="${row#*|}"; d="${rest#*|}"
     v="$(manifest_version "$d")"
-    if [ -z "$v" ]; then
+    if is_legacy_dir "$d"; then
+      if [ -z "$v" ]; then
+        log "  $d: legacy old-name install (version unknown), latest $latest — migration available"
+      else
+        log "  $d: legacy old-name install v$v, latest $latest — migration available"
+      fi
+      pending=1
+    elif [ -z "$v" ]; then
       log "  $d: installed version unknown (reinstall with --update) — update recommended"
       pending=1
     elif [ "$v" = "$latest" ]; then
@@ -484,7 +584,7 @@ if [ "$CHECK_UPDATE" -eq 1 ]; then
     fi
   done
   if [ "$pending" -eq 1 ]; then
-    log "Update with: npx quorum@latest --update --yes"
+    log "Update with: npx --yes github:Beso1227/quorum --update --yes"
     exit 10
   fi
   log "All installations are up to date."
@@ -658,13 +758,12 @@ fi
 
 # ---- install core -----------------------------------------------------------
 install_one() {
-  local id="$1" dest legacy; dest="$(dest_for "$id")"
+  local id="$1" dest; dest="$(dest_for "$id")"
   log "Installing Quorum for $(display_for "$id") -> $dest"
-  legacy="$(legacy_sibling "$dest")"
-  if [ -n "$legacy" ] && [ "$legacy" != "$dest" ] && [ -d "$legacy" ]; then
-    warn "Legacy project-counsel install found at $legacy; remove it with --uninstall after confirming this install."
-  fi
   is_catalog_agent "$id" || warn "Generic fallback path — verify against the agent's docs."
+  # Move pre-4.0.0 / pre-rename old-name copies out of agent skill dirs first,
+  # so updating leaves only the latest Quorum install.
+  migrate_legacy_siblings "$id" "$dest"
   if [ -e "$dest" ]; then
     if ! is_quorum_dir "$dest"; then
       warn "Refusing to replace unrecognized directory (not a Quorum install): $dest"
@@ -704,6 +803,7 @@ install_one() {
       log "  Implicit invocation enabled via agents/openai.yaml"
     fi
   fi
+  rm -f "$dest/.pc-manifest.json" "$dest/.cp-manifest.json"
   write_manifest "$id" "$dest"
   prune_backups "$id" "$dest" 3
   log "  Done."

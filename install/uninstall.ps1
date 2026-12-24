@@ -35,17 +35,24 @@ function IsQuorumDir($d){
   if(-not (Test-Path $f)){ return $false }
   try {
     $head = @(Get-Content $f -TotalCount 5 -ErrorAction Stop)
-    # Legacy `project-counsel` (pre-4.0.0) installs are also ours to remove.
-    return [bool]($head -match '^name:\s*(quorum|project-counsel)')
+    return [bool]($head -match '^name:\s*(quorum|project-counsel|councilprime)')
   } catch { return $false }
 }
-function LegacySibling($d){
-  # Legacy (pre-4.0.0) install directory next to a Quorum one.
-  if($d -and $d.EndsWith('quorum')){
-    $parent = Split-Path -Parent $d
-    if($parent){ return (Join-Path $parent 'project-counsel') }
+function LegacySiblings($d){
+  $found = @()
+  if($d){
+    $leaf = Split-Path -Leaf $d
+    if($leaf -eq 'quorum'){
+      $parent = Split-Path -Parent $d
+      if($parent){
+        foreach($n in @('project-counsel', 'councilprime')){
+          $p = Join-Path $parent $n
+          if(Test-Path $p -PathType Container){ $found += $p }
+        }
+      }
+    }
   }
-  return $null
+  return $found
 }
 $agents = @(
   @{ id='opencode';       global=(P $HomeDir '.config' 'opencode' 'skills') },
@@ -85,38 +92,40 @@ function Add-Target($d){
     [void]$targets.Add($d)
   }
 }
+function Add-TargetWithLegacy($d){
+  Add-Target $d
+  foreach($legacy in @(LegacySiblings $d)){
+    Add-Target $legacy
+  }
+}
 if($Dest){
-  Add-Target $Dest
-  $legacy = LegacySibling $Dest
-  if($legacy){ Add-Target $legacy }
+  Add-TargetWithLegacy $Dest
 } else {
   foreach($a in $agents){
     if($Agent -and $Agent -ne $a.id){ continue }
     $d = DestFor $a.id (GlobalFor $a.id) $Project $scope
-    Add-Target $d
-    $legacy = LegacySibling $d
-    if($legacy){ Add-Target $legacy }
+    Add-TargetWithLegacy $d
   }
   if($Agent){
     $known = $false
     foreach($a in $agents){ if($a.id -eq $Agent){ $known = $true } }
     if(-not $known -and $Agent -match '^[a-z0-9][a-z0-9._-]*$'){
       if($scope -eq 'global'){
-        Add-Target (P $HomeDir '.config' $Agent 'skills' 'quorum')
-        Add-Target (P $HomeDir '.config' $Agent 'skills' 'project-counsel')
+        Add-TargetWithLegacy (P $HomeDir '.config' $Agent 'skills' 'quorum')
       } else {
-        Add-Target (P $Project '.agents' $Agent 'quorum')
-        Add-Target (P $Project '.agents' $Agent 'project-counsel')
+        Add-TargetWithLegacy (P $Project '.agents' $Agent 'quorum')
       }
     }
   } else {
-    # Any agent installed via the generic fallback (extra or custom ids).
+    # Any agent installed via the generic fallback (extra or custom ids), plus
+    # legacy old-name installs left by earlier releases.
     if($scope -ne 'local'){
       $cfg = P $HomeDir '.config'
       if(Test-Path $cfg){
         foreach($g in @(Get-ChildItem $cfg -Directory -ErrorAction SilentlyContinue)){
-          Add-Target (P $g.FullName 'skills' 'quorum')
-          Add-Target (P $g.FullName 'skills' 'project-counsel')
+          foreach($n in @('quorum', 'project-counsel', 'councilprime')){
+            Add-Target (P $g.FullName 'skills' $n)
+          }
         }
       }
     }
@@ -124,8 +133,9 @@ if($Dest){
       $base = P $Project '.agents'
       if(Test-Path $base){
         foreach($g in @(Get-ChildItem $base -Directory -ErrorAction SilentlyContinue)){
-          Add-Target (P $g.FullName 'quorum')
-          Add-Target (P $g.FullName 'project-counsel')
+          foreach($n in @('quorum', 'project-counsel', 'councilprime')){
+            Add-Target (P $g.FullName $n)
+          }
         }
       }
     }
@@ -143,15 +153,18 @@ foreach($d in $targets){
   if(IsQuorumDir $d){
     Remove-Item $d -Recurse -Force
     Log "Removed: $d"
-    if($d -match '[\\/]\.codex[\\/]skills[\\/](quorum|project-counsel)$'){
+    if($d -match '[\\/]\.codex[\\/]skills[\\/](quorum|project-counsel|councilprime)$'){
       $adir = P (Split-Path -Parent (Split-Path -Parent $d)) 'agents'
-      $marker = Join-Path $adir '.quorum-managed-openai-yaml'
-      $lmarker = Join-Path $adir '.pc-managed-openai-yaml'
-      if((Test-Path $marker) -or (Test-Path $lmarker)){
+      $markers = @('.quorum-managed-openai-yaml', '.pc-managed-openai-yaml', '.cp-managed-openai-yaml')
+      $found = $false
+      foreach($m in $markers){ if(Test-Path (Join-Path $adir $m)){ $found = $true } }
+      if($found){
         $yaml = Join-Path $adir 'openai.yaml'
         if(Test-Path $yaml){ Remove-Item $yaml -Force }
-        if(Test-Path $marker){ Remove-Item $marker -Force }
-        if(Test-Path $lmarker){ Remove-Item $lmarker -Force }
+        foreach($m in $markers){
+          $mp = Join-Path $adir $m
+          if(Test-Path $mp){ Remove-Item $mp -Force }
+        }
         Log "Removed managed config: $yaml"
       }
     }

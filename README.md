@@ -38,7 +38,7 @@ engineering maturity honestly, detects outdated technology, plans improvements,
 waits for explicit authorization, implements approved work, and proves the
 result with a re-audit.
 
-> **Status - v4.0.0**
+> **Status - v4.0.1**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx`. The npm package is built and ready but
 > **not yet published** — until publication, run
@@ -212,10 +212,10 @@ Options (all optional; missing values are asked interactively):
 | `--companions LIST` | `plannotator`, `cloudflare`, `both`, `none`, `existing` (detect global/local installs and reuse them) |
 | `--yes` | Non-interactive: accept detected defaults |
 | `--update` | Back up, then reinstall from the package (keeps the last 3 backups) |
-| `--status` | Show installed copies (version, agent, path) and latest published version |
-| `--check-update` | Compare installed vs latest published; exit `10` if an update is available |
+| `--status` | Show installed copies (version, agent, path) and latest available version |
+| `--check-update` | Compare installed vs latest available; exit `10` if an update is available |
 | `--rollback` | Restore the most recent backup for the selected agent(s) |
-| `--offline` | With `--status`: skip the npm registry version check |
+| `--offline` | With `--status`/`--check-update`: skip the latest-version check |
 | `--uninstall` | Remove Quorum-owned installation files |
 | `--help`, `--version` | Show help or CLI package version |
 
@@ -233,18 +233,33 @@ npx quorum --uninstall --local --agent opencode --yes
 Installed copies are static snapshots. Quorum never updates itself in
 the background and never modifies the installed skill while it runs. Each
 install writes `.quorum-manifest.json` (version, scope, agent, timestamp, origin).
+
+The latest available version is read from the repository's `VERSION` on `main`
+(`raw.githubusercontent.com/Beso1227/quorum/main/VERSION`). The npm registry
+is only consulted when the package's `repository.url` belongs to
+`Beso1227/quorum`, so the unrelated package currently occupying the bare
+`quorum` npm name is never reported or installed. Until npm publication, use
+`npx --yes github:Beso1227/quorum` (or `npx .` from a clone) to install or
+update.
+
 Reinstalls move the old copy into `~/.quorum/backups/<key>/<timestamp>`
 (outside agent skill directories, so hosts never discover backups), copy the
-new version, and keep the 3 most recent backups per install path. Pre-4.0.0
-`project-counsel` installs are still listed by `--status` (marked legacy) and
-removed by `--uninstall`; install `quorum`, then uninstall the legacy
-copy.
+new version, and keep the 3 most recent backups per install path.
+
+Installs under either old product name are migrated automatically: `project-counsel`
+(pre-4.0.0, `.pc-manifest.json`) and `councilprime` (4.0.0, `.cp-manifest.json`)
+are still discovered by `--status` and `--check-update`, marked legacy, and
+removed from agent skill directories by `--update`, which backs them up under
+`~/.quorum/backups/` and installs the latest Quorum in their place. `--uninstall`
+also removes them. Old Codex config markers from those names are cleaned up.
+Existing `quorum` 4.0.0 copies update to 4.0.1.
 
 ```bash
-npx quorum --status                       # installed + latest published
-npx quorum --check-update                 # exit 10 if update available
-npx quorum@latest --update --global --agent opencode --yes
-npx quorum --rollback --global --agent opencode --yes
+npx --yes github:Beso1227/quorum --status             # installed + latest available
+npx --yes github:Beso1227/quorum --check-update       # exit 10 if update or migration available
+npx --yes github:Beso1227/quorum --update --global --all --yes
+npx --yes github:Beso1227/quorum --update --global --agent opencode --yes
+npx --yes github:Beso1227/quorum --rollback --global --agent opencode --yes
 ```
 
 Companions (Cloudflare Security Audit, Plannotator) are **not** updated by this

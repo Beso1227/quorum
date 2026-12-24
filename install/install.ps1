@@ -47,10 +47,10 @@ Usage: install.ps1 [options]
   -Companions LIST     plannotator | cloudflare | both | none | existing
   -Yes                 Non-interactive: accept detected defaults
   -Update              Back up, then reinstall (keeps the last 3 backups)
-  -Status              Show installed versions/paths and latest published
-  -CheckUpdate         Compare installed vs latest (exit 10 if update available)
+  -Status              Show installed versions/paths and latest available
+  -CheckUpdate         Compare installed vs latest available (exit 10 if update available)
   -Rollback            Restore the most recent backup for selected agent(s)
-  -Offline             With -Status: skip the npm registry version check
+  -Offline             With -Status/-CheckUpdate: skip the latest-version check
   -Uninstall           Delegate to uninstall.ps1
   -Help                Show this help
 
@@ -119,11 +119,19 @@ function IsQuorumDir($d){
   if(-not (Test-Path $f)){ return $false }
   try {
     $head = @(Get-Content $f -TotalCount 5 -ErrorAction Stop)
-    # Legacy `project-counsel` (pre-4.0.0) installs are also ours.
-    return [bool]($head -match '^name:\s*(quorum|project-counsel)')
+    return [bool]($head -match '^name:\s*(quorum|project-counsel|councilprime)')
+  } catch { return $false }
+}
+function IsLegacyDir($d){
+  $f = Join-Path $d 'SKILL.md'
+  if(-not (Test-Path $f)){ return $false }
+  try {
+    $head = @(Get-Content $f -TotalCount 5 -ErrorAction Stop)
+    return [bool]($head -match '^name:\s*(project-counsel|councilprime)')
   } catch { return $false }
 }
 # Any existing directory may only be replaced/removed when its SKILL.md is ours.
+# Legacy old-name installs count as ours so updates migrate them to Quorum.
 if($Dest){
   if($Dest.StartsWith('~/') -or $Dest.StartsWith('~\')){ $Dest = P $HomeDir $Dest.Substring(2) }
   $Dest = [System.IO.Path]::GetFullPath($Dest)
@@ -219,14 +227,32 @@ function DetectAgents{
 
 # ---- update system helpers --------------------------------------------------
 function Get-ManifestVersion($dir){
-  $f = Join-Path $dir '.quorum-manifest.json'
-  if(-not (Test-Path $f)){ $f = Join-Path $dir '.pc-manifest.json' }  # legacy (pre-4.0.0) manifest
-  if(-not (Test-Path $f)){ return $null }
-  try {
-    $m = Get-Content $f -Raw | ConvertFrom-Json
-    if($m.version){ return [string]$m.version }
-  } catch { }
+  foreach($n in @('.quorum-manifest.json', '.cp-manifest.json', '.pc-manifest.json')){
+    $f = Join-Path $dir $n
+    if(-not (Test-Path $f)){ continue }
+    try {
+      $m = Get-Content $f -Raw | ConvertFrom-Json
+      if($m.version){ return [string]$m.version }
+    } catch { }
+  }
   return $null
+}
+function LegacySiblings($d){
+  # Legacy old-name install directories next to a Quorum destination.
+  $found = @()
+  if($d){
+    $leaf = Split-Path -Leaf $d
+    if($leaf -eq 'quorum'){
+      $parent = Split-Path -Parent $d
+      if($parent){
+        foreach($n in @('project-counsel', 'councilprime')){
+          $p = Join-Path $parent $n
+          if(Test-Path $p -PathType Container){ $found += $p }
+        }
+      }
+    }
+  }
+  return $found
 }
 function Write-Manifest($id, $dest){
   $obj = [ordered]@{
@@ -269,15 +295,69 @@ function Remove-OldBackups($id, $dest, $sc, $keep = 3){
     }
   }
 }
-function Get-LatestVersion {
-  if(-not (Get-Command npm -ErrorAction SilentlyContinue)){ return $null }
+function Cleanup-LegacyCodexMarkers($id, $dest){
+  if($id -ne 'codex'){ return }
+  $codexBase = Split-Path -Parent (Split-Path -Parent $dest)
+  $adir = Join-Path $codexBase 'agents'
+  foreach($n in @('.pc-managed-openai-yaml', '.cp-managed-openai-yaml')){
+    $m = Join-Path $adir $n
+    if(Test-Path $m){
+      $yaml = Join-Path $adir 'openai.yaml'
+      if(Test-Path $yaml){ Remove-Item $yaml -Force }
+      Remove-Item $m -Force
+      Log "  Removed legacy managed config: $yaml"
+    }
+  }
+}
+function Move-LegacySiblings($id, $dest, $sc){
+  # Move old-name installs next to the Quorum destination into backups so the
+  # user is updated to Quorum without a duplicate legacy skill left behind.
+  foreach($legacy in @(LegacySiblings $dest)){
+    if(-not (IsLegacyDir $legacy)){
+      Warn "Skipping unrecognized directory at old-name path: $legacy"
+      continue
+    }
+    $oldV = Get-ManifestVersion $legacy; if(-not $oldV){ $oldV = 'unknown' }
+    $bakRoot = Join-Path (Get-BackupRoot) (Get-DestKey $id $legacy $sc)
+    New-Item -ItemType Directory -Force -Path $bakRoot | Out-Null
+    $bak = Join-Path $bakRoot (Get-Date -Format yyyyMMddHHmmss)
+    if(Test-Path $bak){ $bak = "$bak.$PID" }
+    try {
+      Move-Item $legacy $bak -ErrorAction Stop
+      Log "  Migrated legacy old-name install: $legacy (v$oldV)"
+      Log "  Backup: $bak"
+      Cleanup-LegacyCodexMarkers $id $dest
+    } catch {
+      Warn "Could not move legacy install out of the way: $legacy"
+    }
+  }
+}
+function Get-GitHubLatestVersion {
   try {
-    $out = & npm view quorum version --fetch-timeout=5000 --fetch-retries=0 2>$null
-    if($LASTEXITCODE -ne 0){ return $null }
-    $v = (($out | Out-String) -replace '\s', '')
-    if($v){ return $v }
+    $ProgressPreference = 'SilentlyContinue'
+    $resp = Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/Beso1227/quorum/main/VERSION' -TimeoutSec 8
+    $v = (($resp.Content | Out-String) -replace '\s', '')
+    if($v -match '^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'){ return $v }
   } catch { }
   return $null
+}
+function Get-NpmLatestVersion {
+  if(-not (Get-Command npm -ErrorAction SilentlyContinue)){ return $null }
+  try {
+    $v = (& npm view quorum version --fetch-timeout=5000 --fetch-retries=0 2>$null | Out-String)
+    $v = ($v -replace '\s', '')
+    if(-not $v){ return $null }
+    # Only trust the npm package when it actually belongs to this repository.
+    # The bare `quorum` name is currently held by an unrelated package.
+    $repo = (& npm view quorum repository.url --fetch-timeout=5000 --fetch-retries=0 2>$null | Out-String)
+    if($repo -match 'Beso1227/quorum'){ return $v }
+  } catch { }
+  return $null
+}
+function Get-LatestVersion {
+  $v = Get-GitHubLatestVersion
+  if($v){ return $v }
+  return (Get-NpmLatestVersion)
 }
 function Add-InstallTo($list, $seen, $s, $id, $d){
   if((Test-Path $d -PathType Container) -and (-not $seen.ContainsKey($d))){
@@ -285,24 +365,18 @@ function Add-InstallTo($list, $seen, $s, $id, $d){
     [void]$list.Add([pscustomobject]@{ Scope = $s; Agent = $id; Path = $d })
   }
 }
-function LegacySibling($d){
-  # Legacy (pre-4.0.0) install directory next to a Quorum one.
-  if($d -and $d.EndsWith('quorum')){
-    $parent = Split-Path -Parent $d
-    if($parent){ return (Join-Path $parent 'project-counsel') }
-  }
-  return $null
-}
 function Add-InstallWithLegacy($list, $seen, $s, $id, $d){
   Add-InstallTo $list $seen $s $id $d
-  $legacy = LegacySibling $d
-  if($legacy){ Add-InstallTo $list $seen $s $id $legacy }
+  foreach($legacy in @(LegacySiblings $d)){
+    Add-InstallTo $list $seen $s $id $legacy
+  }
 }
 function Collect-Installs($wantScope, $wantAgent, $project){
   $list = New-Object System.Collections.ArrayList
   $seen = @{}
   if($Dest){
-    # -Dest overrides every computed destination: exactly one target.
+    # -Dest overrides every computed destination: exactly one target (plus
+    # adjacent legacy old-name installs so status/check-update find them too).
     $entryScope = if($Global){ 'global' } elseif($Local){ 'local' } else { 'local' }
     Add-InstallWithLegacy $list $seen $entryScope $wantAgent $Dest
     return $list
@@ -321,8 +395,9 @@ function Collect-Installs($wantScope, $wantAgent, $project){
       $cfg = P $HomeDir '.config'
       if(Test-Path $cfg){
         foreach($g in @(Get-ChildItem $cfg -Directory -ErrorAction SilentlyContinue)){
-          Add-InstallTo $list $seen 'global' $g.Name (P $g.FullName 'skills' 'quorum')
-          Add-InstallTo $list $seen 'global' $g.Name (P $g.FullName 'skills' 'project-counsel')
+          foreach($n in @('quorum', 'project-counsel', 'councilprime')){
+            Add-InstallTo $list $seen 'global' $g.Name (P $g.FullName 'skills' $n)
+          }
         }
       }
     }
@@ -340,8 +415,9 @@ function Collect-Installs($wantScope, $wantAgent, $project){
       $base = Join-Path $project '.agents'
       if(Test-Path $base){
         foreach($g in @(Get-ChildItem $base -Directory -ErrorAction SilentlyContinue)){
-          Add-InstallTo $list $seen 'local' $g.Name (Join-Path $g.FullName 'quorum')
-          Add-InstallTo $list $seen 'local' $g.Name (Join-Path $g.FullName 'project-counsel')
+          foreach($n in @('quorum', 'project-counsel', 'councilprime')){
+            Add-InstallTo $list $seen 'local' $g.Name (Join-Path $g.FullName $n)
+          }
         }
       }
     }
@@ -373,18 +449,27 @@ if($Status){
     foreach($i in $installs){
       $v = Get-ManifestVersion $i.Path
       $note = ''
-      if(-not $v){
+      if(IsLegacyDir $i.Path){
+        if(-not $v){
+          $v = 'unknown (legacy pre-manifest; update migrates)'
+          $note = ' [legacy old-name install; update migrates to Quorum]'
+        } elseif($latest){
+          if($v -eq $latest){ $note = ' [legacy old-name install; update migrates to Quorum]' }
+          else { $note = " [update available: $latest; legacy old-name install]" }
+        } else {
+          $note = ' [legacy old-name install; update migrates to Quorum]'
+        }
+      } elseif(-not $v){
         $v = 'unknown (pre-manifest install; reinstall with --update)'
       } elseif($latest){
         if($v -eq $latest){ $note = ' [up to date]' } else { $note = " [update available: $latest]" }
       }
-      if($i.Path -match '[\\/]project-counsel$'){ $note += ' [legacy project-counsel install; remove with --uninstall]' }
       Log ("  {0}  {1}  v{2}  {3}{4}" -f $i.Scope, $i.Agent, $v, $i.Path, $note)
     }
   }
-  if($Offline){ Log "Latest published: skipped (-Offline)" }
-  elseif($latest){ Log "Latest published: $latest" }
-  else { Log "Latest published: unavailable (offline, npm missing, or package not yet published)" }
+  if($Offline){ Log "Latest available: skipped (-Offline)" }
+  elseif($latest){ Log "Latest available: $latest" }
+  else { Log "Latest available: unavailable (offline or could not reach GitHub/npm)" }
   exit 0
 }
 
@@ -396,13 +481,20 @@ if($CheckUpdate){
   if($installs.Count -eq 0){ Log "No Quorum installations found."; exit 0 }
   $latest = Get-LatestVersion
   if(-not $latest){
-    [Console]::Error.WriteLine("[Quorum] ERROR: Could not determine latest published version (offline, npm missing, or not yet published).")
+    [Console]::Error.WriteLine("[Quorum] ERROR: Could not determine latest available version (offline or could not reach GitHub/npm).")
     exit 1
   }
   $pending = $false
   foreach($i in $installs){
     $v = Get-ManifestVersion $i.Path
-    if(-not $v){
+    if(IsLegacyDir $i.Path){
+      if(-not $v){
+        Log ("  {0}: legacy old-name install (version unknown), latest {1} - migration available" -f $i.Path, $latest)
+      } else {
+        Log ("  {0}: legacy old-name install v{1}, latest {2} - migration available" -f $i.Path, $v, $latest)
+      }
+      $pending = $true
+    } elseif(-not $v){
       Log ("  {0}: installed version unknown (reinstall with --update) - update recommended" -f $i.Path)
       $pending = $true
     } elseif($v -eq $latest){
@@ -413,7 +505,7 @@ if($CheckUpdate){
     }
   }
   if($pending){
-    Log "Update with: npx quorum@latest --update --yes"
+    Log "Update with: npx --yes github:Beso1227/quorum --update --yes"
     exit 10
   }
   Log "All installations are up to date."
@@ -542,9 +634,10 @@ foreach($id in $targets){
   if(-not (IsValidAgent $id)){ continue }
   $dest = DestFor $id $scope $Project
   Log "Installing Quorum for $(DisplayFor $id) -> $dest"
-  $legacy = LegacySibling $dest
-  if($legacy -and (Test-Path $legacy)){ Warn "Legacy project-counsel install found at $legacy; remove it with --uninstall after confirming this install." }
   if(-not (IsCatalogAgent $id)){ Warn "Generic fallback path - verify against the agent's docs." }
+  # Move pre-4.0.0 / pre-rename old-name copies out of agent skill dirs first,
+  # so updating leaves only the latest Quorum install.
+  Move-LegacySiblings $id $dest $scope
   if(Test-Path $dest){
     if(-not (IsQuorumDir $dest)){
       Warn "Refusing to replace unrecognized directory (not a Quorum install): $dest"
@@ -583,6 +676,10 @@ foreach($id in $targets){
       Set-Content -Path $marker -Value 'quorum' -Encoding ascii
       Log "  Implicit invocation enabled via agents/openai.yaml"
     }
+  }
+  foreach($oldManifest in @('.pc-manifest.json', '.cp-manifest.json')){
+    $oldManifestPath = Join-Path $dest $oldManifest
+    if(Test-Path $oldManifestPath){ Remove-Item $oldManifestPath -Force }
   }
   Write-Manifest $id $dest
   Remove-OldBackups $id $dest $scope 3

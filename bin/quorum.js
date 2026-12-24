@@ -19,8 +19,9 @@ Platforms: Windows, macOS, Linux; other OSes work when bash or PowerShell 7
 and bash on macOS/Linux, falling back to the other shell when needed.
 
 Usage:
-  npx quorum [options]
-  npx quorum@latest [options]   (force newest published version)
+  npx --yes github:Beso1227/quorum [options]   (current install channel)
+  npx quorum [options]                          (once published to npm)
+  npx quorum@latest [options]                   (force newest published version)
 
 Options (all optional; missing values are asked interactively):
   --local              Install into the current project only
@@ -35,22 +36,22 @@ Options (all optional; missing values are asked interactively):
   --companions LIST    plannotator | cloudflare | both | none | existing
   --yes                Non-interactive: accept detected defaults
   --update             Back up, then reinstall (keeps the last 3 backups)
-  --status             Show installed versions/paths and latest published
-  --check-update       Compare installed vs latest (exit 10 if update available)
+  --status             Show installed versions/paths and latest available
+  --check-update       Compare installed vs latest available (exit 10 if update available)
   --rollback           Restore the most recent backup for selected agent(s)
-  --offline            With --status: skip the npm registry version check
+  --offline            With --status/--check-update: skip latest-version check
   --uninstall          Remove Quorum-owned installation files
   --help               Show this help
   --version            Show the CLI package version
 
 Examples:
-  npx quorum --local --agent opencode --companions none --yes
-  npx quorum --global --all --companions both --yes
-  npx quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
-  npx quorum --status
-  npx quorum --check-update
-  npx quorum@latest --update --yes
-  npx quorum --rollback --global --agent opencode --yes
+  npx --yes github:Beso1227/quorum --local --agent opencode --companions none --yes
+  npx --yes github:Beso1227/quorum --global --all --companions both --yes
+  npx --yes github:Beso1227/quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
+  npx --yes github:Beso1227/quorum --status
+  npx --yes github:Beso1227/quorum --check-update
+  npx --yes github:Beso1227/quorum --update --global --agent opencode --yes
+  npx --yes github:Beso1227/quorum --rollback --global --agent opencode --yes
 
 Companions are optional and use their own official integrations; this
 installer never downloads or executes companion code silently.

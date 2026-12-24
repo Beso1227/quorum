@@ -114,7 +114,7 @@ Every install writes `.quorum-manifest.json` inside the installed skill director
 ```json
 {
   "product": "quorum",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "installed_at": "2026-12-17T13:59:18Z",
   "scope": "global",
   "agent": "opencode",
@@ -130,43 +130,61 @@ only the 3 most recent remain per install path. Directories without a
 `SKILL.md` are never replaced.
 
 Installs created before manifest support have no manifest; `--status` reports
-their version as unknown and an update adds the manifest. Pre-4.0.0
-`project-counsel` installs (including `.pc-manifest.json`) are still detected
-by `--status`, flagged as legacy, and removed by `--uninstall` or
-`uninstall.sh` / `uninstall.ps1`. Installed copies of the old name are not
-migrated automatically: install `quorum`, then uninstall the legacy copy.
+their version as unknown and an update adds the manifest.
+
+Legacy old-name installs are still handled so existing users migrate to the
+latest Quorum:
+
+- `project-counsel` (pre-4.0.0, `.pc-manifest.json`, Codex marker
+  `.pc-managed-openai-yaml`) and `councilprime` (4.0.0, `.cp-manifest.json`,
+  Codex marker `.cp-managed-openai-yaml`) are discovered next to the Quorum
+  destination (globally, project-locally, and under `--dest`) by `--status`,
+  `--check-update`, and the uninstall scripts.
+- `--status` marks them `[legacy old-name install; update migrates to Quorum]`;
+  `--check-update` reports a migration as available and exits `10`.
+- Installing or updating with Quorum moves each old-name skill directory into
+  `~/.quorum/backups/<key>/<timestamp>` (so it leaves agent discovery and stays
+  recoverable), removes the old manifest, cleans old Codex managed config, and
+  installs the latest Quorum in the normal destination.
+- `--uninstall` removes legacy copies and their managed config as well.
 
 ### Commands
 
 ```bash
 # Show every detected install (global + current project), its version, and
-# the latest published version on npm. --offline skips the registry check.
-npx quorum --status
-npx quorum --status --offline
-npx quorum --status --global --agent opencode
+# the latest available version. --offline skips the latest-version check.
+npx --yes github:Beso1227/quorum --status
+npx --yes github:Beso1227/quorum --status --offline
+npx --yes github:Beso1227/quorum --status --global --agent opencode
 
-# Compare installed vs latest published without changing anything.
+# Compare installed vs latest available without changing anything.
 # Exit codes: 0 = up to date / no installs, 10 = update available,
 #             1 = could not determine latest version.
-npx quorum --check-update
+npx --yes github:Beso1227/quorum --check-update
 
-# Update: fetch the newest published package, back up, reinstall, prune.
-npx quorum@latest --update --global --agent opencode --yes
-npx quorum@latest --update --local --agent codex --yes
+# Update: fetch the newest version, back up, reinstall, prune.
+# This also migrates any old-name legacy installs for the selected scope.
+npx --yes github:Beso1227/quorum --update --global --agent opencode --yes
+npx --yes github:Beso1227/quorum --update --global --all --yes
+npx --yes github:Beso1227/quorum --update --local --agent codex --yes
 
+# Once published to npm, the same commands also run as npx quorum@latest ...
 # Roll back: restore the most recent backup for the selected agent/scope.
 # The current install directory is replaced by the newest backup.
-npx quorum --rollback --global --agent opencode --yes
+npx --yes github:Beso1227/quorum --rollback --global --agent opencode --yes
 ```
 
 Direct scripts accept the same flags: `bash install/install.sh --status`,
 `powershell -ExecutionPolicy Bypass -File install\install.ps1 -Status`, etc.
 
-`--status` and `--check-update` query the npm registry with
-`npm view quorum version` (5 s fetch timeout). If npm is missing,
-the machine is offline, or the package is not yet published, `--status` says
-the latest version is unavailable and `--check-update` exits `1`; installed
-versions are still shown from local manifests.
+`--status` and `--check-update` read the latest version from the repository's
+`VERSION` on `main` (`raw.githubusercontent.com/Beso1227/quorum/main/VERSION`,
+8 s timeout). The npm registry is only used as a fallback when the published
+package's `repository.url` belongs to `Beso1227/quorum`; an unrelated package
+holding the bare `quorum` name is ignored. If the machine is offline or neither
+source is reachable, `--status` reports the latest version as unavailable and
+`--check-update` exits `1`; installed versions are still shown from local
+manifests.
 
 ### Companions
 
@@ -184,16 +202,17 @@ companion silently. See `integrations/cloudflare-security-audit.md` and
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
 3. Commit, tag (`vX.Y.Z`), and publish with `npm publish` (requires
    `npm login`).
-4. Users update with `npx quorum@latest --update ...`.
+4. Users update with `npx --yes github:Beso1227/quorum --update ...` (or
+   `npx quorum@latest --update ...` once published to npm).
 
 ## Uninstall
 ```bash
 bash install/uninstall.sh --local --agent opencode
 powershell -ExecutionPolicy Bypass -File install\uninstall.ps1 -Local -Agent opencode
 ```
-Removes only directories that contain the shipped `SKILL.md` (or a legacy
-`name: project-counsel` frontmatter from pre-4.0.0 installs). Never deletes
-shared parents, user-managed skills, or companion files. Backups under
+Removes only directories that contain a shipped `SKILL.md` with Quorum
+frontmatter or legacy `project-counsel` / `councilprime` frontmatter. Never
+deletes shared parents, user-managed skills, or companion files. Backups under
 `~/.quorum/backups/` are left untouched; remove that directory manually
 if desired.
 

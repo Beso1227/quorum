@@ -85,52 +85,57 @@ add_target() {
   for existing in ${targets[@]+"${targets[@]}"}; do [ "$existing" = "$d" ] && return 0; done
   targets+=("$d")
 }
+legacy_siblings() {
+  local d="$1" parent name
+  case "$d" in
+    */quorum) parent="${d%/quorum}" ;;
+    *) return 0 ;;
+  esac
+  for name in project-counsel councilprime; do
+    [ -d "$parent/$name" ] && printf '%s\n' "$parent/$name"
+  done
+  return 0
+}
+add_target_with_legacy() {
+  local legacy
+  add_target "$1"
+  while IFS= read -r legacy; do
+    [ -n "$legacy" ] && add_target "$legacy"
+  done <<< "$(legacy_siblings "$1")"
+}
 is_quorum_dir() {
   local d="$1"
-  # Legacy `project-counsel` (pre-4.0.0) installs are also ours to remove.
-  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(quorum|project-counsel)' "$d/SKILL.md" 2>/dev/null
-}
-legacy_of(){
-  # Legacy (pre-4.0.0) directory next to a Quorum one.
-  case "$1" in */quorum) printf '%s/project-counsel' "${1%/quorum}" ;; esac
-}
-legacy_dest_for(){
-  local d; d="$(dest_for "$1" "$2")"
-  legacy_of "$d"
+  [ -f "$d/SKILL.md" ] && grep -Eq '^name:[[:space:]]*(quorum|project-counsel|councilprime)' "$d/SKILL.md" 2>/dev/null
 }
 if [ -n "$DEST" ]; then
-  add_target "$DEST"
-  legacy="$(legacy_of "$DEST")"
-  [ -n "$legacy" ] && add_target "$legacy"
+  add_target_with_legacy "$DEST"
 else
   for row in "${AGENTS[@]}"; do
     id="${row%%|*}"; base="${row#*|}"
     if [ -n "$AGENT" ] && [ "$AGENT" != "$id" ]; then continue; fi
-    add_target "$(dest_for "$id" "$base")"
-    add_target "$(legacy_dest_for "$id" "$base")"
+    add_target_with_legacy "$(dest_for "$id" "$base")"
   done
 
   # Generic fallback ids (including any unlisted CLI agent).
   if [ -n "$AGENT" ] && ! is_catalog_agent "$AGENT" && [[ "$AGENT" =~ ^[a-z0-9][a-z0-9._-]*$ ]]; then
     if [ "$SCOPE" = "global" ]; then
-      add_target "$HOME/.config/$AGENT/skills/quorum"
-      add_target "$HOME/.config/$AGENT/skills/project-counsel"
+      add_target_with_legacy "$HOME/.config/$AGENT/skills/quorum"
     else
-      add_target "$PROJECT/.agents/$AGENT/quorum"
-      add_target "$PROJECT/.agents/$AGENT/project-counsel"
+      add_target_with_legacy "$PROJECT/.agents/$AGENT/quorum"
     fi
   fi
 
-  # Any agent installed via the generic fallback (extra or custom ids).
+  # Any agent installed via the generic fallback (extra or custom ids), plus
+  # legacy old-name installs left by earlier releases.
   if [ -z "$AGENT" ]; then
     if [ "$SCOPE" != "local" ]; then
       shopt -s nullglob
-      for d in "$HOME"/.config/*/skills/quorum "$HOME"/.config/*/skills/project-counsel; do add_target "$d"; done
+      for d in "$HOME"/.config/*/skills/quorum "$HOME"/.config/*/skills/project-counsel "$HOME"/.config/*/skills/councilprime; do add_target "$d"; done
       shopt -u nullglob
     fi
     if [ "$SCOPE" != "global" ]; then
       shopt -s nullglob
-      for d in "$PROJECT"/.agents/*/quorum "$PROJECT"/.agents/*/project-counsel; do add_target "$d"; done
+      for d in "$PROJECT"/.agents/*/quorum "$PROJECT"/.agents/*/project-counsel "$PROJECT"/.agents/*/councilprime; do add_target "$d"; done
       shopt -u nullglob
     fi
   fi
@@ -146,16 +151,17 @@ if [ "$YES" -ne 1 ]; then
 fi
 
 for d in "${targets[@]}"; do
-  # Only remove if it looks like our install (SKILL.md with our frontmatter).
+  # Only remove if it looks like ours (Quorum or a legacy old-name install).
   if is_quorum_dir "$d"; then
     rm -rf "$d" && log "Removed: $d"
     case "$d" in
-      */.codex/skills/quorum|*/.codex/skills/project-counsel)
+      */.codex/skills/quorum|*/.codex/skills/project-counsel|*/.codex/skills/councilprime)
         adir="$(dirname "$(dirname "$d")")/agents"
         marker="$adir/.quorum-managed-openai-yaml"
         lmarker="$adir/.pc-managed-openai-yaml"
-        if [ -f "$marker" ] || [ -f "$lmarker" ]; then
-          rm -f "$adir/openai.yaml" "$marker" "$lmarker"
+        cmarker="$adir/.cp-managed-openai-yaml"
+        if [ -f "$marker" ] || [ -f "$lmarker" ] || [ -f "$cmarker" ]; then
+          rm -f "$adir/openai.yaml" "$marker" "$lmarker" "$cmarker"
           log "Removed managed config: $adir/openai.yaml"
         fi ;;
     esac
