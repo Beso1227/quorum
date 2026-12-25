@@ -4,6 +4,14 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
+- Website: the cursor spotlight now stays anchored to the pointer while it is
+  over the page instead of drifting away after 3.2 seconds of stillness. The
+  interactive background, animated brand mark and Lenis smooth scroll now share
+  one display-synced `requestAnimationFrame` clock tuned for 144 Hz
+  (`TARGET_REFRESH_HZ = 144`), with frame-rate-independent canvas physics and a
+  single cached dot-wobble pass so 60/120/144 Hz displays render smooth motion
+  at their physical refresh rate (CSS, transitions and Motion already use that
+  same refresh clock).
 - Added a clickable **live total npm downloads** README badge (Shields.io
   `npm/dt`) and reorganized the badge block into balanced centered rows.
   It updates automatically without release snapshots; npm currently reports

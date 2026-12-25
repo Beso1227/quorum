@@ -421,15 +421,32 @@ if banner_p.is_file():
 ok("stale neon banner.svg removed", not (ROOT / ".github" / "badges" / "banner.svg").exists())
 
 # Animated Quorum mark on the website (same timeline/palette as the banner).
+motion_clock = read("website/lib/motion-clock.ts")
+ok("website has one display-synced frame clock tuned for 144 Hz",
+   "TARGET_REFRESH_HZ = 144" in motion_clock
+   and "requestAnimationFrame" in motion_clock
+   and "export function onAnimationFrame" in motion_clock)
 mark_tsx = read("website/components/ui/QuorumMark.tsx")
 ok("website has animated five-seat Quorum mark",
    bool(mark_tsx) and "use client" in mark_tsx and "data-seat" in mark_tsx
-   and "requestAnimationFrame" in mark_tsx)
-ok("website mark mirrors banner timing and palette",
+   and "onAnimationFrame" in mark_tsx)
+bg_tsx = read("website/components/InteractiveBackground.tsx")
+ok("cursor spotlight sticks to a still pointer",
+   bool(bg_tsx) and "lastMove" not in bg_tsx
+   and "now - pointer.lastMove > 3200" not in bg_tsx
+   and "const idle = !pointer.real" in bg_tsx)
+ok("interactive background uses the shared frame clock",
+   "onAnimationFrame" in bg_tsx and "TARGET_FRAME_MS" in bg_tsx
+   and "requestAnimationFrame" not in bg_tsx)
+ok("animated mark mirrors banner timing and palette",
    all(tok in mark_tsx for tok in ["const DURATION = 5", "const STAGE_DUR = 0.72",
                                    "#302b27", "#39332e", "#8f877d"]))
 ok("website mark respects reduced motion",
    "usePrefersReducedMotion" in mark_tsx and "STATIC_HOLD" in mark_tsx)
+smooth_tsx = read("website/components/ui/SmoothScroll.tsx")
+ok("smooth scroll uses the shared frame clock",
+   "onAnimationFrame" in smooth_tsx
+   and "cancelAnimationFrame" not in smooth_tsx)
 for comp in ["website/components/SiteNav.tsx", "website/components/Footer.tsx",
              "website/app/not-found.tsx"]:
     comp_src = read(comp)

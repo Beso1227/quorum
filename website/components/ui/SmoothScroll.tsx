@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { onAnimationFrame } from "@/lib/motion-clock";
 
 /**
  * Lenis smooth scrolling with in-page anchor handling.
@@ -17,12 +18,9 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       wheelMultiplier: 1,
     });
 
-    let raf = 0;
-    const loop = (time: number) => {
+    const stopFrames = onAnimationFrame((time) => {
       lenis.raf(time);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    });
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -44,7 +42,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     document.addEventListener("click", onClick);
     return () => {
-      cancelAnimationFrame(raf);
+      stopFrames();
       document.removeEventListener("click", onClick);
       lenis.destroy();
     };

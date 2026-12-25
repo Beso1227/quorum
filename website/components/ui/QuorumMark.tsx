@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onAnimationFrame } from "@/lib/motion-clock";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -94,30 +95,27 @@ const INITIAL_FRAME = markFrameAt(0);
 const STATIC_FRAME = markFrameAt(STATIC_HOLD);
 
 /* One shared 5s clock so every mark on the page (header, footer, 404) glows in
-   sync and only one requestAnimationFrame loop runs. */
+   sync and rides the single display-synced frame loop in lib/motion-clock. */
 type FrameListener = (frame: MarkFrame) => void;
 const listeners = new Set<FrameListener>();
-let rafId = 0;
+let stopClock: (() => void) | null = null;
 let epoch = 0;
-
-function tick(now: number) {
-  const t = ((now - epoch) / 1000) % DURATION;
-  const frame = markFrameAt(t);
-  listeners.forEach((listener) => listener(frame));
-  rafId = listeners.size ? requestAnimationFrame(tick) : 0;
-}
 
 function subscribeMarkFrames(listener: FrameListener) {
   if (listeners.size === 0) {
     epoch = performance.now();
-    rafId = requestAnimationFrame(tick);
+    stopClock = onAnimationFrame((now) => {
+      const t = ((now - epoch) / 1000) % DURATION;
+      const frame = markFrameAt(t);
+      listeners.forEach((current) => current(frame));
+    });
   }
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0 && rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+    if (listeners.size === 0 && stopClock) {
+      stopClock();
+      stopClock = null;
     }
   };
 }

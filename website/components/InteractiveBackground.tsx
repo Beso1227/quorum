@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onAnimationFrame, TARGET_FRAME_MS } from "@/lib/motion-clock";
 
 type RGB = [number, number, number];
 
 interface Dot {
   x: number;
   y: number;
+  drawX: number;
+  drawY: number;
   phase: number;
 }
 
@@ -54,6 +57,9 @@ const TAU = Math.PI * 2;
 const POINTER_RADIUS = 235;
 const POINTER_RADIUS_SQ = POINTER_RADIUS * POINTER_RADIUS;
 const MAX_DPR = 2;
+// Speeds below are authored per 60 Hz reference step and scaled by dt, so the
+// motion is identical at 60, 120, 144 or any other display refresh rate.
+const REFERENCE_STEP_MS = 1000 / 60;
 
 function parseColor(value: string, fallback: RGB): RGB {
   const text = value.trim();
@@ -87,14 +93,6 @@ function rgba(color: RGB, alpha: number): string {
   return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
 }
 
-function lerpColor(from: RGB, to: RGB, amount: number): RGB {
-  return [
-    from[0] + (to[0] - from[0]) * amount,
-    from[1] + (to[1] - from[1]) * amount,
-    from[2] + (to[2] - from[2]) * amount,
-  ];
-}
-
 function clonePalette(palette: Palette): Palette {
   return {
     ink: [...palette.ink] as RGB,
@@ -102,6 +100,19 @@ function clonePalette(palette: Palette): Palette {
     gold: [...palette.gold] as RGB,
     rose: [...palette.rose] as RGB,
   };
+}
+
+function blendColor(current: RGB, target: RGB, amount: number) {
+  current[0] += (target[0] - current[0]) * amount;
+  current[1] += (target[1] - current[1]) * amount;
+  current[2] += (target[2] - current[2]) * amount;
+}
+
+function blendPalette(current: Palette, target: Palette, amount: number) {
+  blendColor(current.ink, target.ink, amount);
+  blendColor(current.ember, target.ember, amount);
+  blendColor(current.gold, target.gold, amount);
+  blendColor(current.rose, target.rose, amount);
 }
 
 function readPalette(): Palette {
@@ -171,11 +182,9 @@ export default function InteractiveBackground() {
       strength: 0,
       burst: 0,
       real: false,
-      lastMove: -1e9,
     };
 
-    let raf = 0;
-    let last = 0;
+    let stopFrames: (() => void) | null = null;
     let running = false;
 
     function isDark() {
@@ -194,7 +203,7 @@ export default function InteractiveBackground() {
         for (let column = 0; column < columns; column++) {
           const x = offsetX + column * spacing;
           const y = offsetY + row * spacing;
-          dots[index++] = { x, y, phase: x * 0.011 + y * 0.013 };
+          dots[index++] = { x, y, drawX: x, drawY: y, phase: x * 0.011 + y * 0.013 };
         }
       }
     }
@@ -241,7 +250,7 @@ export default function InteractiveBackground() {
       if (reduced) {
         drawStill();
       } else {
-        drawScene(performance.now(), 16.67);
+        drawScene(performance.now(), TARGET_FRAME_MS);
       }
     }
 
@@ -271,7 +280,6 @@ export default function InteractiveBackground() {
       pointer.strength = Math.max(pointer.strength, 0.85);
       pointer.burst = 1;
       pointer.real = true;
-      pointer.lastMove = performance.now();
     }
 
     function drawPointerGlow(dark: boolean) {
@@ -300,12 +308,15 @@ export default function InteractiveBackground() {
       ctx.fillStyle = rgba(currentPalette.ink, baseAlpha);
       ctx.beginPath();
 
-      // Pass 1: quiet grid dots (batched into a single path).
+      // Pass 1: quiet grid dots (batched into a single path). Store the wobbled
+      // positions so the pointer lens pass below never re-evaluates sin/cos.
       for (const dot of dots) {
         const wobbleX = animated ? Math.cos(now * 0.00034 + dot.phase * 1.3) * 0.9 : 0;
         const wobbleY = animated ? Math.sin(now * 0.00042 + dot.phase) * 1.1 : 0;
         const x = dot.x + wobbleX;
         const y = dot.y + wobbleY;
+        dot.drawX = x;
+        dot.drawY = y;
         const dx = x - pointer.x;
         const dy = y - pointer.y;
         if (animated && pointer.strength > 0.01 && dx * dx + dy * dy < POINTER_RADIUS_SQ) continue;
@@ -318,10 +329,8 @@ export default function InteractiveBackground() {
 
       // Pass 2: dots near the pointer — displaced into a soft lens and lit with ember.
       for (const dot of dots) {
-        const wobbleX = Math.cos(now * 0.00034 + dot.phase * 1.3) * 0.9;
-        const wobbleY = Math.sin(now * 0.00042 + dot.phase) * 1.1;
-        const baseX = dot.x + wobbleX;
-        const baseY = dot.y + wobbleY;
+        const baseX = dot.drawX;
+        const baseY = dot.drawY;
         const dx = baseX - pointer.x;
         const dy = baseY - pointer.y;
         const distSq = dx * dx + dy * dy;
@@ -342,7 +351,7 @@ export default function InteractiveBackground() {
     }
 
     function drawParticles(now: number, dt: number, animated: boolean, dark: boolean) {
-      const step = dt / 16.667;
+      const step = dt / REFERENCE_STEP_MS;
       const near: { index: number; dist: number }[] = [];
 
       for (let index = 0; index < particles.length; index++) {
@@ -418,7 +427,7 @@ export default function InteractiveBackground() {
     }
 
     function drawBursts(dt: number, dark: boolean) {
-      const step = dt / 16.667;
+      const step = dt / REFERENCE_STEP_MS;
       const glow = dark ? 1 : 0.8;
 
       for (let index = sparks.length - 1; index >= 0; index--) {
@@ -483,15 +492,12 @@ export default function InteractiveBackground() {
       const dark = isDark();
       const blend = 1 - Math.exp(-dt / 150);
 
-      currentPalette = {
-        ink: lerpColor(currentPalette.ink, targetPalette.ink, blend),
-        ember: lerpColor(currentPalette.ember, targetPalette.ember, blend),
-        gold: lerpColor(currentPalette.gold, targetPalette.gold, blend),
-        rose: lerpColor(currentPalette.rose, targetPalette.rose, blend),
-      };
+      blendPalette(currentPalette, targetPalette, blend);
 
-      // Pointer easing: follows the real cursor, or drifts on its own when idle.
-      const idle = !pointer.real || now - pointer.lastMove > 3200;
+      // Pointer easing: stays anchored to the cursor while it is over the page,
+      // and only drifts ambiently before the first pointer interaction or after
+      // the pointer leaves. A still cursor never sends the spotlight wandering.
+      const idle = !pointer.real;
       let targetX: number;
       let targetY: number;
       let targetStrength: number;
@@ -507,7 +513,7 @@ export default function InteractiveBackground() {
         targetY = pointer.ty;
         targetStrength = 1;
       }
-      const follow = 1 - Math.exp(-dt * 0.0055);
+      const follow = 1 - Math.exp(-dt * 0.03);
       pointer.x += (targetX - pointer.x) * follow;
       pointer.y += (targetY - pointer.y) * follow;
       pointer.strength += (targetStrength - pointer.strength) * (1 - Math.exp(-dt * 0.0025));
@@ -529,25 +535,19 @@ export default function InteractiveBackground() {
       ctx.globalAlpha = 1;
     }
 
-    function frame(now: number) {
-      if (!running || disposed) return;
-      const dt = Math.min(50, last ? now - last : 16.67);
-      last = now;
-      drawScene(now, dt);
-      raf = requestAnimationFrame(frame);
-    }
-
     function start() {
       if (running || reduced || disposed) return;
       running = true;
-      last = 0;
-      raf = requestAnimationFrame(frame);
+      stopFrames = onAnimationFrame((now, dt) => {
+        if (!running || disposed) return;
+        drawScene(now, dt);
+      });
     }
 
     function stop() {
       running = false;
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
+      if (stopFrames) stopFrames();
+      stopFrames = null;
     }
 
     function onPointerMove(event: PointerEvent) {
@@ -555,7 +555,6 @@ export default function InteractiveBackground() {
       pointer.tx = event.clientX;
       pointer.ty = event.clientY;
       pointer.real = true;
-      pointer.lastMove = performance.now();
     }
 
     function onPointerDown(event: PointerEvent) {
@@ -605,7 +604,6 @@ export default function InteractiveBackground() {
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    window.addEventListener("blur", onPointerLeave);
     document.documentElement.addEventListener("mouseleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
     reduceQuery.addEventListener("change", onReduceChange);
@@ -617,7 +615,6 @@ export default function InteractiveBackground() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("blur", onPointerLeave);
       document.documentElement.removeEventListener("mouseleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       reduceQuery.removeEventListener("change", onReduceChange);
