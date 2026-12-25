@@ -2,6 +2,12 @@
 
 All notable changes to Quorum are documented here.
 
+## Unreleased
+
+- Added a clickable README **npm weekly downloads** badge backed by the custom
+  badge renderer; it shows `PENDING` while the package is unpublished and
+  refreshes with daily download numbers once published.
+
 ## 4.1.0
 
 - Added **Context7** and **CodeGraph** as optional companions alongside

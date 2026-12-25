@@ -454,7 +454,7 @@ ok("README has no stale banner.svg reference", "badges/banner.svg" not in readme
 ok("README links all custom badges",
    all(f"badges/{b}" in readme_all for b in badge_files))
 ok("README has expanded badge set", readme_all.count("<img src=") >= 14)
-dynamic_badges = ["ci.svg", "codeql.svg", "release.svg", "stars.svg",
+dynamic_badges = ["ci.svg", "codeql.svg", "release.svg", "downloads.svg", "stars.svg",
                   "forks.svg", "issues.svg", "commit.svg", "contributors.svg"]
 for b in dynamic_badges:
     p = ROOT / ".github" / "badges" / b
@@ -496,6 +496,12 @@ if render_script.is_file():
        'rx="4"' in src and 'CARBON = "#2b2622"' in src and "<linearGradient" not in src)
     ok("dynamic badge renderer uses label icons",
        'class="icon"' in src and "ICONS" in src and '<circle cx="23" cy="22" r="4" fill="{dot}"/>' not in src)
+    ok("dynamic badge renderer fetches npm weekly downloads",
+       "api.npmjs.org/downloads/point/last-week/" in src
+       and '"DOWNLOADS"' in src and '"downloads.svg"' in src)
+ok("README downloads badge links to npm package",
+   "badges/downloads.svg" in readme_all
+   and "https://www.npmjs.com/package/@beso1227/quorum" in readme_all)
 sp_svg = ROOT / ".github" / "badges" / "social-preview.svg"
 sp_png = ROOT / ".github" / "badges" / "social-preview.png"
 ok("social preview SVG exists", sp_svg.is_file())

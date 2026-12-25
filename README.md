@@ -8,6 +8,7 @@
   <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg" alt="CI status" /></a>
   <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg" alt="CodeQL status" /></a>
   <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg" alt="Latest release" /></a>
+  <a href="https://www.npmjs.com/package/@beso1227/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg" alt="npm weekly downloads" /></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/license.svg" alt="License: MIT" /></a>
 </p>
 
