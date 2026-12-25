@@ -454,7 +454,7 @@ ok("README has no stale banner.svg reference", "badges/banner.svg" not in readme
 ok("README links all custom badges",
    all(f"badges/{b}" in readme_all for b in badge_files))
 ok("README has expanded badge set", readme_all.count("<img src=") >= 14)
-dynamic_badges = ["ci.svg", "codeql.svg", "release.svg", "downloads.svg", "stars.svg",
+dynamic_badges = ["ci.svg", "codeql.svg", "release.svg", "stars.svg",
                   "forks.svg", "issues.svg", "commit.svg", "contributors.svg"]
 for b in dynamic_badges:
     p = ROOT / ".github" / "badges" / b
@@ -472,7 +472,29 @@ ok("README has no badge URLs on another branch",
    "quorum/badges/" not in readme_all)
 ok("README uses renamed repository URLs",
    "Beso1227/quorum" in readme_all and "github.com/Beso1227/quorum" in readme_all)
-ok("README has no third-party shields.io images", "img.shields.io" not in readme_all)
+ok("stale committed downloads badge removed",
+   not (ROOT / ".github" / "badges" / "downloads.svg").exists())
+shields_urls = re.findall(r'https://img\.shields\.io/[^"\s<>]+', readme_all)
+ok("README uses one live Shields badge", len(shields_urls) == 1, str(shields_urls))
+if len(shields_urls) == 1:
+    live_badge = shields_urls[0]
+    ok("README downloads badge is live total npm downloads",
+       "/npm/dt/@beso1227/quorum?" in live_badge
+       and "style=for-the-badge" in live_badge
+       and "label=DOWNLOADS" in live_badge
+       and "labelColor=2b2622" in live_badge
+       and "color=3a342f" in live_badge
+       and "logo=npm" in live_badge
+       and "logoColor=dad2c1" in live_badge)
+    ok("README downloads badge is not weekly",
+       "/npm/dw/" not in live_badge and "last-week" not in live_badge)
+ok("README downloads button matches badge height", 'alt="Live total npm downloads" height="44"' in readme_all)
+ok("README downloads badge links to npm package",
+   "https://www.npmjs.com/package/@beso1227/quorum" in readme_all
+   and 'title="Live total npm downloads"' in readme_all)
+ok("README badges are organized into balanced centered rows",
+   readme_all.count('<p align="center">') >= 6
+   and "badges/downloads.svg" not in readme_all)
 render_script = ROOT / ".github" / "scripts" / "render_badges.py"
 ok("dynamic badge renderer exists", render_script.is_file())
 badges_wf = ROOT / ".github" / "workflows" / "badges.yml"
@@ -496,12 +518,9 @@ if render_script.is_file():
        'rx="4"' in src and 'CARBON = "#2b2622"' in src and "<linearGradient" not in src)
     ok("dynamic badge renderer uses label icons",
        'class="icon"' in src and "ICONS" in src and '<circle cx="23" cy="22" r="4" fill="{dot}"/>' not in src)
-    ok("dynamic badge renderer fetches npm weekly downloads",
-       "api.npmjs.org/downloads/point/last-week/" in src
-       and '"DOWNLOADS"' in src and '"downloads.svg"' in src)
-ok("README downloads badge links to npm package",
-   "badges/downloads.svg" in readme_all
-   and "https://www.npmjs.com/package/@beso1227/quorum" in readme_all)
+    ok("dynamic badge renderer no longer snapshots npm downloads",
+       "api.npmjs.org/downloads/point/last-week/" not in src
+       and '"downloads.svg"' not in src and '"DOWNLOADS"' not in src)
 sp_svg = ROOT / ".github" / "badges" / "social-preview.svg"
 sp_png = ROOT / ".github" / "badges" / "social-preview.png"
 ok("social preview SVG exists", sp_svg.is_file())

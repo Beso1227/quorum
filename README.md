@@ -8,17 +8,24 @@
   <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg" alt="CI status" /></a>
   <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg" alt="CodeQL status" /></a>
   <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg" alt="Latest release" /></a>
-  <a href="https://www.npmjs.com/package/@beso1227/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg" alt="npm weekly downloads" /></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/license.svg" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="docs/agent-support.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/agents.svg" alt="34 agents supported" /></a>
-  <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/platforms.svg" alt="Windows, macOS, Linux" /></a>
+  <a href="https://www.npmjs.com/package/@beso1227/quorum" title="Live total npm downloads"><img src="https://img.shields.io/npm/dt/@beso1227/quorum?style=for-the-badge&amp;label=DOWNLOADS&amp;labelColor=2b2622&amp;color=3a342f&amp;logo=npm&amp;logoColor=dad2c1" alt="Live total npm downloads" height="44" /></a>
   <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 22 or newer" /></a>
+</p>
+
+<p align="center">
+  <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/platforms.svg" alt="Windows, macOS, Linux" /></a>
+  <a href="docs/agent-support.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/agents.svg" alt="34 agents supported" /></a>
   <a href="#how-it-works"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stages.svg" alt="3 gated stages" /></a>
+</p>
+
+<p align="center">
   <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
   <a href="CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/prs.svg" alt="PRs welcome" /></a>
+  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg" alt="Contributors" /></a>
 </p>
 
 <p align="center">
@@ -26,7 +33,6 @@
   <a href="https://github.com/Beso1227/quorum/forks"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/forks.svg" alt="GitHub forks" /></a>
   <a href="https://github.com/Beso1227/quorum/issues"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/issues.svg" alt="Open issues" /></a>
   <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg" alt="Last commit" /></a>
-  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg" alt="Contributors" /></a>
 </p>
 
 **Universal AI Engineering Review Board, Whole-Product Auditor, Software

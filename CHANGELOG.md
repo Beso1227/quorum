@@ -4,10 +4,11 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
-- Added a clickable README **npm weekly downloads** badge backed by the custom
-  badge renderer; it shows `PENDING` while the package is unpublished and
-  renders weekly download numbers once the committed snapshot is refreshed
-  after publication.
+- Added a clickable **live total npm downloads** README badge (Shields.io
+  `npm/dt`) and reorganized the badge block into balanced centered rows.
+  It updates automatically without release snapshots; npm currently reports
+  the unpublished package as not found, so the count appears after publication
+  (npm aggregates download stats daily and Shields caches the badge briefly).
 
 ## 4.1.0
 

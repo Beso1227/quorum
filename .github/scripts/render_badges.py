@@ -21,7 +21,6 @@ import os
 import re
 import sys
 import tempfile
-import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -90,8 +89,6 @@ ICONS = {
                     '<path d="M16.5 27.5c0-2.4 1.8-4 4-4s4 1.6 4 4"/>'
                     '<path d="M25.5 17.5a2 2 0 0 1 0 4"/>'
                     '<path d="M26.5 23.7c2 .4 3.5 1.8 3.5 3.8"/>',
-    "DOWNLOADS": '<path d="M23 16v8.5M19.5 21.5L23 25l3.5-3.5"/>'
-                 '<path d="M17.5 26.5h11"/>',
     # Static badge labels (kept here so the renderer can reproduce them too).
     "AGENTS": '<rect x="17.5" y="19" width="11" height="8" rx="2.2"/>'
               '<path d="M23 19v-3M16 22.5v1.5M30 22.5v1.5"/>'
@@ -217,35 +214,6 @@ def _get(gh: GitHub, path: str, default=None):
         return default
 
 
-def npm_downloads(package: str = "@beso1227/quorum") -> tuple[str, str]:
-    """Return (value, palette) for weekly npm downloads.
-
-    Weekly downloads are used because they are current and directional; an
-    unpublished package (404) renders PENDING instead of a misleading zero.
-    """
-    url = (
-        "https://api.npmjs.org/downloads/point/last-week/"
-        + urllib.parse.quote(package, safe="@/")
-    )
-    try:
-        req = urllib.request.Request(url, method="GET")
-        req.add_header("User-Agent", "quorum-badges")
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        downloads = data.get("downloads")
-        if isinstance(downloads, int):
-            return f"{downloads:,}", "gold"
-        return "?", "slate"
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return "PENDING", "slate"
-        print(f"warning: npm downloads failed: {exc}", file=sys.stderr)
-        return "?", "slate"
-    except Exception as exc:  # noqa: BLE001 - keep rendering other badges
-        print(f"warning: npm downloads failed: {exc}", file=sys.stderr)
-        return "?", "slate"
-
-
 def format_commit_date(dt: datetime, now: datetime) -> str:
     if dt.date() == now.date():
         return "TODAY"
@@ -300,8 +268,6 @@ def collect(gh: GitHub, now: datetime) -> dict[str, tuple[str, str, str]]:
         if rels and isinstance(rels[0], dict) and rels[0].get("tag_name"):
             release_txt = str(rels[0]["tag_name"])
 
-    downloads_val, downloads_pal = npm_downloads()
-
     # Last commit date on main.
     commit_txt = "?"
     commits = _get(gh, f"/repos/{gh.repo}/commits?sha=main&per_page=1", []) or []
@@ -329,7 +295,6 @@ def collect(gh: GitHub, now: datetime) -> dict[str, tuple[str, str, str]]:
         "ci.svg": ("CI", ci_val, pass_palette(ci_state, "lime")),
         "codeql.svg": ("CODEQL", cq_val, pass_palette(cq_state, "coral")),
         "release.svg": ("RELEASE", release_txt, "rose"),
-        "downloads.svg": ("DOWNLOADS", downloads_val, downloads_pal),
         "stars.svg": ("STARS", stars_txt, "gold"),
         "forks.svg": ("FORKS", forks_txt, "sunset"),
         "issues.svg": ("ISSUES", issues_txt, "fresh"),
@@ -365,7 +330,6 @@ def self_test() -> int:
         "ci-idle.svg": ("CI", "NO RUNS", "slate"),
         "codeql.svg": ("CODEQL", "PASSING", "coral"),
         "release.svg": ("RELEASE", "v4.1.0", "rose"),
-        "downloads.svg": ("DOWNLOADS", "12,345", "gold"),
         "stars.svg": ("STARS", "0", "gold"),
         "forks.svg": ("FORKS", "0", "sunset"),
         "issues.svg": ("ISSUES", "0 OPEN", "fresh"),
