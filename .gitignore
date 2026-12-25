@@ -83,3 +83,6 @@ website/.env.*
 .lighthouseci/
 playwright-report/
 test-results/
+
+# Local CodeGraph index
+.codegraph/
