@@ -488,8 +488,15 @@ ok("custom cursor resolves pointer, text, crosshair and override shapes",
        "caretPositionFromPoint", "caretRangeFromPoint",
        "[type='checkbox']",
    ]))
-ok("radar chart opts into the crosshair cursor",
-   'data-cursor="crosshair"' in read("website/components/Pillars.tsx"))
+ok("custom cursor only shows the I-beam over rendered text line boxes",
+   all(tok in cursor_tsx for tok in [
+       "isOverSelectableText(top, px, py)", "selectNodeContents(node)",
+       "getClientRects()", "top.contains(parent)", "parent.contains(top)",
+   ]))
+ok("radar chart card opts into the crosshair cursor",
+   'data-cursor="crosshair"' in read("website/components/Pillars.tsx")
+   and 'ref={chartRef}\n            data-cursor="crosshair"'
+   in read("website/components/Pillars.tsx"))
 ok("custom cursor flips cream/brown by sampled surface contrast",
    "elementsFromPoint" in cursor_tsx
    and "CREAM = [247, 245, 240]" in cursor_tsx

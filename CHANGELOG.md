@@ -8,15 +8,17 @@ All notable changes to Quorum are documented here.
   solid shapes — a rounded arrow, a pointing hand built from rounded finger
   tiles and a palm, a square-capped I-beam and a crosshair with a square hub.
   Shapes follow the hovered element (`pointer`, text, `crosshair`, with a
-  `data-cursor` override for arrow/pointer/text/crosshair; the radar chart
-  uses the crosshair), each anchored at its own hot spot, drawn in the fixed
-  cream/carbon brand tones and auto-contrasted against the composited surface
-  under the pointer (brown over parchment/cream, cream over carbon/brown
-  sections and always-dark bands). The
-  pointer hand eases up on hover and dips on press, touch/pen input keeps
-  native behavior, and `prefers-reduced-motion` drops the transitions. The
-  theme toggle's circular View Transition parks the cursor during its snapshot
-  so it never freezes over the reveal.
+  `data-cursor` override for arrow/pointer/text/crosshair; the whole radar
+  chart card uses the crosshair). Text detection verifies the caret hit
+  against the text node's rendered line boxes, so blank and animated
+  backgrounds keep the arrow instead of falsely showing the I-beam. Each
+  glyph is anchored at its own hot spot, drawn in the fixed cream/carbon brand
+  tones and auto-contrasted against the composited surface under the pointer
+  (brown over parchment/cream, cream over carbon/brown sections and
+  always-dark bands). The pointer hand eases up on hover and dips on press,
+  touch/pen input keeps native behavior, and `prefers-reduced-motion` drops
+  the transitions. The theme toggle's circular View Transition parks the
+  cursor during its snapshot so it never freezes over the reveal.
 - Website: the cursor spotlight now stays anchored to the pointer while it is
   over the page instead of drifting away after 3.2 seconds of stillness. The
   interactive background, animated brand mark and Lenis smooth scroll now share

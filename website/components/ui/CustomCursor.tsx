@@ -82,7 +82,7 @@ function isCursorTarget(element: Element | null): element is CursorTarget {
 }
 
 /** Whether the caret can sit on a non-empty, selectable text node here. */
-function isOverSelectableText(px: number, py: number): boolean {
+function isOverSelectableText(top: Element, px: number, py: number): boolean {
   const candidates: Node[] = [];
   const doc = document as CaretDocument;
   if (typeof doc.caretPositionFromPoint === "function") {
@@ -99,7 +99,24 @@ function isOverSelectableText(px: number, py: number): boolean {
     const parent = node.parentElement;
     if (!parent) continue;
     if (getComputedStyle(parent).userSelect === "none") continue;
-    return true;
+    // caret*FromPoint falls back to the nearest caret anywhere in the document,
+    // so require the point to lie inside the text node's own rendered line
+    // boxes (and on the element stack under the pointer). Otherwise blank
+    // background areas would falsely show the I-beam.
+    if (top !== parent && !top.contains(parent) && !parent.contains(top)) continue;
+    const textRange = document.createRange();
+    textRange.selectNodeContents(node);
+    for (const rect of textRange.getClientRects()) {
+      if (rect.width <= 0 && rect.height <= 0) continue;
+      if (
+        px >= rect.left - 0.5 &&
+        px <= rect.right + 0.5 &&
+        py >= rect.top - 0.5 &&
+        py <= rect.bottom + 0.5
+      ) {
+        return true;
+      }
+    }
   }
   return false;
 }
@@ -129,7 +146,7 @@ function resolveShape(top: Element | null, px: number, py: number): CursorShape 
   if (cursor === "auto") {
     if (top.closest(TEXT_ENTRY_SELECTOR)) return "text";
     if (top.closest(INTERACTIVE_FALLBACK)) return "pointer";
-    if (isOverSelectableText(px, py)) return "text";
+    if (isOverSelectableText(top, px, py)) return "text";
   }
   return "arrow";
 }

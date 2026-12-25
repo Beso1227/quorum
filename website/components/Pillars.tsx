@@ -74,13 +74,13 @@ export default function Pillars() {
           {/* radar */}
           <div
             ref={chartRef}
+            data-cursor="crosshair"
             className="relative mx-auto w-full max-w-[440px] rounded-[6px] border border-line bg-paper-2/50 p-5 sm:p-6"
           >
             <svg
               viewBox="0 0 420 412"
               role="img"
               aria-label="Radar chart of illustrative example scores across six engineering pillars"
-              data-cursor="crosshair"
               className="relative w-full overflow-visible"
             >
               {RINGS.map((points, index) => (
