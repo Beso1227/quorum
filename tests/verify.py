@@ -453,20 +453,43 @@ for comp in ["website/components/SiteNav.tsx", "website/components/Footer.tsx",
     ok(f"{comp} uses animated Quorum mark",
        "QuorumMark" in comp_src and 'crest.png' not in comp_src)
 
-# Custom desktop cursor: arrow silhouette with a square Quorum seat cutout,
+# Custom desktop cursor: arrow, pointing hand, I-beam and crosshair shapes,
 # contrast-picked brand tones, shared frame clock, native touch/pen fallback.
 cursor_tsx = read("website/components/ui/CustomCursor.tsx")
 cursor_css = read("website/app/globals.css")
 layout_tsx = read("website/app/layout.tsx")
 theme_toggle_tsx = read("website/components/ui/ThemeToggle.tsx")
 cursor_block = cursor_css.split("/* Custom cursor", 1)[-1].split("@keyframes aurora-drift", 1)[0]
-ok("custom cursor is a brand arrow with a Quorum seat cutout",
+ok("custom cursor uses solid shapes with no cutout dots",
    "use client" in cursor_tsx
-   and "M1.8 1.8 L1.8 23" in cursor_tsx
+   and "M1.8 1.8 L1.8 23 L7 18.1 L10.5 25.8 L14.1 24.2 L10.7 16.5 L17.8 16.5 Z\"" in cursor_tsx
+   and "M4.4 8.4" not in cursor_tsx
+   and "fillRule=\"evenodd\"" not in cursor_tsx
+   and "<rect x=\"12.6\" y=\"16.4\"" not in cursor_tsx
+   and '<rect className="custom-cursor-seat" x="10.4" y="12.4"' in cursor_tsx
    and "custom-cursor-seat" in cursor_tsx
    and "custom-cursor-ring" not in cursor_tsx
    and "custom-cursor-dot" not in cursor_tsx
    and "border-radius" not in cursor_block)
+ok("custom cursor includes pointing hand, I-beam and crosshair shapes",
+   all(tok in cursor_tsx for tok in [
+       "custom-cursor-arrow", "custom-cursor-pointer",
+       "custom-cursor-text", "custom-cursor-crosshair",
+       "HAND_MASK_ID", 'maskUnits="userSpaceOnUse"',
+       'viewBox="0 0 16 28"',
+       "M4.4 3.4 H11.6 M8 3.4 V24.6 M4.4 24.6 H11.6",
+       "M12 3.2 V24.8 M3.2 14 H20.8",
+   ]))
+ok("custom cursor resolves pointer, text, crosshair and override shapes",
+   all(tok in cursor_tsx for tok in [
+       'cursor === "pointer"', 'cursor === "crosshair"',
+       'cursor === "text" || cursor === "vertical-text"',
+       "SHAPE_OVERRIDE_ATTR", "TEXT_ENTRY_SELECTOR", "INTERACTIVE_FALLBACK",
+       "caretPositionFromPoint", "caretRangeFromPoint",
+       "[type='checkbox']",
+   ]))
+ok("radar chart opts into the crosshair cursor",
+   'data-cursor="crosshair"' in read("website/components/Pillars.tsx"))
 ok("custom cursor flips cream/brown by sampled surface contrast",
    "elementsFromPoint" in cursor_tsx
    and "CREAM = [247, 245, 240]" in cursor_tsx
@@ -480,12 +503,27 @@ ok("custom cursor uses shared frame clock and native fallback",
    and "SUSPEND_EVENT" in cursor_tsx and "RESUME_EVENT" in cursor_tsx)
 ok("custom cursor is mounted site-wide", "CustomCursor" in layout_tsx)
 ok("custom cursor CSS hides native only while active and respects reduced motion",
-   ".custom-cursor-arrow" in cursor_block
-   and ".custom-cursor-seat" in cursor_block
-   and "html.has-custom-cursor .custom-cursor" in cursor_block
-   and "cursor: none !important" in cursor_block
-   and "prefers-reduced-motion: reduce" in cursor_block
-   and "transition: none" in cursor_block)
+   all(tok in cursor_block for tok in [
+       ".custom-cursor-arrow", ".custom-cursor-pointer",
+       ".custom-cursor-text", ".custom-cursor-crosshair",
+       ".custom-cursor-shape", ".custom-cursor-seat",
+       '.custom-cursor[data-shape="pointer"] .custom-cursor-pointer',
+       "html.has-custom-cursor .custom-cursor",
+       "prefers-reduced-motion: reduce", "transition: none",
+       "max-width: none",
+   ]))
+ok("custom cursor hides the native cursor inline without shadowing its own shape lookup",
+   "setProperty(\"cursor\", \"none\", \"important\")" in cursor_tsx
+   and "cursor: none !important" not in cursor_block
+   and "getComputedStyle(top).cursor" in cursor_tsx)
+ok("custom cursor glyphs stay anchored at their hot spots",
+   all(tok in cursor_block for tok in [
+       "transform-origin: 1.8px 1.8px",
+       "transform-origin: 7.65px 2.2px",
+       "transform-origin: 8px 14px",
+       "transform-origin: 12px 14px",
+       "left: -7.65px", "top: -14px", "left: -12px",
+   ]))
 suspend_at = theme_toggle_tsx.find("window.dispatchEvent(new Event(SUSPEND_CURSOR_EVENT))")
 resume_at = theme_toggle_tsx.find("window.dispatchEvent(new Event(RESUME_CURSOR_EVENT))")
 transition_at = theme_toggle_tsx.find("doc.startViewTransition(apply)")

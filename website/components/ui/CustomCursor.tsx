@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { onAnimationFrame } from "@/lib/motion-clock";
 
 type CursorTone = "cream" | "brown";
+type CursorShape = "arrow" | "pointer" | "text" | "crosshair";
 
 interface Rgba {
   r: number;
@@ -12,6 +13,13 @@ interface Rgba {
   a: number;
 }
 
+type CursorTarget = HTMLElement | SVGElement;
+
+type CaretDocument = Document & {
+  caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node } | null;
+  caretRangeFromPoint?: (x: number, y: number) => Range | null;
+};
+
 // Fixed Warp tokens (match --color-cream / --color-carbon in globals.css).
 const CREAM = [247, 245, 240] as const;
 const BROWN = [43, 38, 34] as const;
@@ -19,29 +27,32 @@ const BROWN = [43, 38, 34] as const;
 const CUSTOM_CURSOR_CLASS = "has-custom-cursor";
 const SUSPEND_EVENT = "quorum:cursor-suspend";
 const RESUME_EVENT = "quorum:cursor-resume";
-const INTERACTIVE_SELECTOR = [
+const INTERACTIVE_FALLBACK = [
   "a[href]",
   "button",
   "summary",
   "select",
-  "input",
-  "textarea",
   "label",
   '[role="button"]',
   '[role="link"]',
   '[role="tab"]',
   "[data-cursor-hover]",
 ].join(", ");
+const TEXT_ENTRY_SELECTOR = [
+  "textarea",
+  "input:not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='image']):not([type='hidden'])",
+  '[contenteditable=""]',
+  '[contenteditable="true"]',
+  '[role="textbox"]',
+].join(", ");
+const SHAPE_OVERRIDE_ATTR = "data-cursor";
+const HAND_MASK_ID = "quorum-cursor-hand-mask";
 
 // While moving, sample the surface at ~30 Hz (enough to feel immediate across
 // section boundaries). While still, re-check occasionally for scrolling,
 // hover transitions or late layout changes without doing work every frame.
 const SAMPLE_INTERVAL_MS = 32;
 const IDLE_SAMPLE_MS = 250;
-
-// The arrow SVG is 24x28 CSS px with a 24x28 viewBox; its tip sits at (1.8, 1.8)
-// in that space. Translating by x - TIP / y - TIP puts the tip on the pointer.
-const ARROW_TIP = 1.8;
 
 function channelToLinear(channel: number) {
   const value = channel / 255;
@@ -66,16 +77,73 @@ function pickTone(surface: Rgba): CursorTone {
   return cream >= brown ? "cream" : "brown";
 }
 
+function isCursorTarget(element: Element | null): element is CursorTarget {
+  return element instanceof HTMLElement || element instanceof SVGElement;
+}
+
+/** Whether the caret can sit on a non-empty, selectable text node here. */
+function isOverSelectableText(px: number, py: number): boolean {
+  const candidates: Node[] = [];
+  const doc = document as CaretDocument;
+  if (typeof doc.caretPositionFromPoint === "function") {
+    const position = doc.caretPositionFromPoint(px, py);
+    if (position?.offsetNode) candidates.push(position.offsetNode);
+  }
+  if (typeof doc.caretRangeFromPoint === "function") {
+    const range = doc.caretRangeFromPoint(px, py);
+    if (range?.startContainer) candidates.push(range.startContainer);
+  }
+  for (const node of candidates) {
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    if (!(node.textContent ?? "").trim()) continue;
+    const parent = node.parentElement;
+    if (!parent) continue;
+    if (getComputedStyle(parent).userSelect === "none") continue;
+    return true;
+  }
+  return false;
+}
+
+function resolveShape(top: Element | null, px: number, py: number): CursorShape {
+  if (!top) return "arrow";
+
+  const override = top.closest(`[${SHAPE_OVERRIDE_ATTR}]`);
+  const overrideValue = override?.getAttribute(SHAPE_OVERRIDE_ATTR);
+  if (
+    overrideValue === "arrow" ||
+    overrideValue === "pointer" ||
+    overrideValue === "text" ||
+    overrideValue === "crosshair"
+  ) {
+    return overrideValue;
+  }
+
+  const cursor = getComputedStyle(top).cursor;
+  if (cursor === "pointer") return "pointer";
+  if (cursor === "crosshair") return "crosshair";
+  if (cursor === "text" || cursor === "vertical-text") return "text";
+
+  // An explicit `default` (e.g. a non-clickable pill row) stays an arrow.
+  // `auto` is the browser's hit-tested state: interactive semantics win,
+  // then selectable text, otherwise the arrow.
+  if (cursor === "auto") {
+    if (top.closest(TEXT_ENTRY_SELECTOR)) return "text";
+    if (top.closest(INTERACTIVE_FALLBACK)) return "pointer";
+    if (isOverSelectableText(px, py)) return "text";
+  }
+  return "arrow";
+}
+
 export default function CustomCursor() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const arrowRef = useRef<SVGSVGElement>(null);
+  const shapeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
-    const arrow = arrowRef.current;
-    if (!root || !arrow) return;
+    const wrapper = shapeRef.current;
+    if (!root || !wrapper) return;
     const rootEl: HTMLDivElement = root;
-    const arrowEl: SVGSVGElement = arrow;
+    const shapeEl: HTMLDivElement = wrapper;
 
     const html = document.documentElement;
 
@@ -105,10 +173,47 @@ export default function CustomCursor() {
       return parsed;
     }
 
-    function readSurface(px: number, py: number): { tone: CursorTone; interactive: boolean } {
+    // Native cursor hiding is applied inline to the exact element under the
+    // pointer, so author `cursor` declarations stay readable via
+    // getComputedStyle and can drive the shape (pointer/text/crosshair).
+    let hiddenTarget: CursorTarget | null = null;
+    let hiddenCursorValue = "";
+    let hiddenCursorPriority = "";
+
+    function restoreNativeCursor() {
+      if (!hiddenTarget) return;
+      if (hiddenCursorValue) {
+        hiddenTarget.style.setProperty("cursor", hiddenCursorValue, hiddenCursorPriority);
+      } else {
+        hiddenTarget.style.removeProperty("cursor");
+      }
+      hiddenTarget = null;
+      hiddenCursorValue = "";
+      hiddenCursorPriority = "";
+    }
+
+    function hideNativeAt(px: number, py: number) {
+      const top = document.elementsFromPoint(px, py)[0] ?? null;
+      if (!isCursorTarget(top)) {
+        restoreNativeCursor();
+        return;
+      }
+      if (hiddenTarget === top) return;
+      restoreNativeCursor();
+      hiddenTarget = top;
+      hiddenCursorValue = top.style.getPropertyValue("cursor");
+      hiddenCursorPriority = top.style.getPropertyPriority("cursor");
+      top.style.setProperty("cursor", "none", "important");
+    }
+
+    function readSurface(px: number, py: number): { tone: CursorTone; shape: CursorShape } {
+      // Put any inline `cursor: none` back first so computed cursor values
+      // reflect the real stylesheet (pointer/text/crosshair/default/auto).
+      restoreNativeCursor();
+
       const stack = document.elementsFromPoint(px, py);
       const top = stack[0] ?? null;
-      const interactive = Boolean(top?.closest(INTERACTIVE_SELECTOR));
+      const shape = resolveShape(top, px, py);
 
       // Compose every background layer under the pointer, topmost first, until
       // the sampled colour is opaque. This handles cards with translucent
@@ -138,7 +243,7 @@ export default function CustomCursor() {
         b += fallback.b * weight;
       }
 
-      return { tone: pickTone({ r, g, b, a: 1 }), interactive };
+      return { tone: pickTone({ r, g, b, a: 1 }), shape };
     }
 
     let x = -1;
@@ -151,22 +256,29 @@ export default function CustomCursor() {
     let pressed = false;
     let hovering = false;
     let tone: CursorTone | null = null;
+    let shape: CursorShape | null = null;
     let pointerMoved = false;
     let forceSample = true;
     let lastSample = Number.NEGATIVE_INFINITY;
     let stopFrames: (() => void) | null = null;
 
-    function applyArrow() {
+    function applyMovement() {
       if (x === renderedX && y === renderedY) return;
       renderedX = x;
       renderedY = y;
-      arrowEl.style.transform = `translate3d(${x - ARROW_TIP}px, ${y - ARROW_TIP}px, 0)`;
+      shapeEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     }
 
     function setTone(next: CursorTone) {
       if (tone === next) return;
       tone = next;
       rootEl.dataset.color = next;
+    }
+
+    function setShape(next: CursorShape) {
+      if (shape === next) return;
+      shape = next;
+      rootEl.dataset.shape = next;
     }
 
     function setHover(next: boolean) {
@@ -184,16 +296,18 @@ export default function CustomCursor() {
     function sample(now: number) {
       const surface = readSurface(x, y);
       setTone(surface.tone);
-      setHover(surface.interactive);
+      setShape(surface.shape);
+      setHover(surface.shape === "pointer");
+      hideNativeAt(x, y);
       lastSample = now;
     }
 
     function tick(now: number) {
       if (!shown) {
         // First frame after activation: measure before revealing so the cursor
-        // never flashes the wrong polarity on a light page or dark band.
+        // never flashes the wrong polarity/shape on the first element.
         sample(now);
-        applyArrow();
+        applyMovement();
         rootEl.dataset.pressed = pressed ? "true" : "false";
         html.classList.add(CUSTOM_CURSOR_CLASS);
         shown = true;
@@ -202,7 +316,10 @@ export default function CustomCursor() {
         return;
       }
 
-      applyArrow();
+      applyMovement();
+      // Keep the native cursor hidden if scrolling, animation or a layout
+      // shift moved a different element under a still pointer.
+      hideNativeAt(x, y);
 
       if (
         forceSample ||
@@ -225,6 +342,7 @@ export default function CustomCursor() {
         stopFrames();
         stopFrames = null;
       }
+      restoreNativeCursor();
       if (!shown) return;
       shown = false;
       pointerMoved = false;
@@ -235,7 +353,7 @@ export default function CustomCursor() {
 
     function onPointerMove(event: PointerEvent) {
       // Touch and pen keep the native interaction; only a mouse gets the
-      // custom arrow. Leaving the class off restores the native cursor.
+      // custom shapes. Deactivating restores the native cursor.
       if (event.pointerType && event.pointerType !== "mouse") {
         inside = false;
         deactivate();
@@ -245,8 +363,10 @@ export default function CustomCursor() {
       x = event.clientX;
       y = event.clientY;
       pointerMoved = true;
+      // Hide the native cursor on the new element immediately; sampling (and
+      // shape resolution) follows on the shared frame clock.
+      hideNativeAt(x, y);
       if (!shown && !suspended) {
-        // Start the loop; the first tick samples the surface before revealing.
         forceSample = true;
         startFrames();
       }
@@ -258,6 +378,8 @@ export default function CustomCursor() {
         deactivate();
         return;
       }
+      x = event.clientX;
+      y = event.clientY;
       if (!shown) return;
       setPressed(true);
       forceSample = true;
@@ -265,6 +387,8 @@ export default function CustomCursor() {
 
     function onPointerUp(event: PointerEvent) {
       if (event.pointerType && event.pointerType !== "mouse") return;
+      x = event.clientX;
+      y = event.clientY;
       setPressed(false);
       if (shown) forceSample = true;
     }
@@ -331,14 +455,72 @@ export default function CustomCursor() {
   }, []);
 
   return (
-    <div ref={rootRef} aria-hidden="true" className="custom-cursor" data-hover="false" data-pressed="false">
-      <svg ref={arrowRef} className="custom-cursor-arrow" viewBox="0 0 24 28" focusable="false">
-        <path
-          fillRule="evenodd"
-          d="M1.8 1.8 L1.8 23 L7 18.1 L10.5 25.8 L14.1 24.2 L10.7 16.5 L17.8 16.5 Z M4.4 8.4 h3.2 v3.2 h-3.2 z"
-        />
-        <rect className="custom-cursor-seat" x="4.4" y="8.4" width="3.2" height="3.2" />
-      </svg>
+    <div
+      ref={rootRef}
+      aria-hidden="true"
+      className="custom-cursor"
+      data-hover="false"
+      data-pressed="false"
+      data-shape="arrow"
+    >
+      <div ref={shapeRef} className="custom-cursor-shape">
+        {/* Arrow: 24x28, tip at (1.8, 1.8) in glyph space. Solid silhouette. */}
+        <svg className="custom-cursor-glyph custom-cursor-arrow" viewBox="0 0 24 28" focusable="false">
+          <path d="M1.8 1.8 L1.8 23 L7 18.1 L10.5 25.8 L14.1 24.2 L10.7 16.5 L17.8 16.5 Z" />
+        </svg>
+
+        {/* Pointing hand: 24x28, index fingertip at (7.65, 2.2). The four
+            rounded finger tiles, palm slab and thumb are unioned in a mask;
+            the grooves between fingers are cut out. Solid centre. */}
+        <svg className="custom-cursor-glyph custom-cursor-pointer" viewBox="0 0 24 28" focusable="false">
+          <defs>
+            <mask
+              id={HAND_MASK_ID}
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              width="24"
+              height="28"
+            >
+              <rect width="24" height="28" fill="#000" />
+              <g fill="#fff" stroke="none">
+                <rect x="5.9" y="2.2" width="3.5" height="14" rx="1.75" />
+                <rect x="9.8" y="5.4" width="3.5" height="9" rx="1.75" />
+                <rect x="13.7" y="7.1" width="3.3" height="8" rx="1.6" />
+                <rect x="17.4" y="9.4" width="2.7" height="8" rx="1.35" />
+                <rect x="6.6" y="10.6" width="12.6" height="13.4" rx="4.5" />
+                <line
+                  x1="7.7"
+                  y1="17.6"
+                  x2="3.6"
+                  y2="13.2"
+                  stroke="#fff"
+                  strokeWidth="4.8"
+                  strokeLinecap="round"
+                />
+              </g>
+              <g stroke="#000" strokeWidth="0.95" strokeLinecap="round">
+                <line x1="9.6" y1="7.4" x2="9.6" y2="11.8" />
+                <line x1="13.5" y1="9.2" x2="13.5" y2="12.8" />
+                <line x1="17.2" y1="11.4" x2="17.2" y2="14.4" />
+              </g>
+            </mask>
+          </defs>
+          <rect width="24" height="28" fill="currentColor" mask={`url(#${HAND_MASK_ID})`} />
+        </svg>
+
+        {/* I-beam: 16x28, center at (8, 14), square caps to echo the seat. */}
+        <svg className="custom-cursor-glyph custom-cursor-text" viewBox="0 0 16 28" focusable="false">
+          <path d="M4.4 3.4 H11.6 M8 3.4 V24.6 M4.4 24.6 H11.6" />
+        </svg>
+
+        {/* Crosshair: 24x28, center at (12, 14), rounded arms crossing a
+            solid square hub. */}
+        <svg className="custom-cursor-glyph custom-cursor-crosshair" viewBox="0 0 24 28" focusable="false">
+          <path d="M12 3.2 V24.8 M3.2 14 H20.8" />
+          <rect className="custom-cursor-seat" x="10.4" y="12.4" width="3.2" height="3.2" rx="0.4" />
+        </svg>
+      </div>
     </div>
   );
 }

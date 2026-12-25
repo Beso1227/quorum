@@ -80,6 +80,7 @@ export default function Pillars() {
               viewBox="0 0 420 412"
               role="img"
               aria-label="Radar chart of illustrative example scores across six engineering pillars"
+              data-cursor="crosshair"
               className="relative w-full overflow-visible"
             >
               {RINGS.map((points, index) => (

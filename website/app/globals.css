@@ -434,12 +434,13 @@ html.lenis body {
 }
 
 /* Custom cursor ------------------------------------------------------ */
-/* A precise arrow pointer in Quorum's palette. The silhouette stays a
-   familiar cursor but carries one square "seat" cut out of its body - a nod
-   to the five-seat Quorum mark. The visible colour is picked by contrast from
-   the surface under the tip, so it flips to cream over brown and to brown over
-   cream (see CustomCursor.tsx); the seat fills in when hovering an
-   interactive element. */
+/* Four precise pointer shapes in Quorum's palette: a familiar solid arrow
+   with rounded joins, a pointing hand built from rounded finger tiles and
+   palm, a square-capped I-beam and a crosshair with a solid square hub. The
+   visible colour is picked by contrast from the surface under the pointer,
+   so it flips to cream over brown and to brown over cream (see
+   CustomCursor.tsx). Each glyph is offset so its own hot spot lands exactly
+   on the pointer, and scales around that same point. */
 
 .custom-cursor {
   --cursor-color: var(--color-cream);
@@ -455,10 +456,9 @@ html.has-custom-cursor .custom-cursor {
   display: block;
 }
 
-html.has-custom-cursor,
-html.has-custom-cursor * {
-  cursor: none !important;
-}
+/* Native cursors are hidden inline on the exact element under the pointer
+   (see CustomCursor.tsx) instead of globally here, so `getComputedStyle(top)
+   .cursor` stays readable and can drive which Quorum shape is shown. */
 
 .custom-cursor[data-color="cream"] {
   --cursor-color: var(--color-cream);
@@ -468,58 +468,102 @@ html.has-custom-cursor * {
   --cursor-color: var(--color-carbon);
 }
 
-.custom-cursor-arrow {
+.custom-cursor-shape {
   position: absolute;
   top: 0;
   left: 0;
-  display: block;
-  width: 24px;
-  height: 28px;
-  overflow: visible;
-  color: var(--cursor-color);
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  /* Anchor scale at the arrow tip so hover/press never shifts the hot spot. */
-  transform-origin: 1.8px 1.8px;
   pointer-events: none;
   will-change: transform;
+}
+
+.custom-cursor-glyph {
+  position: absolute;
+  display: none;
+  max-width: none;
+  overflow: visible;
+  color: var(--cursor-color);
+  pointer-events: none;
   transition:
     color 180ms ease,
     scale 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.custom-cursor-arrow path {
-  fill-rule: evenodd;
+.custom-cursor[data-shape="arrow"] .custom-cursor-arrow,
+.custom-cursor[data-shape="pointer"] .custom-cursor-pointer,
+.custom-cursor[data-shape="text"] .custom-cursor-text,
+.custom-cursor[data-shape="crosshair"] .custom-cursor-crosshair {
+  display: block;
+}
+
+/* Hot spots in glyph space: arrow tip (1.8, 1.8); pointing index fingertip
+   (7.65, 2.2); I-beam centre (8, 14); crosshair centre (12, 14). Offsets put
+   each hot spot on the pointer, and transform-origin keeps it anchored while
+   the glyph scales. */
+.custom-cursor-arrow {
+  top: -1.8px;
+  left: -1.8px;
+  width: 24px;
+  height: 28px;
+  transform-origin: 1.8px 1.8px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.custom-cursor-pointer {
+  top: -2.2px;
+  left: -7.65px;
+  width: 24px;
+  height: 28px;
+  transform-origin: 7.65px 2.2px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.custom-cursor-text {
+  top: -14px;
+  left: -8px;
+  width: 16px;
+  height: 28px;
+  transform-origin: 8px 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.custom-cursor-crosshair {
+  top: -14px;
+  left: -12px;
+  width: 24px;
+  height: 28px;
+  transform-origin: 12px 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .custom-cursor-seat {
   fill: currentColor;
   stroke: none;
-  opacity: 0;
-  transition: opacity 160ms ease;
 }
 
-.custom-cursor[data-hover="true"] .custom-cursor-arrow {
-  scale: 1.12;
+.custom-cursor[data-hover="true"] .custom-cursor-pointer {
+  scale: 1.08;
 }
 
-.custom-cursor[data-hover="true"] .custom-cursor-seat {
-  opacity: 1;
+.custom-cursor[data-pressed="true"] .custom-cursor-glyph {
+  scale: 0.94;
 }
 
-.custom-cursor[data-pressed="true"] .custom-cursor-arrow {
-  scale: 0.9;
-}
-
-.custom-cursor[data-hover="true"][data-pressed="true"] .custom-cursor-arrow {
-  scale: 1.03;
+.custom-cursor[data-hover="true"][data-pressed="true"] .custom-cursor-pointer {
+  scale: 1.02;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .custom-cursor-arrow,
-  .custom-cursor-seat {
+  .custom-cursor-glyph {
     transition: none;
   }
 }
