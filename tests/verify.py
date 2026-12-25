@@ -453,6 +453,49 @@ for comp in ["website/components/SiteNav.tsx", "website/components/Footer.tsx",
     ok(f"{comp} uses animated Quorum mark",
        "QuorumMark" in comp_src and 'crest.png' not in comp_src)
 
+# Custom desktop cursor: arrow silhouette with a square Quorum seat cutout,
+# contrast-picked brand tones, shared frame clock, native touch/pen fallback.
+cursor_tsx = read("website/components/ui/CustomCursor.tsx")
+cursor_css = read("website/app/globals.css")
+layout_tsx = read("website/app/layout.tsx")
+theme_toggle_tsx = read("website/components/ui/ThemeToggle.tsx")
+cursor_block = cursor_css.split("/* Custom cursor", 1)[-1].split("@keyframes aurora-drift", 1)[0]
+ok("custom cursor is a brand arrow with a Quorum seat cutout",
+   "use client" in cursor_tsx
+   and "M1.8 1.8 L1.8 23" in cursor_tsx
+   and "custom-cursor-seat" in cursor_tsx
+   and "custom-cursor-ring" not in cursor_tsx
+   and "custom-cursor-dot" not in cursor_tsx
+   and "border-radius" not in cursor_block)
+ok("custom cursor flips cream/brown by sampled surface contrast",
+   "elementsFromPoint" in cursor_tsx
+   and "CREAM = [247, 245, 240]" in cursor_tsx
+   and "BROWN = [43, 38, 34]" in cursor_tsx
+   and "function contrast(" in cursor_tsx
+   and "pickTone" in cursor_tsx)
+ok("custom cursor uses shared frame clock and native fallback",
+   "onAnimationFrame" in cursor_tsx
+   and "requestAnimationFrame" not in cursor_tsx
+   and 'event.pointerType !== "mouse"' in cursor_tsx
+   and "SUSPEND_EVENT" in cursor_tsx and "RESUME_EVENT" in cursor_tsx)
+ok("custom cursor is mounted site-wide", "CustomCursor" in layout_tsx)
+ok("custom cursor CSS hides native only while active and respects reduced motion",
+   ".custom-cursor-arrow" in cursor_block
+   and ".custom-cursor-seat" in cursor_block
+   and "html.has-custom-cursor .custom-cursor" in cursor_block
+   and "cursor: none !important" in cursor_block
+   and "prefers-reduced-motion: reduce" in cursor_block
+   and "transition: none" in cursor_block)
+suspend_at = theme_toggle_tsx.find("window.dispatchEvent(new Event(SUSPEND_CURSOR_EVENT))")
+resume_at = theme_toggle_tsx.find("window.dispatchEvent(new Event(RESUME_CURSOR_EVENT))")
+transition_at = theme_toggle_tsx.find("doc.startViewTransition(apply)")
+ok("theme View Transition parks and resumes the custom cursor",
+   suspend_at != -1 and resume_at != -1 and transition_at != -1
+   and suspend_at < transition_at
+   and "transition.finished.finally" in theme_toggle_tsx)
+ok("website README documents the custom cursor",
+   "**Custom cursor:**" in read("website/README.md"))
+
 badge_files = ["license.svg", "agents.svg", "node.svg",
                "platforms.svg", "prs.svg", "stages.svg", "docs.svg"]
 for b in badge_files:

@@ -4,6 +4,15 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
+- Website: desktop pointers now use a Quorum-styled custom cursor — a familiar
+  arrow silhouette with one square "seat" cut out of its body — drawn in the
+  fixed cream/carbon brand tones and auto-contrasted against the composited
+  surface under its tip (brown over parchment/cream, cream over carbon/brown
+  sections and always-dark bands). The seat fills in on interactive elements,
+  the tip dips on press, touch/pen input keeps native behavior, and
+  `prefers-reduced-motion` drops the transitions. The theme toggle's circular
+  View Transition parks the cursor during its snapshot so it never freezes over
+  the reveal.
 - Website: the cursor spotlight now stays anchored to the pointer while it is
   over the page instead of drifting away after 3.2 seconds of stillness. The
   interactive background, animated brand mark and Lenis smooth scroll now share

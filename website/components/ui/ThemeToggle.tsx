@@ -8,8 +8,14 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ViewTransitionDocument = Document & {
-  startViewTransition?: (callback: () => void) => { ready: Promise<void> };
+  startViewTransition?: (callback: () => void) => {
+    ready: Promise<void>;
+    finished: Promise<void>;
+  };
 };
+
+const SUSPEND_CURSOR_EVENT = "quorum:cursor-suspend";
+const RESUME_CURSOR_EVENT = "quorum:cursor-resume";
 
 /* Shared theme store so every toggle on the page stays in sync. */
 let currentDark =
@@ -122,31 +128,41 @@ export default function ThemeToggle({ className }: { className?: string }) {
     const x = event.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth - 64);
     const y = event.clientY || (rect ? rect.top + rect.height / 2 : 40);
 
+    let transition: ReturnType<NonNullable<ViewTransitionDocument["startViewTransition"]>>;
     try {
-      const transition = doc.startViewTransition(apply);
-      transition.ready
-        .then(() => {
-          const radius = Math.hypot(
-            Math.max(x, window.innerWidth - x),
-            Math.max(y, window.innerHeight - y)
-          );
-          document.documentElement.animate(
-            {
-              clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
-            },
-            {
-              duration: 680,
-              easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            }
-          );
-        })
-        .catch(() => {
-          /* transition skipped — the theme is already applied */
-        });
+      // Let the custom cursor step aside while the root View Transition
+      // snapshots the page; otherwise its frozen snapshot would linger on top
+      // of the reveal while the real pointer keeps moving.
+      window.dispatchEvent(new Event(SUSPEND_CURSOR_EVENT));
+      transition = doc.startViewTransition(apply);
     } catch {
+      window.dispatchEvent(new Event(RESUME_CURSOR_EVENT));
       apply();
+      return;
     }
+    transition.finished.finally(() => {
+      window.dispatchEvent(new Event(RESUME_CURSOR_EVENT));
+    });
+    transition.ready
+      .then(() => {
+        const radius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        document.documentElement.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: 680,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {
+        /* transition skipped — the theme is already applied */
+      });
   }
 
   return (
