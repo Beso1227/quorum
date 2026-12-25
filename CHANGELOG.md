@@ -6,7 +6,8 @@ All notable changes to Quorum are documented here.
 
 - Added a clickable README **npm weekly downloads** badge backed by the custom
   badge renderer; it shows `PENDING` while the package is unpublished and
-  refreshes with daily download numbers once published.
+  renders weekly download numbers once the committed snapshot is refreshed
+  after publication.
 
 ## 4.1.0
 
