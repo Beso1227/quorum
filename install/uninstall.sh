@@ -146,6 +146,6 @@ for d in "${targets[@]}"; do
   else err "Refusing to remove unrecognized directory: $d"; fi
 done
 
-log "Companions are managed separately (Plannotator, Cloudflare Security Audit)."
+log "Companions are managed separately (Plannotator, Cloudflare Security Audit, Context7, CodeGraph)."
 log "Uninstall complete."
 exit 0

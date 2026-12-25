@@ -16,7 +16,8 @@ official docs, which may add fields.
 ## Subagents / companions
 Use Claude Code's documented subagent mechanism where supported. Cloudflare
 Security Audit and Plannotator both document Claude Code integration; load via
-their native mechanisms. See `integrations/`.
+their native mechanisms. Context7 and CodeGraph support depends on each host's
+configured MCP/CLI and index; verify before use. See `integrations/`.
 
 ## Shared instruction files
 If automatic invocation requires editing a user-owned `CLAUDE.md`, preview the

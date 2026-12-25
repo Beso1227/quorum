@@ -33,7 +33,9 @@ Options (all optional; missing values are asked interactively):
                        --agent NAME; overrides the computed destination)
   --all                Install into all detected supported agents
   --project PATH       Project directory for local installs (default: cwd)
-  --companions LIST    plannotator | cloudflare | both | none | existing
+  --companions LIST    plannotator | cloudflare | context7 | codegraph |
+                       both (Plannotator + Cloudflare) | all | none | existing,
+                       or a comma-separated list of companion ids
   --yes                Non-interactive: accept detected defaults
   --update             Back up, then reinstall (keeps the last 3 backups)
   --status             Show installed versions/paths and latest available
@@ -47,6 +49,7 @@ Options (all optional; missing values are asked interactively):
 Examples:
   npx --yes --allow-git=all github:Beso1227/quorum --local --agent opencode --companions none --yes
   npx --yes --allow-git=all github:Beso1227/quorum --global --all --companions both --yes
+  npx --yes --allow-git=all github:Beso1227/quorum --global --all --companions all --yes
   npx --yes --allow-git=all github:Beso1227/quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
   npx --yes --allow-git=all github:Beso1227/quorum --status
   npx --yes --allow-git=all github:Beso1227/quorum --check-update

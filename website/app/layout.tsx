@@ -190,7 +190,7 @@ const jsonLd = {
         "Honest 0–10 scoring across six engineering pillars, excluding out-of-scope areas",
         "Separate verdicts for product, UI/UX, discoverability, update health, security posture, platform and operational readiness",
         "33 named CLI agent adapters plus a generic fallback",
-        "Optional companion integrations: Plannotator and Cloudflare Security Audit",
+        "Optional companion integrations: Plannotator, Cloudflare Security Audit, Context7 and CodeGraph",
         "Open source under the MIT license",
       ],
       offers: {

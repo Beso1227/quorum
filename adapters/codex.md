@@ -22,8 +22,8 @@ locations documented by current Codex skill docs. Project-local vs global per
 installer selection (`install/`). Preserve existing configuration.
 
 ## Companions
-Cloudflare Security Audit documents Codex integration; Plannotator support must
-be verified per host version. See `integrations/`.
+Cloudflare Security Audit documents Codex integration; Plannotator, Context7,
+and CodeGraph support must be verified per host version. See `integrations/`.
 
 ## Verification status
 Implicit invocation: **unverified until tested** with `tests/prompts.json`.

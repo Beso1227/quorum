@@ -249,7 +249,7 @@ function PlanMock({ active, reduced }: MockProps) {
 }
 
 const BUILD_STEPS = [
-  "Q-T-001 · Pagination shipped, tests written",
+  "Q-T-001 · Pagination shipped, real tests written",
   "Q-T-002 · Backoff implemented, self-review done",
   "Q-U-003 · Runtime upgraded, rollback notes kept",
 ];

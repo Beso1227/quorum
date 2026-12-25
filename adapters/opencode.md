@@ -41,8 +41,12 @@ Use OpenCode's documented subagent mechanism for parallel specialist reviews
 (`references/subagent-orchestration.md`); sequential otherwise.
 
 ## Companions
-Cloudflare `security-audit` and Plannotator are separately installed skills/
-tools; load via their documented native mechanisms. See `integrations/`.
+Cloudflare `security-audit`, Plannotator, Context7, and CodeGraph are
+separately installed and user-managed. Load skills via their documented native
+mechanisms, use Context7 MCP/CLI documentation tools only when configured, and
+use CodeGraph MCP/CLI tools only for an indexed project (`.codegraph/`).
+Otherwise continue with built-in tools and never fake their use. See
+`integrations/`.
 
 ## Verification status
 Implicit skill discovery: **unverified until tested** with `tests/prompts.json`.

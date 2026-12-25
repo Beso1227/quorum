@@ -5,9 +5,14 @@ Begins only after explicit user authorization of a specific approved plan.
 ## Build agent rules
 - Follow the approved plan in dependency order.
 - Make only approved changes; do not opportunistically refactor beyond scope.
-- Write relevant tests for each change.
+- Write relevant **real** tests for each change following
+  `test-authenticity.md`: call production code, assert specific observable
+  behavior, cover negative/edge cases, and make bug-fix tests fail before the
+  fix (red) then pass after it (green). No assertion-free, tautological,
+  mock-only, skipped, or always-passing tests; never weaken or delete existing
+  assertions to make the run green.
 - Verify as you go: tests, builds, lint, type checks, security checks where
-  relevant, and critical workflow checks.
+  relevant, and critical workflow checks. Capture actual command output.
 - Self-review the diff; track each `Q-T-###`/`Q-U-###` task status
   (`traceability.md`).
 - Report deviations from the plan explicitly, with reason.

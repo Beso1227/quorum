@@ -4,6 +4,20 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
+- Added **Context7** and **CodeGraph** as optional companions alongside
+  Plannotator and Cloudflare Security Audit: new `integrations/context7.md` and
+  `integrations/codegraph.md`, installer detection/guidance for existing MCP/
+  CLI installs, and `--companions` values for `context7`, `codegraph`, `all`
+  (all four), comma-separated combinations, plus existing `both`/`none`/
+  `existing` shortcuts. Nothing is downloaded, executed, or configured
+  silently.
+- Added **test authenticity auditing** (`references/test-authenticity.md`):
+  scans for generic, self-fulfilling, assertion-free, skipped, always-passing,
+  or otherwise performative tests and counts them as missing coverage. Wired
+  into project discovery, whole-product inspection, the Testing & CI/CD pillar,
+  scorecard/report template, planning, implementation (red-before-green real
+  tests), and post-implementation re-audit (revert/mutation spot-checks, no
+  weakened assertions).
 - Renamed the planned npm package to `@beso1227/quorum` (CLI binary
   `quorum`), since the unscoped `quorum` name on npm belongs to an unrelated
   package. GitHub install and update commands are unchanged.

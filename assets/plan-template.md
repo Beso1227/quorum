@@ -18,7 +18,8 @@ Audit ID: `Q-A-###`   Plan ID: `Q-P-###`   Status: Draft | Approved | Rejected
 - Dependencies / ordering:
 - Risk: Low | Medium | High
 - Acceptance criteria:
-- Tests:
+- Tests (real behavioral assertions; failing-before-fix regression test for bug
+  fixes; no generic/performative tests — see `references/test-authenticity.md`):
 - Rollback strategy:
 
 (Repeat per task.)

@@ -1,7 +1,7 @@
 # Installation
 
-Core product: Quorum. Companions (Plannotator, Cloudflare Security
-Audit) are optional and independently managed.
+Core product: Quorum. Companions (Plannotator, Cloudflare Security Audit,
+Context7, CodeGraph) are optional and independently managed.
 
 ## Install from GitHub or a clone (npm publication pending)
 
@@ -70,6 +70,8 @@ instructions without downloading anything silently.
 ```bash
 bash install/install.sh --local --agent opencode --companions none --yes
 bash install/install.sh --global --all --companions both --yes
+bash install/install.sh --global --all --companions all --yes
+bash install/install.sh --local --agent opencode --companions context7,codegraph --yes
 bash install/install.sh --local --project /path/to/repo --agent codex --yes
 ```
 PowerShell equivalents use `-Local`, `-Global`, `-Agent`, `-All`, `-Project`,
@@ -78,8 +80,10 @@ PowerShell equivalents use `-Local`, `-Global`, `-Agent`, `-All`, `-Project`,
 
 ## Options
 `--local` / `--global` (scope), `--agent NAME`, `--dest PATH`, `--all`,
-`--project PATH`, `--companions plannotator|cloudflare|both|none|existing`
-(detect and reuse global/local installs), `--yes`, `--update`, `--status`,
+`--project PATH`, `--companions plannotator|cloudflare|context7|codegraph|both|all|none|existing`
+(comma-separated combinations such as `context7,codegraph` are also accepted;
+`both` = Plannotator + Cloudflare, `all` = all four; `existing` detects and
+reuses global/local installs), `--yes`, `--update`, `--status`,
 `--check-update`, `--rollback`, `--offline`, `--uninstall`, `--help`.
 
 Documented-destination agent ids: `opencode`, `codex`, `claude-code`, `cursor`,
@@ -170,11 +174,14 @@ exits `1`; installed versions are still shown from local manifests.
 
 ### Companions
 
-Companions are independent and are **not** updated by Quorum. Update
-Cloudflare Security Audit and Plannotator through their own official
-mechanisms after reviewing upstream changes; never replace a user-owned
-companion silently. See `integrations/cloudflare-security-audit.md` and
-`integrations/plannotator.md`.
+Companions (Cloudflare Security Audit, Plannotator, Context7, CodeGraph) are
+independent and are **not** updated by Quorum. Update them through their own
+official mechanisms after reviewing upstream changes; never replace a
+user-owned companion silently. The installer only detects existing installs or
+prints official setup guidance — it never downloads, executes, edits MCP/agent
+config, or builds an index automatically. See
+`integrations/cloudflare-security-audit.md`, `integrations/plannotator.md`,
+`integrations/context7.md`, and `integrations/codegraph.md`.
 
 ### Release flow (maintainers)
 

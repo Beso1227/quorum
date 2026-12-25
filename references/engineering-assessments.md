@@ -6,7 +6,8 @@
 2. **Code Quality & Maintainability** — clarity, abstractions, debt, conventions.
 3. **Security & Data Integrity** — trust boundaries, secrets, validation, authZ.
 4. **Reliability & Error Handling** — failures, retries, edge cases, recovery.
-5. **Testing & CI/CD** — coverage quality, automation, pipeline health.
+5. **Testing & CI/CD** — real test authenticity, fault-detection quality,
+   coverage quality, automation, pipeline health.
 6. **Performance & Developer Experience** — resource use, speed, tooling, docs.
 
 Scale:
@@ -23,6 +24,13 @@ handling generally scores 4–5. Use the mean of applicable pillars only. Do not
 score excluded dimensions as zero, and never present a focused review as a
 project-wide rating.
 
+**Test authenticity gate:** audit tests with `references/test-authenticity.md`
+before scoring pillar 5. Only real, fault-detecting tests count as coverage;
+generic, self-fulfilling, assertion-free, skipped, or always-passing tests are
+findings and count as absent. Never let test count or coverage percentage hide
+performative tests. Record counts (total/real/weak/performative/skipped), CI
+enforcement, and any mutation/revert spot-check result.
+
 ## Separate product assessments (never hidden inside a code score)
 Product experience, UI/UX, discoverability, software-update health, security
 maturity, platform compatibility, operational readiness. Each gets its own
@@ -32,7 +40,8 @@ honest verdict with evidence. Excellent backend never masks poor UX.
 
 1. **Audit Summary** — classification, selected scope, repository coverage,
    main results, limitations.
-2. **Honest Engineering Scorecard** — six pillars, numbers, evidence, bottlenecks.
+2. **Honest Engineering Scorecard** — six pillars, numbers, evidence, bottlenecks
+   (include test authenticity verdict and real-vs-performative counts).
 3. **Product and UI/UX Assessment** — visuals, usability, functionality, workflows.
 4. **Architecture and System Assessment** — frontend, backend, APIs, DB,
    integrations, infrastructure.

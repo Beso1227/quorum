@@ -2,8 +2,8 @@
 """Quorum static verification.
 
 Validates structure, frontmatter, cross-references, metadata, adapters,
-companion provenance, installer flags, and docs. No external network calls.
-Exit 0 when all checks pass, 1 otherwise.
+companion provenance, test-authenticity wiring, installer flags, and docs.
+No external network calls. Exit 0 when all checks pass, 1 otherwise.
 """
 from __future__ import annotations
 import base64
@@ -36,6 +36,7 @@ required = [
     "references/seo-aeo-geo.md", "references/software-maintenance.md",
     "references/security.md", "references/specialist-roles.md",
     "references/subagent-orchestration.md", "references/evidence-verification.md",
+    "references/test-authenticity.md",
     "references/planning.md", "references/implementation.md",
     "references/persistent-memory.md", "references/traceability.md",
     "references/post-implementation-verification.md",
@@ -43,6 +44,7 @@ required = [
     "adapters/cursor.md", "adapters/windsurf.md", "adapters/gemini-cli.md",
     "adapters/github-copilot.md", "adapters/cline.md", "adapters/roo-code.md",
     "integrations/cloudflare-security-audit.md", "integrations/plannotator.md",
+    "integrations/context7.md", "integrations/codegraph.md",
     "assets/audit-selector.md", "assets/scope-ledger-template.md",
     "assets/finding-template.md", "assets/report-template.md", "assets/plan-template.md",
     "install/install.sh", "install/install.ps1", "install/uninstall.sh", "install/uninstall.ps1",
@@ -61,7 +63,7 @@ ok("SKILL.md name is quorum", bool(re.search(r'^name:\s*quorum\s*$', skill, re.M
 ok("SKILL.md has description", bool(re.search(r'^description:', skill, re.M)))
 ok("SKILL.md not user-invoked (no disable-model-invocation)", "disable-model-invocation" not in skill)
 ok("SKILL.md does not disable opencode autoinvoke", "opencode/autoinvoke: false" not in skill)
-for kw in ["Full Project Audit", "six", "Stage 1", "Stage 2", "Stage 3", "re-audit", "Cloudflare", "Plannotator"]:
+for kw in ["Full Project Audit", "six", "Stage 1", "Stage 2", "Stage 3", "re-audit", "Cloudflare", "Plannotator", "Context7", "CodeGraph", "test-authenticity.md", "performative"]:
     ok(f"SKILL.md covers '{kw}'", kw.lower() in skill.lower())
 
 # 3. Codex config
@@ -127,6 +129,37 @@ for token in ["github.com/cloudflare/security-audit-skill", "security-audit", "M
 pl = read("integrations/plannotator.md")
 for token in ["plannotator.ai", "docs.plannotator.ai", "Markdown", "Do not silently install"]:
     ok(f"Plannotator adapter mentions '{token}'", token.lower() in pl.lower())
+c7 = read("integrations/context7.md")
+for token in ["github.com/upstash/context7", "context7.com/docs", "mcp.context7.com",
+              "MIT", "never downloads", "secrets", "Never claim"]:
+    ok(f"Context7 adapter mentions '{token}'", token.lower() in c7.lower())
+cg = read("integrations/codegraph.md")
+for token in ["github.com/colbymchenry/codegraph", ".codegraph/", "codegraph init",
+              "MIT", "silently", "Never claim", "Do not install"]:
+    ok(f"CodeGraph adapter mentions '{token}'", token.lower() in cg.lower())
+
+# 7b. Test authenticity methodology wiring
+ta = read("references/test-authenticity.md")
+for token in ["real test", "performative", "generic", "assertion", "mutation",
+              "revert", "red", "green", "skipped", "self-fulfilling",
+              "continue-on-error", "exit-zero", "Do not"]:
+    ok(f"test-authenticity.md covers '{token}'", token.lower() in ta.lower())
+ok("SKILL.md links test authenticity reference",
+   "references/test-authenticity.md" in skill)
+for doc_rel, token in [
+    ("references/engineering-assessments.md", "Test authenticity gate"),
+    ("references/whole-product-inspection.md", "test-authenticity.md"),
+    ("references/project-discovery.md", "test-authenticity.md"),
+    ("references/specialist-roles.md", "test authenticity"),
+    ("references/evidence-verification.md", "test-authenticity.md"),
+    ("references/software-maintenance.md", "test-authenticity.md"),
+    ("references/planning.md", "test-authenticity.md"),
+    ("references/implementation.md", "test-authenticity.md"),
+    ("references/post-implementation-verification.md", "test-authenticity.md"),
+    ("assets/report-template.md", "Test authenticity verdict"),
+    ("assets/plan-template.md", "test-authenticity.md"),
+]:
+    ok(f"{doc_rel} enforces test authenticity ({token})", token.lower() in read(doc_rel).lower())
 
 # 8. Installer flags present
 inst_sh = read("install/install.sh")
@@ -139,14 +172,46 @@ for flag in ["-Local", "-Global", "-Agent", "-Dest", "-All", "-Project", "-Compa
     ok(f"install.ps1 supports {flag}", flag in inst_ps)
 ok("install.sh has review step", "REVIEW" in inst_sh)
 ok("install.sh detects existing companions",
-   "detect_cloudflare" in inst_sh and "detect_plannotator" in inst_sh and "existing" in inst_sh)
+   "detect_cloudflare" in inst_sh and "detect_plannotator" in inst_sh
+   and "detect_context7" in inst_sh and "detect_codegraph" in inst_sh
+   and "existing" in inst_sh)
 ok("install.ps1 detects existing companions",
-   "Detect-Cloudflare" in inst_ps and "Detect-Plannotator" in inst_ps and "existing" in inst_ps)
+   "Detect-Cloudflare" in inst_ps and "Detect-Plannotator" in inst_ps
+   and "Detect-Context7" in inst_ps and "Detect-CodeGraph" in inst_ps
+   and "existing" in inst_ps)
+for cid in ["plannotator", "cloudflare", "context7", "codegraph", "existing", "none"]:
+    ok(f"install.sh supports companion '{cid}'", cid in inst_sh)
+    ok(f"install.ps1 supports companion '{cid}'", cid in inst_ps)
+ok("install.sh parses comma-separated companion lists",
+   "companion_list" in inst_sh and "tr ',' ' '" in inst_sh)
+ok("install.ps1 parses comma-separated companion lists",
+   "Normalize-Companions" in inst_ps and "-split ','" in inst_ps)
+ok("install.sh supports all four shortcut",
+   "all) printf 'plannotator cloudflare context7 codegraph'" in inst_sh)
+ok("install.ps1 supports all four shortcut",
+   "if($r -eq 'all'){ return @('plannotator','cloudflare','context7','codegraph') }" in inst_ps)
 ok("CLI documents existing companion option", "existing" in binjs)
+ok("CLI documents context7 and codegraph companions",
+   "context7" in binjs.lower() and "codegraph" in binjs.lower() and "--companions all" in binjs)
 ok("README documents existing companion option", "existing" in read("README.md"))
+for tok in ["Context7", "CodeGraph", "context7.md", "codegraph.md"]:
+    ok(f"README companions mention '{tok}'", tok.lower() in read("README.md").lower())
+inst_doc_early = read("docs/installation.md")
+for tok in ["Context7", "CodeGraph", "context7.md", "codegraph.md", "context7,codegraph", "all"]:
+    ok(f"installation.md companions mention '{tok}'", tok.lower() in inst_doc_early.lower())
+arch = read("docs/architecture.md")
+for tok in ["context7.md", "codegraph.md", "test-authenticity.md",
+            "four independent companions", "Real-test proof"]:
+    ok(f"architecture.md covers '{tok}'", tok.lower() in arch.lower())
+for tok in ["Context7", "CodeGraph"]:
+    ok(f"compatibility-matrix covers companion '{tok}'", tok.lower() in matrix.lower())
 uninst_sh = read("install/uninstall.sh")
 uninst_ps = read("install/uninstall.ps1")
 ok("uninstallers refuse unknown dirs", "Refusing to remove unrecognized" in uninst_sh or "Refusing" in uninst_ps)
+for tok in ["Context7", "CodeGraph"]:
+    ok(f"uninstall.sh notes companion '{tok}' is managed separately", tok in uninst_sh)
+    ok(f"uninstall.ps1 notes companion '{tok}' is managed separately", tok in uninst_ps)
+    ok(f"software-maintenance tracks companion '{tok}'", tok in read("references/software-maintenance.md"))
 ok("install.sh has HOME/USERPROFILE fallback", "USERPROFILE" in inst_sh and "HOME" in inst_sh)
 ok("uninstall.sh has HOME/USERPROFILE fallback", "USERPROFILE" in uninst_sh and "HOME" in uninst_sh)
 ok("install.ps1 resolves home from USERPROFILE/HOME",
@@ -268,6 +333,9 @@ ok("audit-selection covers fine-tune", "fine-tune" in sel_ref.lower())
 opencode_adapter = read("adapters/opencode.md")
 ok("OpenCode adapter covers multi-select question UI",
    "multiple: true" in opencode_adapter and "question" in opencode_adapter.lower())
+opencode_companions = opencode_adapter.lower()
+for tok in ["context7", "codegraph", ".codegraph/", "managed"]:
+    ok(f"OpenCode adapter covers companion '{tok}'", tok in opencode_companions)
 
 # 11. Repository hygiene and community files
 for f in [".gitattributes", ".editorconfig", ".github/workflows/ci.yml",

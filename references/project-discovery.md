@@ -16,6 +16,9 @@ model of the project before selecting reviewers or scope depth.
 3. **Map the stack.** Languages, runtimes, frameworks, package managers, build
    systems, test frameworks, linters/formatters, databases, message brokers,
    caches, and external services. Record declared versions and constraints.
+   Locate test files, CI test commands, skip/allow-failure settings, and how
+   test failures are enforced; plan the test-authenticity scan
+   (`test-authenticity.md`) so generic or performative tests are not counted.
 4. **Locate entry points & boundaries.** App bootstrap, routing, API handlers,
    data layer, auth, background jobs, config, secrets handling, trust boundaries.
 5. **Identify product surfaces.** Web UI, desktop UI, mobile UI, CLI, APIs,

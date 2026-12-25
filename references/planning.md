@@ -15,7 +15,10 @@ For each task record:
 - Dependencies and ordering.
 - Risk level.
 - Acceptance criteria.
-- Tests.
+- Tests: real behavioral assertions tied to acceptance criteria, including
+  negative/edge cases; bug fixes require a regression test that fails before
+  the fix (red-before-green). Generic or performative tests do not satisfy a
+  plan (`test-authenticity.md`).
 - Rollback strategy.
 
 ## Update plans

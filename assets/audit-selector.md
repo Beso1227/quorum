@@ -42,7 +42,7 @@ Header: "Audit categories"
 |---|---|
 | Product & Business | Product functionality, business logic, workflows, readiness. |
 | UI & UX | Visual design, usability, design systems, frontend, responsive, accessibility. |
-| Engineering | Architecture, code quality, backend, APIs, database, security, reliability, testing, performance, scalability. |
+| Engineering | Architecture, code quality, backend, APIs, database, security, reliability, testing (real vs performative tests), performance, scalability. |
 | Platforms | Windows, Linux, macOS, Android, iOS, cross-platform, embedded, packaging. |
 | Infrastructure | Hosting, cloud, networking, containers, CI/CD, deployment, monitoring, DR. |
 | SEO & Growth | SEO, AEO, GEO, AI discoverability, voice, ASO, social, CRO, analytics. |

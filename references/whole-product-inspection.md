@@ -33,6 +33,13 @@ transactions, integrity, backups, recovery.
 Contracts, versioning, authentication, permissions, error handling, rate
 limiting, idempotency, external services, webhooks.
 
+## Testing and quality gates
+Test frameworks, meaningful coverage, real vs generic/performative tests,
+negative and edge cases, regression tests, test isolation, CI/CD pipelines,
+quality gates, failure enforcement, release and rollback checks. Scan test
+authenticity with `test-authenticity.md`; performative tests are treated as
+missing coverage.
+
 ## Security and privacy
 Secrets, access controls, encryption, sensitive data, input validation, trust
 boundaries, vulnerabilities, dependency security. See `security.md`.

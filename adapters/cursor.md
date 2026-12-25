@@ -14,8 +14,8 @@ Project-local rules/skills directory via `install/`. Preserve existing rules;
 never overwrite user-owned files.
 
 ## Companions
-Cloudflare Security Audit and Plannotator support for Cursor is **unverified**;
-test before claiming. See `integrations/`.
+Cloudflare Security Audit, Plannotator, Context7, and CodeGraph support for
+Cursor is **unverified**; test before claiming. See `integrations/`.
 
 ## Verification status
 Automatic invocation: **unverified**. Record actual behavior in

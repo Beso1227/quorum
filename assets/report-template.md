@@ -18,6 +18,18 @@
 | Performance & Dev Experience | | | |
 | **Mean (applicable only)** | | | |
 
+### Test authenticity verdict
+| Metric | Value |
+|---|---|
+| Frameworks / runners | |
+| Tests total / real / weak / performative / skipped | |
+| CI enforcement (fails on test failure) | |
+| Mutation / revert spot-checks | |
+| Performative/weak test findings | `Q-F-###` |
+
+Only **real** tests count as coverage. Generic, self-fulfilling, assertion-free,
+skipped, or always-passing tests are findings, not evidence.
+
 ## 3. Product and UI/UX Assessment
 
 ## 4. Architecture and System Assessment

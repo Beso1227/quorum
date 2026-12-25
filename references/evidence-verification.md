@@ -31,6 +31,8 @@ Use exactly one per finding: **Verified**, **Suspected**, **Unknown**,
 - Present memorized version numbers as current — query trusted registries.
 - Fabricate search rankings, traffic, citations, or conversion metrics.
 - Expose passwords, tokens, private keys, or private configuration.
+- Present "tests pass" as proof of quality without checking that the tests make
+  real assertions and would fail on regression (`test-authenticity.md`).
 
 ## Cross-examination
 

@@ -28,5 +28,5 @@ public disclosure.
 
 Quorum is a Markdown skill and installer package. It never downloads or
 executes companion code during installation. Vulnerabilities in companion
-projects (Cloudflare Security Audit, Plannotator) belong to their own
-maintainers.
+projects (Cloudflare Security Audit, Plannotator, Context7, CodeGraph) belong
+to their own maintainers.

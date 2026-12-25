@@ -14,7 +14,7 @@ game, ML, blockchain). Do not include irrelevant reviewers.
 | Chief Software Architect | architecture, modularity, coupling, extensibility |
 | Principal Security Engineer | authN/authZ, trust boundaries, security (use Cloudflare companion when available) |
 | Senior Software Engineer | code quality, maintainability, abstractions, debt |
-| QA & Reliability Engineer | testing, correctness, edge cases, failures |
+| QA & Reliability Engineer | test authenticity (real vs generic/performative tests), mutation/revert spot-checks, correctness, edge cases, failures |
 | Performance Engineer | CPU, memory, resources, bottlenecks |
 | Infrastructure & Operations Engineer | hosting, deployment, CI/CD, monitoring |
 | UI/UX Specialist | visual quality, usability, journeys, accessibility |

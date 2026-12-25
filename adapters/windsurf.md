@@ -12,8 +12,8 @@ claims.
 Project-local configuration via `install/`; preserve existing config.
 
 ## Companions
-Cloudflare Security Audit / Plannotator support **unverified** for Windsurf;
-test before claiming. See `integrations/`.
+Cloudflare Security Audit / Plannotator / Context7 / CodeGraph support
+**unverified** for Windsurf; test before claiming. See `integrations/`.
 
 ## Verification status
 Automatic invocation: **unverified**. Record in `docs/compatibility-matrix.md`.

@@ -1,6 +1,6 @@
 # Architecture
 
-One canonical methodology, many thin adapters, two independent companions.
+One canonical methodology, many thin adapters, four independent companions.
 
 ```
 Quorum/
@@ -10,7 +10,7 @@ Quorum/
 ├── .editorconfig .gitattributes .gitignore
 ├── bin/
 │   └── quorum.js                 # npx CLI wrapper (delegates to install/ scripts)
-├── references/                   # 17 modular methodology files (progressive disclosure)
+├── references/                   # 18 modular methodology files (progressive disclosure)
 │   ├── automatic-invocation.md   # discovery config per host
 │   ├── audit-selection.md        # mandatory scope selector + ledger
 │   ├── project-discovery.md      # dynamic repo/stack mapping
@@ -23,6 +23,7 @@ Quorum/
 │   ├── specialist-roles.md       # review board
 │   ├── subagent-orchestration.md
 │   ├── evidence-verification.md
+│   ├── test-authenticity.md      # real vs generic/performative tests
 │   ├── planning.md               # Stage 2
 │   ├── implementation.md         # Stage 3
 │   ├── persistent-memory.md
@@ -38,7 +39,9 @@ Quorum/
 │   └── generic.md                # fallback for any future agent
 ├── integrations/                 # independent companions (adapters around them)
 │   ├── cloudflare-security-audit.md
-│   └── plannotator.md
+│   ├── plannotator.md
+│   ├── context7.md               # optional current library docs (MCP/CLI)
+│   └── codegraph.md              # optional local indexed code exploration
 ├── assets/                       # selector + ledger/finding/report/plan templates
 │   ├── audit-selector.md
 │   ├── scope-ledger-template.md
@@ -86,8 +89,12 @@ Quorum/
 - **Progressive disclosure:** load only references the selected scope needs.
 - **Thin adapters:** each adapter points to `SKILL.md` and documents the host's
   native mechanism + honest verification status. No second trigger list.
-- **Companion independence:** Cloudflare Security Audit and Plannotator are
-  never rewritten, silently installed, or auto-updated.
+- **Companion independence:** Cloudflare Security Audit, Plannotator, Context7,
+  and CodeGraph are never rewritten, silently installed, or auto-updated. They
+  are used only when installed/configured; otherwise continue with built-in
+  tools and never fake their use.
+- **Real-test proof:** the testing pillar and re-audit count only real,
+  fault-detecting tests; generic/performative tests are findings, not coverage.
 - **Explicit updates:** installed skills are static snapshots with a
   `.quorum-manifest.json`; updates and rollbacks are user-run (`--status`,
   `--check-update`, `--update`, `--rollback`), never background or

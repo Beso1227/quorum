@@ -57,8 +57,10 @@ reference, and companion points back to it.
    when the host supports them; sequential reviews otherwise. Never claim
    subagents were spawned when they were not.
 10. **Traceability and proof.** Connect each change to a stable finding ID and
-    prove fixes with a post-implementation re-audit. Changing code is not
-    evidence a problem is fixed.
+    prove fixes with a post-implementation re-audit. Verify that tests are real
+    and would fail on regression, not generic/performative
+    (`references/test-authenticity.md`). Changing code is not evidence a
+    problem is fixed.
 11. **User control and privacy.** The user decides scope, updates, and
     implementation. Persist knowledge only with consent; never store secrets.
 
@@ -90,9 +92,16 @@ reference, and companion points back to it.
    otherwise review sequentially. Never one agent per file without reason.
 5. **Investigate the selected dimensions** with whole-product breadth
    (`references/whole-product-inspection.md`) and evidence standards
-   (`references/evidence-verification.md`). Run the Cloudflare Security Audit
-   companion when security is selected and the companion is installed
-   (`integrations/cloudflare-security-audit.md`); never fake its use. Audit SEO/
+   (`references/evidence-verification.md`). Inspect test authenticity when
+   testing/CI/CD is in scope or source changes are planned
+   (`references/test-authenticity.md`): count only real, fault-detecting tests
+   and report generic/performative tests as missing coverage. Run the Cloudflare
+   Security Audit companion when security is selected and the companion is
+   installed (`integrations/cloudflare-security-audit.md`); never fake its use.
+   Use optional Context7 for current library documentation
+   (`integrations/context7.md`) and optional CodeGraph for indexed code
+   exploration (`integrations/codegraph.md`) only when installed/configured;
+   continue with built-in tools otherwise and never fake their use. Audit SEO/
    AEO/GEO only where relevant (`references/seo-aeo-geo.md`). Track updates
    read-only (`references/software-maintenance.md`).
 6. **Cross-examine.** Consolidate, deduplicate, resolve conflicts, verify file
@@ -100,7 +109,9 @@ reference, and companion points back to it.
    genuine disagreements. Assign stable IDs (`Q-F-###`, etc.).
 7. **Score.** Score the six applicable pillars 0–10 independently — (1)
    Architecture & Modularity, (2) Code Quality & Maintainability, (3) Security
-   & Data Integrity, (4) Reliability & Error Handling, (5) Testing & CI/CD,
+   & Data Integrity, (4) Reliability & Error Handling, (5) Testing & CI/CD
+   (real test authenticity, fault-detection quality, coverage quality,
+   automation, pipeline health — generic/performative tests never earn credit),
    (6) Performance & Developer Experience. Mean of applicable pillars only.
    Report product, UI/UX, discoverability, update-health, security, platform,
    and operational readiness separately. A functional MVP with weak tests,
@@ -114,12 +125,15 @@ reference, and companion points back to it.
    Present through Plannotator when available (`integrations/plannotator.md`),
    otherwise Markdown. Obtain final approval. No project changes.
 10. **Build (Stage 3) only after explicit authorization.** Follow the approved
-    plan in dependency order, write tests, verify, self-review, track tasks,
-    report deviations. No unapproved commits, pushes, deployments, or
-    migrations.
+    plan in dependency order, write real tests (red-before-green where
+    practical, no generic/performative or weakened tests), verify, self-review,
+    track tasks, report deviations. No unapproved commits, pushes,
+    deployments, or migrations.
 11. **Re-audit.** Reinspect affected components, compare to baseline, run safe
-    tests, check regressions and new issues, rescore applicable pillars, and
-    produce a before/after report (`references/post-implementation-verification.md`).
+    tests, verify test authenticity (tests fail on revert/mutation; no skipped
+    or loosened assertions), check regressions and new issues, rescore
+    applicable pillars, and produce a before/after report
+    (`references/post-implementation-verification.md`).
 12. **Persist with consent.** Store architecture, stack, findings, scores,
     plans, update history, task status, and verification in native memory or a
     project-separated store outside the repo — never secrets, never full source
@@ -149,6 +163,7 @@ Never skip a gate. "Loading Quorum" is not approval for any stage.
 | `references/specialist-roles.md` | assembling the review board |
 | `references/subagent-orchestration.md` | delegating to real subagents |
 | `references/evidence-verification.md` | validating any finding |
+| `references/test-authenticity.md` | testing, CI/CD, implementation, re-audit |
 | `references/planning.md` | Stage 2 |
 | `references/implementation.md` | Stage 3 |
 | `references/persistent-memory.md` | consent-based persistence |
@@ -158,6 +173,7 @@ Never skip a gate. "Loading Quorum" is not approval for any stage.
 Adapters in `adapters/` only map this methodology to a host's native mechanism;
 they never redefine it. `adapters/generic.md` covers any agent not listed, and
 `docs/agent-support.md` records the full coverage policy and honest activation
-levels. Companions in `integrations/` stay independent. See
+levels. Optional companions in `integrations/` (Cloudflare Security Audit,
+Plannotator, Context7, CodeGraph) stay independent and user-managed. See
 `docs/compatibility-matrix.md` for verified invocation support and
 `README.md` for installation and usage.

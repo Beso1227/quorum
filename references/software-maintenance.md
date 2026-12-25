@@ -35,8 +35,9 @@ Inspect relevant agent capabilities only when authorized. Record name, agent,
 scope, path, source, version (where available), verifiable latest version,
 compatibility, provenance, changes/security concerns, and recommendation.
 Never infer versions from timestamps, overwrite user-created skills, or expose
-private config. Companions (Cloudflare Security Audit, Plannotator) are tracked
-separately with their upstream commit/version and license — see `integrations/`.
+private config. Companions (Cloudflare Security Audit, Plannotator, Context7,
+CodeGraph) are tracked separately with their upstream commit/version and license
+— see `integrations/`.
 
 ## Update report
 | Component | Current Version | Latest Available | Latest Compatible | Type | Risk | Recommendation |
@@ -50,5 +51,6 @@ identify required tests. Use the project's existing package manager. Never
 blindly upgrade all deps; never install unapproved or global/OS/production
 updates without separate authorization.
 After: verify manifests and lockfiles, run relevant tests/builds/lint/type
-checks/security checks, test critical workflows, inspect diffs, report actual
+checks/security checks, confirm tests are real and fail on regression
+(`test-authenticity.md`), test critical workflows, inspect diffs, report actual
 results. On failure, stop that sequence and explain.

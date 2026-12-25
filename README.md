@@ -80,9 +80,14 @@ result with a re-audit.
 - **Evidence and honest scoring** — six engineering pillars scored 0–10 with
   citations; separate product/UI/discoverability/update/security/platform/
   operational verdicts. No finding without evidence.
+- **Real-test auditing** — scans for generic, self-fulfilling, assertion-free,
+  skipped, or always-passing tests and treats them as missing coverage.
+  Scorecard reports real vs performative tests, CI enforcement, and
+  mutation/revert spot-checks. Build stages write real red-before-green tests.
 - **Companions** — official Cloudflare Security Audit for deep security work,
-  and Plannotator for visual plan/code-diff review. Both independent and
-  optional.
+  Plannotator for visual plan/code-diff review, Context7 for current library
+  documentation, and CodeGraph for local indexed code exploration. All
+  independent and optional.
 - **Traceability and proof** — stable `Q-F/P/T/U/V/R` IDs, status lifecycle,
   and a mandatory before/after re-audit. Code changed is not proof a bug is fixed.
 - **Persistent knowledge** — with consent, stores architecture, stack, findings,
@@ -104,7 +109,7 @@ flowchart LR
     Q1 -- "Yes" --> P["Stage 2 · Plan (read-only)<br/>task-level plan via Plannotator<br/>or Markdown fallback"]
     P --> Q2{"Build approved?"}
     Q2 -- "No" --> E2(["Plan delivered"])
-    Q2 -- "Yes" --> B["Stage 3 · Build<br/>implement, test, self-review"]
+    Q2 -- "Yes" --> B["Stage 3 · Build<br/>implement, real tests, self-review"]
     B --> R["Re-audit + rescore"] --> Q3{"Persist?"}
     Q3 -- "No" --> E3(["Done"])
     Q3 -- "Yes" --> M["Store knowledge (no secrets)"] --> E3
@@ -118,8 +123,9 @@ Three gated stages:
    with dependencies, risks, acceptance criteria, tests, and rollback. No
    project changes.
 3. **Stage 3 — Build** (after explicit authorization): approved changes only,
-   written tests, verification, self-review, and deviation reporting. Then a
-   mandatory re-audit.
+   real tests (red-before-green where practical), verification, self-review,
+   and deviation reporting. Then a mandatory re-audit that also checks tests
+   would fail on revert/mutation.
 
 Loading the skill does **not** start an audit and does **not** authorize changes.
 
@@ -156,9 +162,9 @@ Quorum/
 ??? SKILL.md              # canonical entry point + self-sufficient core workflow
 ??? package.json          # npm package definition (delivery vehicle)
 ??? bin/quorum.js         # npx CLI wrapper (delegates to install/ scripts)
-??? references/           # 17 modular methodology files
+??? references/           # 18 modular methodology files
 ??? adapters/             # 33 named host adapters + generic fallback (34 files)
-??? integrations/         # Cloudflare Security Audit + Plannotator adapters
+??? integrations/         # Cloudflare Security Audit, Plannotator, Context7, CodeGraph adapters
 ??? assets/               # audit selector + templates
 ??? config/               # Codex agent metadata (config/agents/openai.yaml)
 ??? install/              # cross-OS installers/uninstallers: bash + PowerShell 5.1/7
@@ -214,7 +220,7 @@ Options (all optional; missing values are asked interactively):
 | `--dest PATH` | Custom install directory for any CLI agent (requires `--agent NAME`; overrides the computed destination) |
 | `--all` | Install into all detected supported agents |
 | `--project PATH` | Project directory for local installs (default: cwd) |
-| `--companions LIST` | `plannotator`, `cloudflare`, `both`, `none`, `existing` (detect global/local installs and reuse them) |
+| `--companions LIST` | `plannotator`, `cloudflare`, `context7`, `codegraph`, `both` (Plannotator + Cloudflare), `all` (all four), `none`, `existing` (detect global/local installs and reuse them), or a comma-separated list of companion ids |
 | `--yes` | Non-interactive: accept detected defaults |
 | `--update` | Back up, then reinstall from the package (keeps the last 3 backups) |
 | `--status` | Show installed copies (version, agent, path) and latest available version |
@@ -258,9 +264,10 @@ npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent openc
 npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
 ```
 
-Companions (Cloudflare Security Audit, Plannotator) are **not** updated by this
-system; update them through their own official mechanisms after reviewing
-upstream changes. Details and release flow: [docs/installation.md](docs/installation.md#updating).
+Companions (Cloudflare Security Audit, Plannotator, Context7, CodeGraph) are
+**not** updated by this system; update them through their own official
+mechanisms after reviewing upstream changes. Details and release flow:
+[docs/installation.md](docs/installation.md#updating).
 
 Details: [docs/installation.md](docs/installation.md).
 
@@ -280,6 +287,20 @@ Visual plan and code-diff review: https://plannotator.ai/ —
 docs https://docs.plannotator.ai/. Used when supported; Markdown fallback
 otherwise; never blocks the workflow and never silently installed. See
 [integrations/plannotator.md](integrations/plannotator.md).
+
+### Context7
+Optional MCP/CLI documentation companion:
+https://github.com/upstash/context7 (site: https://context7.com/). Supplies
+current library and framework documentation so plans and code avoid stale
+APIs. Never silently installed or configured; API keys stay in the user's own
+config. See [integrations/context7.md](integrations/context7.md).
+
+### CodeGraph
+Optional local code-intelligence companion:
+https://github.com/colbymchenry/codegraph. Explores repositories indexed with
+`.codegraph/` via MCP or the `codegraph` CLI, providing symbol/call-path/blast-
+radius context before grep/read. Indexing is the user's decision and is never
+run silently. See [integrations/codegraph.md](integrations/codegraph.md).
 
 ## Verification
 

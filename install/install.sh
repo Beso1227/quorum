@@ -69,7 +69,9 @@ Usage: install.sh [options]
                        --agent NAME; overrides the computed destination)
   --all                Target all detected supported agents
   --project PATH       Project directory for local installs (default: cwd)
-  --companions LIST    plannotator | cloudflare | both | none | existing
+  --companions LIST    plannotator | cloudflare | context7 | codegraph |
+                       both | all | none | existing, or a comma-separated
+                       list (both = Plannotator + Cloudflare; all = all four)
   --yes                Non-interactive: accept detected defaults
   --update             Back up, then reinstall (keeps the last 3 backups)
   --status             Show installed versions/paths and latest available
@@ -597,6 +599,40 @@ detect_plannotator() {
   done
   return 1
 }
+detect_context7() {
+  # Best effort: look for a Context7 entry in common MCP/agent config files.
+  local f
+  for f in \
+    "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.jsonc" \
+    "$HOME/.codex/config.toml" "$HOME/.cursor/mcp.json" "$HOME/.claude.json" \
+    "$HOME/.mcp.json" \
+    "$PROJECT/.mcp.json" "$PROJECT/.cursor/mcp.json" "$PROJECT/.vscode/mcp.json" \
+    "$PROJECT/opencode.json" "$PROJECT/opencode.jsonc" \
+    "$PROJECT/.opencode/opencode.json" "$PROJECT/.opencode/opencode.jsonc" \
+    "$PROJECT/.codex/config.toml"; do
+    [ -f "$f" ] || continue
+    if grep -qi 'context7' "$f" 2>/dev/null; then printf '%s' "$f"; return 0; fi
+  done
+  return 1
+}
+detect_codegraph() {
+  local d
+  if has_cmd codegraph; then printf '%s' "$(type -P codegraph 2>/dev/null || true)"; return 0; fi
+  for d in "$PROJECT/.codegraph" "$HOME/.codegraph"; do
+    [ -d "$d" ] && { printf '%s' "$d"; return 0; }
+  done
+  return 1
+}
+c7_guidance() {
+  log "Context7: https://github.com/upstash/context7  docs: https://context7.com/docs"
+  log "MCP endpoint: https://mcp.context7.com/mcp (or official ctx7 setup; API key optional/recommended)."
+  log "Configure with its official integration; Quorum never edits MCP config or installs it silently."
+}
+cg_guidance() {
+  log "CodeGraph: https://github.com/colbymchenry/codegraph  docs: https://colbymchenry.github.io/codegraph/"
+  log "Official CLI: @colbymchenry/codegraph; wire agents with its installer, then codegraph init per project."
+  log "Builds a local .codegraph/ index; Quorum never installs, configures, or indexes silently."
+}
 pl_guidance() {
   log "Plannotator: https://plannotator.ai/  docs: https://docs.plannotator.ai/"
   log "Install using its official documented integration for your agent."
@@ -608,6 +644,28 @@ cf_guidance() {
   log "Verify source, preserve MIT license/notices, record upstream commit."
   log "Do not replace an existing user-owned security-audit without permission."
 }
+
+# ---- companion selection parsing -------------------------------------------
+companion_list() {
+  local raw item out="" seen=""
+  raw="$(printf '%s' "${COMPANIONS:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+  case "$raw" in
+    ""|none) return 0 ;;
+    existing) printf 'existing'; return 0 ;;
+    both) printf 'plannotator cloudflare'; return 0 ;;
+    all) printf 'plannotator cloudflare context7 codegraph'; return 0 ;;
+  esac
+  for item in $(printf '%s' "$raw" | tr ',' ' '); do
+    case "$item" in
+      plannotator|cloudflare|context7|codegraph) ;;
+      *) warn "Unknown companion: $item"; continue ;;
+    esac
+    case " $seen " in *" $item "*) continue ;; esac
+    seen="$seen $item"; out="$out $item"
+  done
+  printf '%s' "${out# }"
+}
+has_companion() { case " $COMPANION_LIST " in *" $1 "*) return 0 ;; esac; return 1; }
 
 # ---- selections ------------------------------------------------------------
 if [ "$ALL" -eq 1 ]; then
@@ -633,25 +691,27 @@ else
   read -r -p "[1] Project-Local  [2] Global: " c
   [ "$c" = "2" ] && SCOPE="global" || SCOPE="local"
   echo "STEP 3 — COMPANIONS"
-  echo " [1] Plannotator  [2] Cloudflare Security Audit  [3] Both"
-  echo " [4] Skip  [5] Already installed (detect and reuse, global or local)"
+  echo " [1] Plannotator  [2] Cloudflare Security Audit  [3] Context7  [4] CodeGraph"
+  echo " [5] All four  [6] Skip  [7] Already installed (detect and reuse, global or local)"
   read -r -p "Choice: " c
   case "$c" in
     1) COMPANIONS="plannotator" ;; 2) COMPANIONS="cloudflare" ;;
-    3) COMPANIONS="both" ;; 5) COMPANIONS="existing" ;; *) COMPANIONS="none" ;;
+    3) COMPANIONS="context7" ;; 4) COMPANIONS="codegraph" ;;
+    5) COMPANIONS="all" ;; 7) COMPANIONS="existing" ;; *) COMPANIONS="none" ;;
   esac
 fi
 
 [ -z "$SCOPE" ] && SCOPE="local"
 [ -z "$TARGETS" ] && die "No agents selected"
 [ -z "$COMPANIONS" ] && COMPANIONS="none"
+COMPANION_LIST="$(companion_list)"
 
 # ---- review ----------------------------------------------------------------
 hr
 log "STEP 5 — INSTALLATION REVIEW"
 log "Source:      $SRC"
 log "Scope:       $SCOPE"
-log "Companions:  $COMPANIONS"
+log "Companions:  ${COMPANION_LIST:-none}"
 log "Auto-invoke: strongest documented mechanism (see adapters/)"
 log "Targets:"
 for id in $TARGETS; do
@@ -716,20 +776,27 @@ install_one() {
 for id in $TARGETS; do valid_agent "$id" && install_one "$id"; done
 
 # ---- companions (official, user-controlled, no silent downloads) ------------
-if [ "$COMPANIONS" = "existing" ]; then
+if [ "$COMPANION_LIST" = "existing" ]; then
   hr
   log "COMPANIONS — detecting existing installations (global and local)"
   cf="$(detect_cloudflare || true)"; pl="$(detect_plannotator || true)"
+  c7="$(detect_context7 || true)"; cg="$(detect_codegraph || true)"
   if [ -n "$cf" ]; then log "Cloudflare Security Audit: found at $cf — reusing"
   else log "Cloudflare Security Audit: not detected"; cf_guidance; fi
   if [ -n "$pl" ]; then log "Plannotator: found at $pl — reusing"
   else log "Plannotator: not detected"; pl_guidance; fi
+  if [ -n "$c7" ]; then log "Context7: configured in $c7 — reusing"
+  else log "Context7: not detected"; c7_guidance; fi
+  if [ -n "$cg" ]; then log "CodeGraph: found at $cg — reusing"
+  else log "CodeGraph: not detected"; cg_guidance; fi
   hr
-elif [ "$COMPANIONS" != "none" ]; then
+elif [ -n "$COMPANION_LIST" ]; then
   hr
   log "COMPANIONS — official installation guidance"
-  case "$COMPANIONS" in plannotator|both) pl_guidance ;; esac
-  case "$COMPANIONS" in cloudflare|both) cf_guidance ;; esac
+  if has_companion plannotator; then pl_guidance; fi
+  if has_companion cloudflare; then cf_guidance; fi
+  if has_companion context7; then c7_guidance; fi
+  if has_companion codegraph; then cg_guidance; fi
   hr
 fi
 

@@ -44,7 +44,9 @@ Usage: install.ps1 [options]
                        -Agent NAME; overrides the computed destination)
   -All                 Target all detected supported agents
   -Project PATH        Project directory for local installs (default: cwd)
-  -Companions LIST     plannotator | cloudflare | both | none | existing
+  -Companions LIST     plannotator | cloudflare | context7 | codegraph |
+                       both | all | none | existing, or a comma-separated
+                       list (both = Plannotator + Cloudflare; all = all four)
   -Yes                 Non-interactive: accept detected defaults
   -Update              Back up, then reinstall (keeps the last 3 backups)
   -Status              Show installed versions/paths and latest available
@@ -163,6 +165,42 @@ function Detect-Plannotator {
   foreach($d in $dirs){ if(Test-Path $d){ return $d } }
   return $null
 }
+function Detect-Context7 {
+  $h = $HomeDir
+  $files = @(
+    (P $h '.config' 'opencode' 'opencode.json'), (P $h '.config' 'opencode' 'opencode.jsonc'),
+    (P $h '.codex' 'config.toml'), (P $h '.cursor' 'mcp.json'),
+    (P $h '.claude.json'), (P $h '.mcp.json'),
+    (P $Project '.mcp.json'), (P $Project '.cursor' 'mcp.json'),
+    (P $Project '.vscode' 'mcp.json'), (P $Project 'opencode.json'),
+    (P $Project 'opencode.jsonc'), (P $Project '.opencode' 'opencode.json'),
+    (P $Project '.opencode' 'opencode.jsonc'), (P $Project '.codex' 'config.toml')
+  )
+  foreach($f in $files){
+    if((Test-Path $f -PathType Leaf) -and (Select-String -Path $f -Pattern 'context7' -SimpleMatch -Quiet -ErrorAction SilentlyContinue)){
+      return $f
+    }
+  }
+  return $null
+}
+function Detect-CodeGraph {
+  $c = Get-Command codegraph -CommandType Application -ErrorAction SilentlyContinue
+  if($c){ return $c.Source }
+  $h = $HomeDir
+  $dirs = @((P $Project '.codegraph'), (P $h '.codegraph'))
+  foreach($d in $dirs){ if(Test-Path $d){ return $d } }
+  return $null
+}
+function C7-Guidance {
+  Log "Context7: https://github.com/upstash/context7  docs: https://context7.com/docs"
+  Log "MCP endpoint: https://mcp.context7.com/mcp (or official ctx7 setup; API key optional/recommended)."
+  Log "Configure with its official integration; Quorum never edits MCP config or installs it silently."
+}
+function Cg-Guidance {
+  Log "CodeGraph: https://github.com/colbymchenry/codegraph  docs: https://colbymchenry.github.io/codegraph/"
+  Log "Official CLI: @colbymchenry/codegraph; wire agents with its installer, then codegraph init per project."
+  Log "Builds a local .codegraph/ index; Quorum never installs, configures, or indexes silently."
+}
 function Pl-Guidance {
   Log "Plannotator: https://plannotator.ai/  docs: https://docs.plannotator.ai/"
   Log "Install using its official documented integration; not downloaded automatically."
@@ -172,6 +210,25 @@ function Cf-Guidance {
   Log "Official skill dir: .../tree/main/skills/security-audit (id: security-audit)"
   Log "Verify source, preserve MIT license and notices, record upstream commit."
   Log "Do not replace an existing user-owned security-audit without permission."
+}
+function Normalize-Companions($raw){
+  if(-not $raw){ return @() }
+  $r = $raw.ToLowerInvariant()
+  if($r -eq 'none'){ return @() }
+  if($r -eq 'existing'){ return @('existing') }
+  if($r -eq 'both'){ return @('plannotator','cloudflare') }
+  if($r -eq 'all'){ return @('plannotator','cloudflare','context7','codegraph') }
+  $out = New-Object System.Collections.Generic.List[string]
+  foreach($item in ($r -split ',')){
+    $t = $item.Trim()
+    if(-not $t){ continue }
+    if($t -in @('plannotator','cloudflare','context7','codegraph')){
+      if($out -notcontains $t){ [void]$out.Add($t) }
+    } else {
+      Warn "Unknown companion: $t"
+    }
+  }
+  return @($out.ToArray())
 }
 
 function DisplayFor($id){
@@ -510,21 +567,26 @@ if($All){
   $c = Read-Host " [1] Project-Local  [2] Global"
   if($c -eq '2'){ $scope = 'global' } else { $scope = 'local' }
   Write-Host "STEP 3 - COMPANIONS"
-  Write-Host " [1] Plannotator  [2] Cloudflare Security Audit  [3] Both"
-  Write-Host " [4] Skip  [5] Already installed (detect and reuse, global or local)"
+  Write-Host " [1] Plannotator  [2] Cloudflare Security Audit  [3] Context7  [4] CodeGraph"
+  Write-Host " [5] All four  [6] Skip  [7] Already installed (detect and reuse, global or local)"
   $c = Read-Host "Choice"
   if($c -eq '1'){ $Companions = 'plannotator' }
   elseif($c -eq '2'){ $Companions = 'cloudflare' }
-  elseif($c -eq '3'){ $Companions = 'both' }
-  elseif($c -eq '5'){ $Companions = 'existing' }
+  elseif($c -eq '3'){ $Companions = 'context7' }
+  elseif($c -eq '4'){ $Companions = 'codegraph' }
+  elseif($c -eq '5'){ $Companions = 'all' }
+  elseif($c -eq '7'){ $Companions = 'existing' }
   else { $Companions = 'none' }
 }
 if(-not $scope){ $scope = 'local' }
 if($targets.Count -eq 0){ Fail "No agents selected" }
 if(-not $Companions){ $Companions = 'none' }
+$companionList = @(Normalize-Companions $Companions)
+$isExistingCompanions = ($companionList.Count -eq 1 -and $companionList[0] -eq 'existing')
+$shownCompanions = if($companionList.Count -eq 0){ 'none' } else { $companionList -join ',' }
 
 Hr; Log "STEP 5 - INSTALLATION REVIEW"
-Log "Source:      $Src"; Log "Scope:       $scope"; Log "Companions:  $Companions"
+Log "Source:      $Src"; Log "Scope:       $scope"; Log "Companions:  $shownCompanions"
 Log "Auto-invoke: strongest documented mechanism (see adapters/)"; Log "Targets:"
 foreach($id in $targets){
   if(-not (IsValidAgent $id)){ Warn "Skipping unsupported agent: $id"; continue }
@@ -586,18 +648,25 @@ foreach($id in $targets){
   Log "  Done."
 }
 
-if($Companions -eq 'existing'){
+if($isExistingCompanions){
   Hr; Log "COMPANIONS - detecting existing installations (global and local)"
   $cf = Detect-Cloudflare; $pl = Detect-Plannotator
+  $c7 = Detect-Context7; $cg = Detect-CodeGraph
   if($cf){ Log "Cloudflare Security Audit: found at $cf - reusing" }
   else { Log "Cloudflare Security Audit: not detected"; Cf-Guidance }
   if($pl){ Log "Plannotator: found at $pl - reusing" }
   else { Log "Plannotator: not detected"; Pl-Guidance }
+  if($c7){ Log "Context7: configured in $c7 - reusing" }
+  else { Log "Context7: not detected"; C7-Guidance }
+  if($cg){ Log "CodeGraph: found at $cg - reusing" }
+  else { Log "CodeGraph: not detected"; Cg-Guidance }
   Hr
-} elseif($Companions -ne 'none'){
+} elseif($companionList.Count -gt 0){
   Hr; Log "COMPANIONS - official installation guidance"
-  if($Companions -eq 'plannotator' -or $Companions -eq 'both'){ Pl-Guidance }
-  if($Companions -eq 'cloudflare' -or $Companions -eq 'both'){ Cf-Guidance }
+  if($companionList -contains 'plannotator'){ Pl-Guidance }
+  if($companionList -contains 'cloudflare'){ Cf-Guidance }
+  if($companionList -contains 'context7'){ C7-Guidance }
+  if($companionList -contains 'codegraph'){ Cg-Guidance }
   Hr
 }
 Log "Installation complete. Verify discovery with tests/prompts.json and record"

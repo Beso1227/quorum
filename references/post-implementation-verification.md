@@ -10,13 +10,22 @@ result. Code changes are not evidence a problem is fixed.
 4. Verify updated versions match the approved plan (manifests, lockfiles).
 5. Run appropriate safe tests and builds; use the documented isolation boundary
    for target-controlled execution.
-6. Check for regressions in adjacent components.
-7. Identify newly introduced problems and assign new finding IDs.
-8. Recalculate only the applicable pillars.
-9. Produce a before/after report with evidence and final statuses.
+6. Verify test authenticity (`test-authenticity.md`): inspect the test diff for
+   deleted/skipped/loosened assertions, green-washing (`|| true`,
+   `continue-on-error`, swallowed failures), or assertion-free tests. Rerun the
+   suite and confirm CI still fails on test failures. In a disposable scratch
+   copy, revert/mutate the approved fix and confirm the new test fails; a test
+   that stays green is performative, not proof.
+7. Check for regressions in adjacent components.
+8. Identify newly introduced problems and assign new finding IDs. Record any
+   performative or weakened tests as findings, not successes.
+9. Recalculate only the applicable pillars (Testing & CI/CD counts real tests
+   only; performative tests are absent coverage).
+10. Produce a before/after report with evidence and final statuses.
 
 ## Outcomes
-- Verified — original problem resolved, no regression, tests pass.
+- Verified — original problem resolved, no regression, and real tests would fail
+  without the fix and now pass.
 - Partially completed — some criteria met; list remaining gaps.
 - Failed verification — problem persists or regression introduced; do not mark
   fixed; recommend next action.

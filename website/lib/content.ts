@@ -124,12 +124,12 @@ export const STAGES: Stage[] = [
     "num": "03",
     "tab": "Build",
     "title": "Only the work you approved.",
-    "summary": "Your agent implements approved tasks in dependency order, writes and runs tests, checks its own work and reports every deviation. No unapproved commits, pushes, deploys or migrations.",
+    "summary": "Your agent implements approved tasks in dependency order, writes real red-before-green tests, checks its own work and reports every deviation. No unapproved commits, pushes, deploys or migrations.",
     "gate": "Re-audit?",
     "readOnly": false,
     "points": [
       "Approved tasks done in dependency order",
-      "Tests written and run — deviations reported",
+      "Real tests that fail on regression — deviations reported",
       "No unapproved commits, pushes, deploys or migrations"
     ]
   },
@@ -143,7 +143,7 @@ export const STAGES: Stage[] = [
     "readOnly": false,
     "points": [
       "Before-and-after scores for affected pillars",
-      "Regression and new-issue checks on the same baseline",
+      "Regression checks plus test-authenticity revert/mutation proof",
       "Optional knowledge saving — never secrets"
     ]
   }
@@ -194,7 +194,7 @@ export const PILLARS: Pillar[] = [
     "id": "testing",
     "name": "Testing & CI/CD",
     "short": "Testing",
-    "description": "Tests where they matter, a healthy pipeline and proof that changes are safe to ship.",
+    "description": "Real tests that can actually fail, a healthy pipeline and proof that changes are safe to ship — generic or always-passing tests count as missing coverage.",
     "example": 6.2
   },
   {
@@ -546,7 +546,7 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "Does it replace my tests or security scanner?",
-    "a": "No. Quorum complements your tests, linters and scanners rather than replacing them. It reviews the whole product, ties each finding to evidence and turns approved work into tested changes. Findings that depend on execution are marked for validation unless an OS-enforced sandbox is available, and it never claims a result it did not reproduce."
+    "a": "No. Quorum complements your tests, linters and scanners rather than replacing them. It scans test suites for generic, self-fulfilling, assertion-free, skipped or always-passing tests and counts them as missing coverage, then ties each finding to evidence and turns approved work into real tested changes. Findings that depend on execution are marked for validation unless an OS-enforced sandbox is available, and it never claims a result it did not reproduce."
   }
 ];
 

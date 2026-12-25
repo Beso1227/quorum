@@ -77,6 +77,10 @@ does not imply a specific agent runtime was tested.
   Codex, and Pi/oh-my-pi, with Node.js and Git requirements. Other agents are
   not inferred as supported.
 - Plannotator support varies by agent; verify per host.
+- Context7 support depends on the host's documented MCP or `ctx7` CLI/skill
+  support; verify per host and never infer.
+- CodeGraph support depends on the host's documented MCP/CLI support and a
+  project-local `.codegraph/` index; verify per host and never infer.
 
 Update this table only with evidence. Never invent integration paths or
 activation support.
