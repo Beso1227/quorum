@@ -118,7 +118,7 @@ Every install writes `.quorum-manifest.json` inside the installed skill director
 ```json
 {
   "product": "quorum",
-  "version": "4.0.3",
+  "version": "4.1.0",
   "installed_at": "2026-12-17T13:59:18Z",
   "scope": "global",
   "agent": "opencode",

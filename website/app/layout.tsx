@@ -173,7 +173,7 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI code review and software audit",
       operatingSystem: "Windows, macOS, Linux",
-      softwareVersion: "4.0.3",
+      softwareVersion: "4.1.0",
       softwareRequirements: "Node.js 22 or newer",
       license: "https://opensource.org/licenses/MIT",
       url: `${SITE_URL}/`,

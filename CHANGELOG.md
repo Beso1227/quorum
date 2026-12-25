@@ -2,7 +2,7 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.1.0
 
 - Added **Context7** and **CodeGraph** as optional companions alongside
   Plannotator and Cloudflare Security Audit: new `integrations/context7.md` and
