@@ -768,7 +768,8 @@ test('host bundle: exact OpenCode paths, ownership/hash, unrelated protection, m
   const perms = routerText.split('permissions:')[1].split('---')[0];
   assert.match(perms, /action: "\*"[\s\S]*?effect: deny/);
   assert.match(perms, /action: read[\s\S]*?resource: "~\/\.quorum\/skill-vault\/catalog\.md"[\s\S]*?effect: allow/);
-  assert.equal((perms.match(/effect: allow/g) || []).length, 1);
+  assert.match(perms, /action: external_directory[\s\S]*?resource: "~\/\.quorum\/skill-vault\/\*"[\s\S]*?effect: allow/);
+  assert.equal((perms.match(/effect: allow/g) || []).length, 2);
   assert.ok(!/action: (edit|shell|skill)/.test(perms));
 
   // Router model retention on reinstall without explicit model.

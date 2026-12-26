@@ -774,7 +774,8 @@ for tok in ["Skill management:", "Skill routing:", "{{ROUTER_METHOD}}", "quorum-
     ok(f"rules template covers '{tok}'", tok in rules_tpl)
 router_agent = read("host/opencode/router-agent.md")
 for tok in ["mode: subagent", "effect: deny", "action: read", "catalog.md", "NO_MATCH",
-            "confidence", "quorum-skill-router-agent:owned"]:
+            "confidence", "quorum-skill-router-agent:owned", "action: external_directory",
+            "~/.quorum/skill-vault/*"]:
     ok(f"router agent covers '{tok}'", tok in router_agent)
 plugin_js = read("host/opencode/plugin.js")
 for tok in ["Plugin.define", "quorum-skill-router:rules", "context", "autoDisabled",
