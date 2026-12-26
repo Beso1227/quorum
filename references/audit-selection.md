@@ -37,8 +37,12 @@ Catalog for fine-tuning and Scope Ledger mapping (not shown all at once):
 - **UI & UX:** visual design, UX, usability, design systems, frontend,
   responsive design, accessibility, navigation and interactions.
 - **Engineering:** architecture, code quality, backend, APIs, database,
-  security, reliability, testing (including test authenticity — real vs
-  generic/performative tests), performance, scalability.
+  security, reliability, repository hygiene and repository settings
+  (`.gitignore`, `.gitattributes`, `.editorconfig`, lockfiles, branch
+  protection/rulesets, secret scanning, dependency automation, CI permissions
+  and action pinning, package/release metadata, community files), testing
+  (including test authenticity — real vs generic/performative tests),
+  performance, scalability.
 - **Platforms:** Windows, Linux, macOS, Android, iOS, cross-platform,
   hardware/embedded, packaging and installation.
 - **Infrastructure:** hosting, servers, cloud, networking, containers, CI/CD,

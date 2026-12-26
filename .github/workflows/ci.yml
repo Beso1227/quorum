@@ -44,7 +44,11 @@ jobs:
       - name: CLI syntax and version
         run: |
           node --check bin/quorum.js
+          node --check bin/quorum-skills.js
           node bin/quorum.js --version
+
+      - name: Skills tests
+        run: node --test tests/skills.test.js
 
       - name: Package dry run
         run: npm pack --dry-run

@@ -54,6 +54,9 @@ env/
 tmp/
 .quorum-state/
 
+# Quorum local generated artifacts
+dist-badges/
+
 # Quorum installer artifacts and local test installs
 *.quorum-bak.*
 .quorum-manifest.json

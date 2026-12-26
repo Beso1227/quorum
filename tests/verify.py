@@ -107,6 +107,9 @@ try:
     ok("package name is scoped", pkg.get("name") == "@bhany_24/quorum")
     ok("package bin entry", "quorum" in pkg.get("bin", {}))
     ok("package files whitelist", isinstance(pkg.get("files"), list) and "install/" in pkg["files"])
+    for entry in ["bin/", "lib/", "host/", "install/", "docs/", "references/"]:
+        ok(f"package files whitelist includes {entry}",
+           isinstance(pkg.get("files"), list) and entry in pkg["files"])
     ok("package zero runtime deps", not pkg.get("dependencies"))
     engine_text = pkg.get("engines", {}).get("node", "")
     ok("package node engine requires supported Node.js",
@@ -351,6 +354,12 @@ ok("selector has optional fine-tune step", "Fine-tune" in sel)
 sel_ref = read("references/audit-selection.md")
 ok("audit-selection forbids giant checklist", "never dump" in sel_ref.lower())
 ok("audit-selection covers fine-tune", "fine-tune" in sel_ref.lower())
+ok("selector exposes repository hygiene under Engineering",
+   "repository hygiene" in sel.lower())
+ok("audit-selection exposes repository hygiene and settings",
+   all(tok in " ".join(sel_ref.lower().split()) for tok in [
+       "repository hygiene", "repository settings", "branch protection",
+       "secret scanning", "dependency automation", "action pinning"]))
 opencode_adapter = read("adapters/opencode.md")
 ok("OpenCode adapter covers multi-select question UI",
    "multiple: true" in opencode_adapter and "question" in opencode_adapter.lower())
@@ -367,8 +376,18 @@ for f in [".gitattributes", ".editorconfig", ".github/workflows/ci.yml",
           ".github/ISSUE_TEMPLATE/config.yml",
           "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"]:
     ok(f"repo file present: {f}", (ROOT / f).is_file())
+editorconfig = read(".editorconfig")
+for token in ["root = true", "charset = utf-8", "end_of_line = lf",
+              "insert_final_newline = true", "trim_trailing_whitespace = true"]:
+    ok(f".editorconfig enforces '{token}'", token in editorconfig)
+gitattributes = read(".gitattributes")
+for token in ["* text=auto eol=lf", "*.ps1 text eol=crlf",
+              "*.png binary", "*.woff2 binary", "*.pdf binary"]:
+    ok(f".gitattributes enforces '{token}'", token in gitattributes)
 ci = read(".github/workflows/ci.yml")
 ok("CI runs verifier and installer smoke", "tests/verify.py" in ci and "--rollback" in ci)
+ok("CI runs skills tests on every OS", "node --test tests/skills.test.js" in ci)
+ok("CI syntax-checks the skills CLI", "node --check bin/quorum-skills.js" in ci)
 ok("CI matrix covers Linux, Windows, and macOS",
    "ubuntu-latest" in ci and "windows-latest" in ci and "macos-26" in ci)
 ok("CI runs PowerShell 7 installer smoke on Unix", "PowerShell 7 installer smoke" in ci)
@@ -419,9 +438,21 @@ ok("README links contributing and security docs",
    "CONTRIBUTING.md" in readme_text and "SECURITY.md" in readme_text)
 gitignore = read(".gitignore")
 for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
-            "*.quorum-bak.*", ".quorum/", ".opencode/", ".agents/", ".github/skills/",
-            ".github/modernize/", "website/out/", "website/.next/"]:
+            "*.quorum-bak.*", ".quorum/", "dist-badges/", ".opencode/", ".agents/",
+            ".github/skills/", ".github/modernize/", "website/out/", "website/.next/"]:
     ok(f".gitignore covers {pat}", pat in gitignore)
+inspection = " ".join(read("references/whole-product-inspection.md").lower().split())
+for token in ["git ls-files -ci --exclude-standard", "secret scanning",
+              "dependabot", "branch protection", "pinned to full commit shas",
+              "read-only audit", "unknown"]:
+    ok(f"whole-product-inspection covers repository hygiene best practice '{token}'",
+       token in inspection)
+post_verification = " ".join(read("references/post-implementation-verification.md").lower().split())
+for token in ["repository hygiene", "git ls-files -ci --exclude-standard",
+              "least privilege", "pinned actions", "secret scanning",
+              "dependency automation"]:
+    ok(f"post-implementation-verification covers repository hygiene '{token}'",
+       token in post_verification)
 for doc_rel, token in [
     ("references/post-implementation-verification.md", "repository hygiene"),
     ("references/post-implementation-verification.md", "git ls-files -ci --exclude-standard"),
