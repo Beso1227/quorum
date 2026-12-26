@@ -44,12 +44,38 @@ missing coverage.
 Secrets, access controls, encryption, sensitive data, input validation, trust
 boundaries, vulnerabilities, dependency security. See `security.md`.
 
-## Repository hygiene
-Tracked build/runtime/generated artifacts, untracked or unignored local state,
-secret or `.env` files that could be committed, and `.gitignore` gaps or overly
-broad rules. Check `git ls-files -ci --exclude-standard` for tracked files that
-ignore rules already cover. Report gaps as findings with exact paths; do not
-edit `.gitignore` during a read-only audit.
+## Repository hygiene and settings
+Inspect the repository itself as a product:
+- **Git cleanliness:** no tracked build/runtime/generated/secret/local-state
+  artifacts; no untracked or unignored local files; no tracked-but-ignored
+  files (`git ls-files -ci --exclude-standard`); minimal, accurate `.gitignore`
+  rules without masking source files.
+- **Repository configuration:** `.gitattributes` line-ending and binary policy,
+  `.editorconfig`, consistent LF/CRLF handling, executable bits, committed
+  lockfiles, and no conflicting ignore or attribute rules.
+- **Host settings (verify through the repository host API/UI; otherwise mark
+  Unknown):** default-branch protection or rulesets, required status checks,
+  strict/up-to-date checks, linear history and squash policy, conversation
+  resolution, admin enforcement, merge methods, auto-delete branches, secret
+  scanning with push protection, validity checks and non-provider patterns,
+  Dependabot alerts/security updates/version updates, code scanning/CodeQL,
+  Actions default read permissions, allowed actions, SHA-pinning enforcement,
+  fork-PR approval, environments/secrets/OIDC, and wiki/project settings.
+- **CI/CD and release:** least-privilege workflow permissions, actions pinned to
+  full commit SHAs, timeouts, concurrency, no persisted checkout credentials,
+  no script injection from untrusted contexts; checks run real tests and
+  installers; package contents (`npm pack --dry-run`) and trusted
+  publishing/provenance are verified; tag/version/release consistency is
+  enforced.
+- **Project metadata:** README, LICENSE, SECURITY policy, CONTRIBUTING,
+  CODE_OF_CONDUCT, issue/PR templates, CODEOWNERS where ownership-based review
+  is used, changelog, package metadata and files allowlist, topics, and
+  dependency update automation.
+- **History hygiene:** no secrets or large generated binaries in history;
+  sensible commit/tag conventions; stale branches cleaned up.
+Report gaps as findings with exact paths or verified host evidence; do not edit
+`.gitignore` or settings during a read-only audit. State remote settings as
+Unknown when they cannot be verified rather than assuming they are correct.
 
 ## Infrastructure and deployment
 Servers, hosting, cloud, containers, networking, deployment, CI/CD,

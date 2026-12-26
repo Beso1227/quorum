@@ -22,7 +22,23 @@
     "install/",
     "config/",
     "docs/",
-    "tests/"
+    "tests/",
+    "!**/.env",
+    "!**/.env.*",
+    "!**/__pycache__/",
+    "!**/*.py[cod]",
+    "!**/*.log",
+    "!**/*.tmp",
+    "!**/*.tgz",
+    "!**/tmp/",
+    "!**/.cache/",
+    "!**/.DS_Store",
+    "!**/Thumbs.db",
+    "!**/*.quorum-bak.*",
+    "!**/.quorum-manifest.json",
+    "!**/test-results/",
+    "!**/playwright-report/",
+    "!**/.lighthouseci/"
   ],
   "engines": {
     "node": ">=22"
