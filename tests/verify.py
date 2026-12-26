@@ -54,6 +54,7 @@ required = [
     "docs/agent-support.md", "docs/skill-manager.md",
     "references/skill-manager.md", "bin/quorum-skills.js",
     "tests/skills.test.js",
+    "tests/skill-bench.js",
 ]
 skill_files = [
     "lib/skills/util.js", "lib/skills/hosts.js", "lib/skills/frontmatter.js",
@@ -767,10 +768,14 @@ for tok in ["Never hand-edit", "--yes", "--confirm-purge", "quorum-skill-router"
 manager_tpl = read("host/shared/manager-skill/SKILL.md")
 for tok in ["quorum-skill-manager", "Do not use for auditing", "project code",
             "quorum-skills.js", "--confirm-purge", "Never hand-edit",
+            "not a manager", "skill-routing rules",
             "npx @bhany_24/quorum skills setup"]:
     ok(f"manager template covers '{tok}'", tok.lower() in manager_tpl.lower())
 rules_tpl = read("host/shared/rules.md")
-for tok in ["Skill management:", "Skill routing:", "{{ROUTER_METHOD}}", "quorum-skill-manager"]:
+for tok in ["Skill management:", "Skill routing:", "{{ROUTER_METHOD}}", "quorum-skill-manager",
+            "~/.quorum/skill-vault/skills/<id>/SKILL.md",
+            "do not expand `~` yourself",
+            "Do not use the manager CLI or filesystem searches"]:
     ok(f"rules template covers '{tok}'", tok in rules_tpl)
 router_agent = read("host/opencode/router-agent.md")
 for tok in ["mode: subagent", "effect: deny", "action: read", "catalog.md", "NO_MATCH",
@@ -779,7 +784,10 @@ for tok in ["mode: subagent", "effect: deny", "action: read", "catalog.md", "NO_
     ok(f"router agent covers '{tok}'", tok in router_agent)
 plugin_js = read("host/opencode/plugin.js")
 for tok in ["Plugin.define", "quorum-skill-router:rules", "context", "autoDisabled",
-            "quorum-skill-router-plugin:owned", "Fail open"]:
+            "quorum-skill-router-plugin:owned", "Fail open",
+            "~/.quorum/skill-vault/skills/<id>/SKILL.md",
+            "do not expand `~` yourself",
+            "Do not use the manager CLI or filesystem searches"]:
     ok(f"OpenCode plugin covers '{tok}'", tok in plugin_js)
 ok("OpenCode plugin uses current @opencode/plugin API", "@opencode/plugin" in plugin_js)
 ok("router agent has no model by default", "model:" not in router_agent)
@@ -812,6 +820,43 @@ ok("compatibility matrix covers Stage 1 skill support",
    "Skill management and routing support (Stage 1)" in matrix
    and "quorum-skill-router" in matrix and "unverified" in matrix.lower())
 ok("CHANGELOG documents Quorum Skills", "Quorum Skills (Stage 1" in read("CHANGELOG.md"))
+bench_js = read("tests/skill-bench.js")
+for tok in ["--native-home", "--quorum-home", "--model", "run",
+            "session", "export", "--standalone", "baseline", "route", "load", "no-match",
+            "prompt", "input + cache read", "Do not commit"]:
+    ok(f"skill benchmark script covers '{tok}'", tok in bench_js)
+ok("skill benchmark script is syntax-checked in CI",
+   "node --check tests/skill-bench.js" in ci)
+ok("skill benchmark docs explain reproduction and limits",
+   "Measured impact and reproduction" in sm_doc
+   and "tests/skill-bench.js" in sm_doc
+   and "not a claim of universal savings" in sm_doc)
+ok("README advertises measured skill impact with limits",
+   "Measured across isolated native and Quorum OpenCode profiles" in read("README.md")
+   and "not a general guarantee" in read("README.md")
+   and "docs/skill-manager.md#measured-impact-and-reproduction" in read("README.md"))
+ok("tests/README documents skill-bench profile setup",
+   "skill-context benchmark" in read("tests/README.md")
+   and "NATIVE_HOME" in read("tests/README.md")
+   and "QUORUM_HOME" in read("tests/README.md"))
+try:
+    bench_snap = json.loads(read("docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json"))
+    aggs = bench_snap.get("aggregates", {})
+    ok("benchmark snapshot has all four conditions",
+       set(aggs) == {"baseline", "route", "load", "no-match"})
+    ok("benchmark snapshot records medians and deltas",
+       all(aggs[c]["native"]["medianPromptTokens"]
+           and aggs[c]["quorum"]["medianPromptTokens"]
+           and "promptDeltaPct" in aggs[c] for c in aggs))
+    ok("benchmark snapshot delta matches medians",
+       all(round((aggs[c]["quorum"]["medianPromptTokens"] - aggs[c]["native"]["medianPromptTokens"])
+                 / aggs[c]["native"]["medianPromptTokens"] * 100, 1) == aggs[c]["promptDeltaPct"]
+           for c in aggs))
+except Exception as exc:  # noqa: BLE001
+    ok("benchmark snapshot valid JSON", False, str(exc))
+ok("CHANGELOG mentions reproducible skill benchmark",
+   "tests/skill-bench.js" in read("CHANGELOG.md")
+   and "docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json" in read("CHANGELOG.md"))
 for mod in ["lib/skills/cli.js", "lib/skills/vault.js", "lib/skills/runtime.js", "bin/quorum-skills.js"]:
     ok(f"runtime ownership marker present: {mod}",
        "quorum-skills-runtime:owned" in read(mod))

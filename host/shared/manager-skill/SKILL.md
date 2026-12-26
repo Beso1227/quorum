@@ -64,6 +64,8 @@ Convenient package form: `npx @bhany_24/quorum skills <command>`.
   removal.
 - Project-local skills are outside the vault and are never moved by this
   manager.
+- Routing a task to a skill or loading a skill body for a task is not a manager
+  action; follow the skill-routing rules and read the vault skill directly.
 - Never run scripts from inside a skill. Git is invoked only for an explicit
   git `add` or `update`.
 - Never read or write secrets while operating the manager.
