@@ -578,9 +578,10 @@ ok("README has no badge URLs on another branch",
 ok("README uses renamed repository URLs",
    "Beso1227/quorum" in readme_all and "github.com/Beso1227/quorum" in readme_all)
 ok("README has no third-party shields.io images", "img.shields.io" not in readme_all)
-ok("README downloads badge links to npm package",
+ok("README downloads badge links to install guidance while npm is pending",
    "badges/downloads.svg" in readme_all
-   and "https://www.npmjs.com/package/@beso1227/quorum" in readme_all)
+   and "docs/installation.md#install-from-github-or-a-clone-npm-publication-pending" in readme_all
+   and "https://www.npmjs.com/package/@beso1227/quorum" not in readme_all)
 ok("README badges are organized into balanced centered rows",
    readme_all.count('<p align="center">') >= 6)
 render_script = ROOT / ".github" / "scripts" / "render_badges.py"

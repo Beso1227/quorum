@@ -33,7 +33,9 @@ All notable changes to Quorum are documented here.
   `DOWNLOADS` badge from the custom badge renderer. It reads the npm weekly
   downloads API, shows `PENDING` in the standard slate palette until the
   package is published, and picks up the live count when the badge snapshot
-  is refreshed. Also organized the badge block into balanced centered rows.
+  is refreshed. While unpublished, the badge links to the GitHub install
+  guidance instead of the dead npm package URL. Also organized the badge
+  block into balanced centered rows.
 
 ## 4.1.0
 
