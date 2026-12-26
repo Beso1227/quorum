@@ -10,6 +10,9 @@ permissions:
   - action: read
     resource: "~/.quorum/skill-vault/catalog.md"
     effect: allow
+  - action: external_directory
+    resource: "~/.quorum/skill-vault/*"
+    effect: allow
 ---
 
 You are a skill router. You do not solve the user's task and you never load,
