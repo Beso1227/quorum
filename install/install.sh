@@ -775,6 +775,20 @@ install_one() {
 }
 for id in $TARGETS; do valid_agent "$id" && install_one "$id"; done
 
+# ---- owned skills manager runtime -------------------------------------------
+install_skills_runtime() {
+  if ! command -v node >/dev/null 2>&1; then
+    warn "Node.js not found; skills manager runtime not copied to ~/.quorum (manager CLI requires Node.js 22+)."
+    return 0
+  fi
+  if node "$SRC/bin/quorum-skills.js" runtime install --source "$SRC" --yes >/dev/null 2>&1; then
+    log "Skills manager runtime installed under ${QUORUM_HOME:-$HOME/.quorum}/bin and ${QUORUM_HOME:-$HOME/.quorum}/lib"
+  else
+    warn "Skills manager runtime was not updated; run: node \"$SRC/bin/quorum-skills.js\" runtime install --source \"$SRC\" --yes"
+  fi
+}
+install_skills_runtime
+
 # ---- companions (official, user-controlled, no silent downloads) ------------
 if [ "$COMPANION_LIST" = "existing" ]; then
   hr

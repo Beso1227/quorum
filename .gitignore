@@ -57,6 +57,7 @@ tmp/
 # Quorum installer artifacts and local test installs
 *.quorum-bak.*
 .quorum-manifest.json
+.quorum/
 .opencode/
 .codex/
 .claude/

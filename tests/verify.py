@@ -51,8 +51,21 @@ required = [
     "config/agents/openai.yaml",
     "tests/prompts.json", "tests/README.md", "tests/verify.py",
     "docs/compatibility-matrix.md", "docs/installation.md", "docs/architecture.md",
-    "docs/agent-support.md",
+    "docs/agent-support.md", "docs/skill-manager.md",
+    "references/skill-manager.md", "bin/quorum-skills.js",
+    "tests/skills.test.js",
 ]
+skill_files = [
+    "lib/skills/util.js", "lib/skills/hosts.js", "lib/skills/frontmatter.js",
+    "lib/skills/vault.js", "lib/skills/sources.js", "lib/skills/backup.js",
+    "lib/skills/catalog.js", "lib/skills/search.js", "lib/skills/audit.js",
+    "lib/skills/doctor.js", "lib/skills/report.js", "lib/skills/opencode.js",
+    "lib/skills/runtime.js", "lib/skills/cli.js",
+    "host/shared/manager-skill/SKILL.md", "host/shared/rules.md",
+    "host/fallback-router/SKILL.md", "host/opencode/router-agent.md",
+    "host/opencode/plugin.js",
+]
+required.extend(skill_files)
 for rel in required:
     ok(f"exists: {rel}", (ROOT / rel).is_file())
 
@@ -685,6 +698,71 @@ ok("PowerShell installer copies LICENSE", "Copy-Item $licSrc" in inst_ps)
 ok("package files whitelist has no legal dir", "legal/" not in pkg_obj.get("files", []))
 ok("CHANGELOG documents MIT relicensing",
    "Relicensed back to the **MIT License**" in read("CHANGELOG.md"))
+
+# 14. Quorum Skills (Stage 1)
+ok("bin dispatches skills subcommand", "argv[0] === 'skills'" in binjs and "lib/skills/cli.js" in binjs)
+ok("bin help documents skills setup", "skills setup --agent opencode" in binjs)
+ok("package files include lib/ and host/",
+   "lib/" in pkg_obj.get("files", []) and "host/" in pkg_obj.get("files", []))
+ok("package test runs skills tests", "tests/skills.test.js" in pkg_obj.get("scripts", {}).get("test", ""))
+for tok in ["Skill manager & router settings", "Audit / review", "manager mode",
+            "references/skill-manager.md", "Instruction precedence"]:
+    ok(f"SKILL.md entry covers '{tok}'", tok in skill)
+sm_ref = read("references/skill-manager.md")
+for tok in ["Never hand-edit", "--yes", "--confirm-purge", "quorum-skill-router",
+            "catalog.md", "NO_MATCH", "unverified", "quorum-skills.js",
+            "quorum-skill-manager", "numbered", "Cancellation stops cleanly"]:
+    ok(f"skill-manager reference covers '{tok}'", tok in sm_ref)
+manager_tpl = read("host/shared/manager-skill/SKILL.md")
+for tok in ["quorum-skill-manager", "Do not use for auditing", "project code",
+            "quorum-skills.js", "--confirm-purge", "Never hand-edit",
+            "npx @bhany_24/quorum skills setup"]:
+    ok(f"manager template covers '{tok}'", tok.lower() in manager_tpl.lower())
+rules_tpl = read("host/shared/rules.md")
+for tok in ["Skill management:", "Skill routing:", "{{ROUTER_METHOD}}", "quorum-skill-manager"]:
+    ok(f"rules template covers '{tok}'", tok in rules_tpl)
+router_agent = read("host/opencode/router-agent.md")
+for tok in ["mode: subagent", "effect: deny", "action: read", "catalog.md", "NO_MATCH",
+            "confidence", "quorum-skill-router-agent:owned"]:
+    ok(f"router agent covers '{tok}'", tok in router_agent)
+plugin_js = read("host/opencode/plugin.js")
+for tok in ["Plugin.define", "quorum-skill-router:rules", "context", "autoDisabled",
+            "quorum-skill-router-plugin:owned", "Fail open"]:
+    ok(f"OpenCode plugin covers '{tok}'", tok in plugin_js)
+ok("OpenCode plugin uses current @opencode/plugin API", "@opencode/plugin" in plugin_js)
+ok("router agent has no model by default", "model:" not in router_agent)
+ok("install.sh copies owned skills runtime",
+   "install_skills_runtime" in inst_sh and "runtime install --source" in inst_sh)
+ok("install.ps1 copies owned skills runtime",
+   "Install-QuorumSkillsRuntime" in inst_ps and "runtime install --source" in inst_ps)
+uninst_sh = read("install/uninstall.sh")
+uninst_ps = read("install/uninstall.ps1")
+ok("uninstall.sh removes only owned skills runtime",
+   "remove_skills_runtime" in uninst_sh and "quorum-skills-runtime:owned" in uninst_sh
+   and "quorum-skill-router-plugin:owned" in uninst_sh)
+ok("uninstall.ps1 removes only owned skills runtime",
+   "Remove-QuorumSkillsRuntime" in uninst_ps and "quorum-skills-runtime:owned" in uninst_ps
+   and "quorum-skill-router-plugin:owned" in uninst_ps)
+sm_doc = read("docs/skill-manager.md")
+for tok in ["Preview by default", "--yes", "skill-vault", "--keep", "eject",
+            "NO_MATCH", "quorum-skill-router", "unverified", "heuristic",
+            "--confirm-purge"]:
+    ok(f"docs/skill-manager.md covers '{tok}'", tok.lower() in sm_doc.lower())
+ok("README links skill-manager docs", "docs/skill-manager.md" in read("README.md"))
+ok("installation docs link skill-manager docs", "skill-manager.md" in read("docs/installation.md")
+   and "~/.quorum/bin/quorum-skills.js" in read("docs/installation.md"))
+ok("architecture covers skills core",
+   "lib/skills/" in read("docs/architecture.md") and "host/opencode/" in read("docs/architecture.md"))
+ok("agent-support covers skill management tiers",
+   "Skill management and routing" in read("docs/agent-support.md")
+   and "quorum-skill-router" in read("docs/agent-support.md"))
+ok("compatibility matrix covers Stage 1 skill support",
+   "Skill management and routing support (Stage 1)" in matrix
+   and "quorum-skill-router" in matrix and "unverified" in matrix.lower())
+ok("CHANGELOG documents Quorum Skills", "Quorum Skills (Stage 1" in read("CHANGELOG.md"))
+for mod in ["lib/skills/cli.js", "lib/skills/vault.js", "lib/skills/runtime.js", "bin/quorum-skills.js"]:
+    ok(f"runtime ownership marker present: {mod}",
+       "quorum-skills-runtime:owned" in read(mod))
 
 print(f"PASS: {len(PASS)}   FAIL: {len(FAIL)}")
 for f in FAIL:

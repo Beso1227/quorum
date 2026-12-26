@@ -308,6 +308,31 @@ https://github.com/colbymchenry/codegraph. Explores repositories indexed with
 radius context before grep/read. Indexing is the user's decision and is never
 run silently. See [integrations/codegraph.md](integrations/codegraph.md).
 
+## Skill vault and manager
+
+Quorum also includes an opt-in local skills system (Stage 1, verified-first):
+a vault at `~/.quorum/skill-vault/`, smart routing, always-on rules for
+OpenCode, and a complete offline manager CLI.
+
+```bash
+# Preview, then adopt global skills and install the OpenCode bundle
+npx @bhany_24/quorum skills setup --agent opencode
+npx @bhany_24/quorum skills setup --agent opencode --yes
+
+# Day-to-day management (preview by default; add --yes to mutate)
+node ~/.quorum/bin/quorum-skills.js list
+node ~/.quorum/bin/quorum-skills.js add ./my-skill
+node ~/.quorum/bin/quorum-skills.js update --check
+node ~/.quorum/bin/quorum-skills.js remove old-skill --yes
+```
+
+Vaulted skills leave host discovery paths and are loaded by reading
+`~/.quorum/skill-vault/skills/<id>/SKILL.md`; keep favorites native with
+`--keep` or restore them with `eject`. OpenCode is the Stage 1 reference
+adapter; other hosts use explicit `--skill-dir`, `--instructions-file`, and
+`--rule-file` paths. Full guide:
+[`docs/skill-manager.md`](docs/skill-manager.md).
+
 ## Verification
 
 ```bash

@@ -22,6 +22,7 @@ Usage:
   npx @bhany_24/quorum [options]
   npx @bhany_24/quorum@latest [options]         (force newest published version)
   npx --yes --allow-git=all github:Beso1227/quorum [options]   (install from GitHub)
+  npx @bhany_24/quorum skills <command> [options]               (local skill vault & manager)
 
 Options (all optional; missing values are asked interactively):
   --local              Install into the current project only
@@ -55,12 +56,31 @@ Examples:
   npx --yes --allow-git=all github:Beso1227/quorum --check-update
   npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent opencode --yes
   npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
+  npx @bhany_24/quorum skills setup --agent opencode --yes
+  npx @bhany_24/quorum skills host status
+  npx @bhany_24/quorum skills list
 
 Companions are optional and use their own official integrations; this
 installer never downloads or executes companion code silently.
+
+Skills:
+  The 'skills' subcommand manages the local skill vault at
+  ~/.quorum/skill-vault, smart routing, and the automatic skill manager.
+  Run 'npx @bhany_24/quorum skills --help' for all commands. Mutating
+  commands preview by default and require --yes.
 `;
 
 const argv = process.argv.slice(2);
+if (argv[0] === 'skills') {
+  const cli = require(path.join(ROOT, 'lib/skills/cli.js'));
+  try {
+    process.exitCode = cli.run(argv.slice(1)) || 0;
+  } catch (err) {
+    process.stderr.write(`[Quorum skills] Error: ${err && err.message ? err.message : String(err)}\n`);
+    process.exitCode = 1;
+  }
+  return;
+}
 if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) {
   process.stdout.write(HELP);
   process.exit(0);

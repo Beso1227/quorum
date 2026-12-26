@@ -68,6 +68,20 @@ skill/instruction mechanism. What this product guarantees is:
 | `codebuff` | [codebuff.md](../adapters/codebuff.md) | Repository instruction file | Manual | Unverified |
 | any other agent | [generic.md](../adapters/generic.md) | Documented instruction location or labeled fallback | Depends on host | Unverified |
 
+## Skill management and routing (Stage 1)
+
+`docs/skill-manager.md` covers the Quorum Skills system. Host mechanism tiers:
+
+| Host | Mechanism | Verification |
+|---|---|---|
+| `opencode` | Reference adapter: plugin-injected rules, isolated read-only `quorum-skill-router` subagent, native `quorum-skill-manager` skill. | Unverified until a recorded live acceptance run |
+| Generic explicit adapter | Only user-supplied `--skill-dir`, `--instructions-file` (marked block), `--rule-file` (owned file). No path guessing. | Unverified (fixture tests never upgrade host status) |
+| Any other host | Manual CLI mode (`node ~/.quorum/bin/quorum-skills.js ...`), local `search` fallback. | Unverified |
+
+Always-active means the rules are delivered on requests; a model can still
+ignore them. Nothing provides hard tool-level enforcement. Vaulted skills lose
+native `@id` lookup and are loaded by reading `SKILL.md` from the vault.
+
 ## Adding another agent
 
 Create a thin adapter following `adapters/generic.md`, add a row here and in the

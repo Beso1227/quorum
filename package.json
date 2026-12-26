@@ -8,6 +8,8 @@
   },
   "files": [
     "bin/",
+    "lib/",
+    "host/",
     "SKILL.md",
     "README.md",
     "LICENSE",
@@ -26,7 +28,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node bin/quorum.js --help && python tests/verify.py",
+    "test": "node bin/quorum.js --help && python tests/verify.py && node --test tests/skills.test.js",
+    "test:skills": "node --test tests/skills.test.js",
     "verify": "python tests/verify.py"
   },
   "keywords": [

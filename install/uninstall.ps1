@@ -114,7 +114,51 @@ if($Dest){
     }
   }
 }
-if($targets.Count -eq 0){ Log "No Quorum installation found."; exit 0 }
+# Remove only owned skills manager runtime files; keep skill-vault and user skills.
+function Remove-QuorumSkillsRuntime {
+  $qh = if($env:QUORUM_HOME){ $env:QUORUM_HOME } else { P $HomeDir '.quorum' }
+  $bin = P $qh 'bin' 'quorum-skills.js'
+  $rt = P $qh 'lib' 'quorum-skills'
+  $removed = $false
+  $node = Get-Command node -ErrorAction SilentlyContinue
+  if($node -and (Test-Path $bin)){
+    & node $bin runtime remove --yes | Out-Null
+    if($LASTEXITCODE -eq 0){ $removed = $true }
+  }
+  if(-not $removed){
+    $markers = @('quorum-skills-runtime:owned','quorum-skill-router-plugin:owned','quorum-skill-router-agent:owned','quorum-skill-manager:owned','quorum-rules:owned','quorum-fallback-router:owned')
+    if(Test-Path $bin){
+      $t = Get-Content $bin -Raw -ErrorAction SilentlyContinue
+      if($t -and $t.Contains('quorum-skills-runtime:owned')){ Remove-Item $bin -Force; $removed = $true }
+    }
+    if(Test-Path $rt){
+      foreach($f in @(Get-ChildItem $rt -Recurse -File -ErrorAction SilentlyContinue)){
+        if($f.Name -eq 'runtime.json'){ continue }
+        $t = Get-Content $f.FullName -Raw -ErrorAction SilentlyContinue
+        if($t){
+          foreach($m in $markers){ if($t.Contains($m)){ Remove-Item $f.FullName -Force; $removed = $true; break } }
+        }
+      }
+      $rj = P $rt 'runtime.json'
+      if(Test-Path $rj){
+        $t = Get-Content $rj -Raw -ErrorAction SilentlyContinue
+        if($t -and $t.Contains('quorum-skills-runtime')){ Remove-Item $rj -Force }
+      }
+      foreach($d in @((P $rt 'skills'), (P $rt 'host'), $rt, (P $qh 'lib'), (P $qh 'bin'))){
+        if(Test-Path $d){
+          $count = @(Get-ChildItem $d -Force -ErrorAction SilentlyContinue | Measure-Object).Count
+          if($count -eq 0){ Remove-Item $d -Force -ErrorAction SilentlyContinue }
+        }
+      }
+    }
+  }
+  if($removed){ Log "Removed owned skills manager runtime (skill vault and user skills kept)." }
+}
+
+if($targets.Count -eq 0){
+  Remove-QuorumSkillsRuntime
+  Log "No Quorum installation found."; exit 0
+}
 
 Log "Will remove (Quorum-owned only):"
 foreach($d in $targets){ Log "  - $d" }
@@ -140,6 +184,7 @@ foreach($d in $targets){
     Err "Refusing to remove unrecognized directory: $d"
   }
 }
+Remove-QuorumSkillsRuntime
 Log "Companions are managed separately (Plannotator, Cloudflare Security Audit, Context7, CodeGraph)."
 Log "Uninstall complete."
 exit 0

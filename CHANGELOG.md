@@ -2,6 +2,28 @@
 
 All notable changes to Quorum are documented here.
 
+## Unreleased
+
+### Added
+- **Quorum Skills (Stage 1, verified-first):** local skill vault at
+  `~/.quorum/skill-vault/`, complete zero-dependency manager CLI (`quorum
+  skills ...`), OpenCode reference bundle (always-on plugin rules, read-only
+  router subagent, automatic manager skill), generic explicit-path adapter
+  (`--skill-dir`, `--instructions-file`, `--rule-file`), Quorum entry menu
+  (Skill manager & router settings / Audit / review), and `/skills` CLI
+  commands: `setup`, `sync`, `host`, `list`, `inspect`, `add`, `update`,
+  `enable`, `disable`, `remove`, `eject`, `backups`, `recover`, `search`,
+  `audit`, `doctor`, `report`, `router`, and `runtime`.
+- Safe adoption with preview-by-default (`--yes` to mutate), backups (newest
+  three), atomic JSON, schema versioning, vault lock, journal recovery,
+  quarantine collisions, symlink preservation, git add/update with exact
+  commits, heuristic audit, doctor, and rough token report.
+- Official installers copy owned manager runtime to `~/.quorum/bin` and
+  `~/.quorum/lib`; uninstallers remove only owned runtime files and keep the
+  vault and user skills.
+- Docs: `docs/skill-manager.md`, `references/skill-manager.md`, README and
+  compatibility/agent-support/architecture/installation notes.
+
 ## 4.1.1
 
 - Validated the npm GitHub Actions trusted publisher for

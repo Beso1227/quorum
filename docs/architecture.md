@@ -1,6 +1,8 @@
 # Architecture
 
-One canonical methodology, many thin adapters, four independent companions.
+One canonical methodology, many thin adapters, four independent companions,
+and an optional local skill vault / manager under `lib/skills/` with host
+templates under `host/`.
 
 ```
 Quorum/
@@ -101,3 +103,31 @@ Quorum/
   self-modifying.
 - **Safety gates:** read-only Audit, approval-gated Plan, authorized Build,
   proof-based Re-audit. Scope Ledger prevents scoring excluded areas.
+
+## Quorum Skills (Stage 1, opt-in)
+
+- **Host-agnostic core:** `lib/skills/` contains the vault, adoption/journal,
+  quarantine, backup/snapshot, catalog, deterministic search, heuristic audit,
+  doctor, report, sources (local + git), runtime ownership, OpenCode adapter,
+  generic explicit-path adapter, and the complete CLI. Zero runtime
+  dependencies; management is implemented once in Node (never duplicated in
+  bash/PowerShell).
+- **Templates:** `host/shared/` (manager skill, shared always-on rules) and
+  `host/opencode/` (read-only router subagent, fail-open always-on plugin).
+- **Vault:** `~/.quorum/skill-vault/` with `skills/<id>/`, `index.json`,
+  `catalog.md`, `manifest.json`, `state.json`, `locks/`, `quarantine/`,
+  `backups/`, `trash/`. Vault lives outside host skill scan roots.
+- **Installed runtime:** official installers copy `bin/quorum-skills.js` to
+  `~/.quorum/bin/` and modules/templates to `~/.quorum/lib/quorum-skills/`
+  with an ownership manifest (marker + hashes); uninstallers remove only owned
+  unmodified runtime files and keep the vault and user skills.
+- **Always-on rules:** shared template rendered into the OpenCode plugin
+  `context` hook or, only for generic hosts with an explicit user-supplied
+  path, a marked instructions block / owned rule file. No undocumented host
+  paths are guessed and no JSON/TOML config is rewritten.
+- **Honest limits:** vaulted skills lose native `@id` invocation and are
+  loaded by reading `SKILL.md`; `--keep` and `eject` are the escape hatches.
+  `report` estimates are labeled rough. `audit` is heuristic, not proof.
+  Only recorded live acceptance runs mark a host verified.
+- **Stage 2 (deferred):** portable `route` command and named host adapters
+  gated on recorded live acceptance runs.

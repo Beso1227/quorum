@@ -121,7 +121,36 @@ else
   fi
 fi
 
-if [ ${#targets[@]} -eq 0 ]; then log "No Quorum installation found."; exit 0; fi
+# Remove only owned skills manager runtime files; keep skill-vault and user skills.
+remove_skills_runtime() {
+  local qhome="${QUORUM_HOME:-$HOME/.quorum}"
+  local removed=0 bin rt
+  bin="$qhome/bin/quorum-skills.js"
+  rt="$qhome/lib/quorum-skills"
+  if command -v node >/dev/null 2>&1 && [ -f "$bin" ]; then
+    if node "$bin" runtime remove --yes >/dev/null 2>&1; then removed=1; fi
+  fi
+  if [ "$removed" -ne 1 ]; then
+    if [ -f "$bin" ] && grep -q 'quorum-skills-runtime:owned' "$bin" 2>/dev/null; then
+      rm -f "$bin"; removed=1
+    fi
+    if [ -d "$rt" ]; then
+      while IFS= read -r -d '' f; do
+        if grep -qE 'quorum-skills-runtime:owned|quorum-skill-router-plugin:owned|quorum-skill-router-agent:owned|quorum-skill-manager:owned|quorum-rules:owned|quorum-fallback-router:owned' "$f" 2>/dev/null; then
+          rm -f "$f"; removed=1
+        fi
+      done < <(find "$rt" -type f -print0 2>/dev/null || true)
+      rmdir "$rt/skills" "$rt/host" "$rt" 2>/dev/null || true
+    fi
+    rmdir "$qhome/lib" "$qhome/bin" 2>/dev/null || true
+  fi
+  if [ "$removed" -eq 1 ]; then log "Removed owned skills manager runtime (skill vault and user skills kept)."; fi
+}
+
+if [ ${#targets[@]} -eq 0 ]; then
+  remove_skills_runtime
+  log "No Quorum installation found."; exit 0
+fi
 
 log "Will remove (Quorum-owned only):"
 for d in "${targets[@]}"; do log "  - $d"; done
@@ -146,6 +175,7 @@ for d in "${targets[@]}"; do
   else err "Refusing to remove unrecognized directory: $d"; fi
 done
 
+remove_skills_runtime
 log "Companions are managed separately (Plannotator, Cloudflare Security Audit, Context7, CodeGraph)."
 log "Uninstall complete."
 exit 0

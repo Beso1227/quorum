@@ -14,11 +14,13 @@ description: >-
   project audit, implementation plan, or verified post-implementation re-audit.
   It assembles specialist reviewers, verifies findings with real evidence,
   scores six engineering pillars, waits for explicit authorization, and
-  supervises approved implementation. Do NOT invoke for trivial typos, small
-  isolated edits, basic formatting, or questions unrelated to repository
-  engineering. Loading this skill does NOT start an audit: when an audit or
-  maintenance assessment is initiated without a specified scope, present the
-  predefined scope selector first and never launch a full audit automatically.
+  supervises approved implementation. Quorum also manages globally installed
+  agent skills, smart skill routing, and the local skill vault on request.
+  Do NOT invoke for trivial typos, small isolated edits, basic formatting, or
+  questions unrelated to repository engineering. Loading this skill does NOT
+  start an audit: when an audit or maintenance assessment is initiated without
+  a specified scope, present the predefined scope selector first and never
+  launch a full audit automatically.
 ---
 
 # Quorum
@@ -26,6 +28,33 @@ description: >-
 A universal, agent-agnostic engineering review board and whole-product
 improvement system. One canonical methodology lives here; every adapter,
 reference, and companion points back to it.
+
+## Entry
+
+Decide the mode before doing any work:
+
+- **Explicit skill-management or settings request** (install, update, remove,
+  list, inspect, back up, restore, enable/disable, scan, or configure skills,
+  the vault, routing, or router settings) → **manager mode** directly. Load
+  `references/skill-manager.md` and use the installed skills CLI. Do not ask
+  the top-level entry question and never start an audit.
+- **Explicit audit, review, assessment, or implementation request** → use the
+  existing core workflow directly. Do not ask the entry question.
+- **Bare `@quorum`, "use Quorum", or an ambiguous request with no clear
+  intent** → ask exactly one question first:
+  1. **Skill manager & router settings**
+  2. **Audit / review**
+
+  Use the host's structured question tool when documented; otherwise show a
+  numbered text menu. A clear request is already an answer — never ask twice.
+  Cancellation stops cleanly. Audit choice continues the core workflow below
+  (auto-invoked audit work still goes through the scope selector; normal
+  implementation work keeps existing behavior). Manager choice loads only
+  `references/skill-manager.md` and asks one compact manager action question;
+  it never starts an audit.
+
+Instruction precedence is fixed: plugin-injected rules → `quorum-skill-manager`
+skill → this Quorum entry menu.
 
 ## Non-negotiable principles
 
@@ -169,6 +198,7 @@ Never skip a gate. "Loading Quorum" is not approval for any stage.
 | `references/persistent-memory.md` | consent-based persistence |
 | `references/traceability.md` | ID and status lifecycle |
 | `references/post-implementation-verification.md` | Stage 3 completion re-audit |
+| `references/skill-manager.md` | manager mode, skill vault, routing, automatic manager |
 
 Adapters in `adapters/` only map this methodology to a host's native mechanism;
 they never redefine it. `adapters/generic.md` covers any agent not listed, and

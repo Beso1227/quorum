@@ -207,6 +207,29 @@ config, or builds an index automatically. See
 5. Users update with `npx @bhany_24/quorum@latest --update ...` (or
    `npx --yes --allow-git=all github:Beso1227/quorum --update ...`).
 
+## Quorum Skills runtime
+
+The installers also copy the owned skills manager runtime to
+`~/.quorum/bin/quorum-skills.js` and `~/.quorum/lib/quorum-skills/` when
+Node.js is available. This makes `node ~/.quorum/bin/quorum-skills.js ...`
+work offline after install and lets `npx @bhany_24/quorum skills ...` refresh
+the owned files. Only owned, marked files are overwritten or removed.
+
+```bash
+# Set up the vault, catalog, manager skill, router subagent, and OpenCode plugin
+npx @bhany_24/quorum skills setup --agent opencode --yes
+
+# Inside OpenCode, `@quorum` then offers:
+#   1. Skill manager & router settings
+#   2. Audit / review
+```
+
+The uninstallers remove only Quorum-owned runtime files and keep
+`~/.quorum/skill-vault` plus all user skills. See
+[`docs/skill-manager.md`](skill-manager.md) for the full command list, safety
+model, routing contract, and honest limits (vaulted skills lose native `@id`
+invocation; `--keep` / `eject` are the escape hatches).
+
 ## Uninstall
 ```bash
 bash install/uninstall.sh --local --agent opencode

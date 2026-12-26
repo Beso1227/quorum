@@ -648,6 +648,28 @@ foreach($id in $targets){
   Log "  Done."
 }
 
+# ---- owned skills manager runtime -------------------------------------------
+function Install-QuorumSkillsRuntime {
+  $node = Get-Command node -ErrorAction SilentlyContinue
+  if(-not $node){
+    Warn "Node.js not found; skills manager runtime not copied to ~/.quorum (manager CLI requires Node.js 22+)."
+    return
+  }
+  $entry = P $Src 'bin' 'quorum-skills.js'
+  if(-not (Test-Path $entry)){
+    Warn "Skills manager runtime source missing: $entry"
+    return
+  }
+  & node $entry runtime install --source $Src --yes | Out-Null
+  if($LASTEXITCODE -eq 0){
+    $qh = if($env:QUORUM_HOME){ $env:QUORUM_HOME } else { P $HomeDir '.quorum' }
+    Log "Skills manager runtime installed under $(P $qh 'bin') and $(P $qh 'lib')"
+  } else {
+    Warn "Skills manager runtime was not updated; run: node `"$entry`" runtime install --source `"$Src`" --yes"
+  }
+}
+Install-QuorumSkillsRuntime
+
 if($isExistingCompanions){
   Hr; Log "COMPANIONS - detecting existing installations (global and local)"
   $cf = Detect-Cloudflare; $pl = Detect-Plannotator
