@@ -27,11 +27,13 @@ All notable changes to Quorum are documented here.
   single cached dot-wobble pass so 60/120/144 Hz displays render smooth motion
   at their physical refresh rate (CSS, transitions and Motion already use that
   same refresh clock).
-- Added a clickable **live total npm downloads** README badge (Shields.io
-  `npm/dt`) and reorganized the badge block into balanced centered rows.
-  It updates automatically without release snapshots; npm currently reports
-  the unpublished package as not found, so the count appears after publication
-  (npm aggregates download stats daily and Shields caches the badge briefly).
+- README: replaced the live Shields.io downloads badge (which rendered as a
+  mismatched red "PACKAGE NOT FOUND OR TOO NEW" plate while
+  `@beso1227/quorum` is unpublished) with a committed Warp-style
+  `DOWNLOADS` badge from the custom badge renderer. It reads the npm weekly
+  downloads API, shows `PENDING` in the standard slate palette until the
+  package is published, and picks up the live count when the badge snapshot
+  is refreshed. Also organized the badge block into balanced centered rows.
 
 ## 4.1.0
 

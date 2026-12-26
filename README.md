@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@beso1227/quorum" title="Live total npm downloads"><img src="https://img.shields.io/npm/dt/@beso1227/quorum?style=for-the-badge&amp;label=DOWNLOADS&amp;labelColor=2b2622&amp;color=3a342f&amp;logo=npm&amp;logoColor=dad2c1" alt="Live total npm downloads" height="44" /></a>
+  <a href="https://www.npmjs.com/package/@beso1227/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg" alt="npm weekly downloads" /></a>
   <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 22 or newer" /></a>
 </p>
 
