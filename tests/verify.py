@@ -110,6 +110,10 @@ try:
     for entry in ["bin/", "lib/", "host/", "install/", "docs/", "references/"]:
         ok(f"package files whitelist includes {entry}",
            isinstance(pkg.get("files"), list) and entry in pkg["files"])
+    for excl in ["!**/.env", "!**/.env.*", "!**/__pycache__/", "!**/*.py[cod]",
+                 "!**/*.log", "!**/*.tgz", "!**/tmp/", "!**/.DS_Store"]:
+        ok(f"package files whitelist excludes {excl}",
+           isinstance(pkg.get("files"), list) and excl in pkg["files"])
     ok("package zero runtime deps", not pkg.get("dependencies"))
     engine_text = pkg.get("engines", {}).get("node", "")
     ok("package node engine requires supported Node.js",
@@ -409,6 +413,10 @@ ok("Publish workflow checks the release tag matches package.json",
    "RELEASE_TAG" in publish_wf and "require('./package.json').version" in publish_wf)
 ok("Publish workflow verifies the package before publishing",
    "tests/verify.py" in publish_wf and "npm pack --dry-run" in publish_wf)
+ok("Publish workflow runs skills tests before publishing",
+   "node --test tests/skills.test.js" in publish_wf)
+ok("Publish workflow syntax-checks the skills CLI",
+   "node --check bin/quorum-skills.js" in publish_wf)
 ok("Publish workflow uses a Node/npm line with trusted publishing support",
    'node-version: "24"' in publish_wf
    and 'registry-url: "https://registry.npmjs.org"' in publish_wf)
@@ -426,6 +434,11 @@ ok("Dependabot covers root npm, website npm, and GitHub Actions",
    dependabot.count('package-ecosystem: "npm"') == 2
    and 'directory: "/website"' in dependabot
    and 'package-ecosystem: "github-actions"' in dependabot)
+ok("Dependabot groups routine dependency updates",
+   dependabot.count("groups:") == 3
+   and "npm-minor-patch:" in dependabot
+   and "website-minor-patch:" in dependabot
+   and "github-actions:" in dependabot)
 matrix_doc = read("docs/compatibility-matrix.md")
 for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-26", "windows-latest"]:
     ok(f"compatibility-matrix covers platform token '{tok}'", tok in matrix_doc)
