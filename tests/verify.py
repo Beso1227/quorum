@@ -419,9 +419,16 @@ ok("README links contributing and security docs",
    "CONTRIBUTING.md" in readme_text and "SECURITY.md" in readme_text)
 gitignore = read(".gitignore")
 for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
-            "*.quorum-bak.*", ".opencode/", ".agents/", ".github/skills/",
+            "*.quorum-bak.*", ".quorum/", ".opencode/", ".agents/", ".github/skills/",
             ".github/modernize/", "website/out/", "website/.next/"]:
     ok(f".gitignore covers {pat}", pat in gitignore)
+for doc_rel, token in [
+    ("references/post-implementation-verification.md", "repository hygiene"),
+    ("references/post-implementation-verification.md", "git ls-files -ci --exclude-standard"),
+    ("references/whole-product-inspection.md", "## repository hygiene"),
+    ("references/implementation.md", "git ls-files -ci --exclude-standard"),
+]:
+    ok(f"{doc_rel} enforces repository hygiene ({token})", token.lower() in read(doc_rel).lower())
 ok("stale static sitemap duplicate removed",
    not (ROOT / "website" / "public" / "sitemap.txt").exists())
 

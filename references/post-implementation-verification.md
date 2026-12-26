@@ -17,11 +17,17 @@ result. Code changes are not evidence a problem is fixed.
    copy, revert/mutate the approved fix and confirm the new test fails; a test
    that stays green is performative, not proof.
 7. Check for regressions in adjacent components.
-8. Identify newly introduced problems and assign new finding IDs. Record any
+8. Check repository hygiene: run `git status --short --ignored` and
+   `git ls-files -ci --exclude-standard`. Ensure generated, runtime, cache,
+   build, and local-state artifacts introduced by the change are covered by
+   `.gitignore` rather than left untracked, and that no secret or `.env` files
+   became trackable. Report gaps as findings; only authorized build changes may
+   add minimal ignore entries, preserving existing user rules.
+9. Identify newly introduced problems and assign new finding IDs. Record any
    performative or weakened tests as findings, not successes.
-9. Recalculate only the applicable pillars (Testing & CI/CD counts real tests
-   only; performative tests are absent coverage).
-10. Produce a before/after report with evidence and final statuses.
+10. Recalculate only the applicable pillars (Testing & CI/CD counts real tests
+    only; performative tests are absent coverage).
+11. Produce a before/after report with evidence and final statuses.
 
 ## Outcomes
 - Verified — original problem resolved, no regression, and real tests would fail

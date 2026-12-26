@@ -44,6 +44,13 @@ missing coverage.
 Secrets, access controls, encryption, sensitive data, input validation, trust
 boundaries, vulnerabilities, dependency security. See `security.md`.
 
+## Repository hygiene
+Tracked build/runtime/generated artifacts, untracked or unignored local state,
+secret or `.env` files that could be committed, and `.gitignore` gaps or overly
+broad rules. Check `git ls-files -ci --exclude-standard` for tracked files that
+ignore rules already cover. Report gaps as findings with exact paths; do not
+edit `.gitignore` during a read-only audit.
+
 ## Infrastructure and deployment
 Servers, hosting, cloud, containers, networking, deployment, CI/CD,
 monitoring, observability, disaster recovery.

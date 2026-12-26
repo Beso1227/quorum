@@ -13,6 +13,10 @@ Begins only after explicit user authorization of a specific approved plan.
   assertions to make the run green.
 - Verify as you go: tests, builds, lint, type checks, security checks where
   relevant, and critical workflow checks. Capture actual command output.
+- When adding local, generated, or runtime artifacts, update `.gitignore` with
+  minimal patterns for the artifacts the change introduces, preserve existing
+  user rules, and verify with `git status --short` and
+  `git ls-files -ci --exclude-standard` before reporting completion.
 - Self-review the diff; track each `Q-T-###`/`Q-U-###` task status
   (`traceability.md`).
 - Report deviations from the plan explicitly, with reason.
