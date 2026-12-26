@@ -4,6 +4,9 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
+- Renamed the planned npm package from `@beso1227/quorum` to
+  `@bhany_24/quorum` so the scope matches the publishing npm account
+  (`bhany_24`); GitHub install and update commands are unchanged.
 - Website: desktop pointers now use a Quorum-styled custom cursor with four
   solid shapes — a rounded arrow, a pointing hand built from rounded finger
   tiles and a palm, a square-capped I-beam and a crosshair with a square hub.
@@ -29,7 +32,7 @@ All notable changes to Quorum are documented here.
   same refresh clock).
 - README: replaced the live Shields.io downloads badge (which rendered as a
   mismatched red "PACKAGE NOT FOUND OR TOO NEW" plate while
-  `@beso1227/quorum` is unpublished) with a committed Warp-style
+  `@bhany_24/quorum` is unpublished) with a committed Warp-style
   `DOWNLOADS` badge from the custom badge renderer. It reads the npm weekly
   downloads API, shows `PENDING` in the standard slate palette until the
   package is published, and picks up the live count when the badge snapshot
@@ -53,7 +56,7 @@ All notable changes to Quorum are documented here.
   scorecard/report template, planning, implementation (red-before-green real
   tests), and post-implementation re-audit (revert/mutation spot-checks, no
   weakened assertions).
-- Renamed the planned npm package to `@beso1227/quorum` (CLI binary
+- Renamed the planned npm package to `@bhany_24/quorum` (CLI binary
   `quorum`), since the unscoped `quorum` name on npm belongs to an unrelated
   package. GitHub install and update commands are unchanged.
 - Normalized repository layout and docs: `brand/` replaces the design-source
@@ -113,8 +116,8 @@ All notable changes to Quorum are documented here.
 ## 4.0.0
 
 - Renamed the project and skill to **Quorum**: GitHub repository
-  `Beso1227/quorum`, npm package `@beso1227/quorum` and CLI `quorum`
-  (`npx @beso1227/quorum`), skill id
+  `Beso1227/quorum`, npm package `@bhany_24/quorum` and CLI `quorum`
+  (`npx @bhany_24/quorum`), skill id
   `quorum`, skill directories `.../skills/quorum`, manifest
   `.quorum-manifest.json`, backups under `~/.quorum/backups/`, and
   traceability IDs `Q-F/P/T/U/V/R`.
@@ -234,4 +237,4 @@ Initial complete release.
   matrix marking host activation as unverified until tested.
 - README, installation guide, architecture, LICENSE, version.
 - npm package with a cross-platform CLI wrapper; supported install method is
-  `npx @beso1227/quorum`.
+  `npx @bhany_24/quorum`.

@@ -54,7 +54,7 @@ Full policy and rationale: [`docs/agent-support.md`](agent-support.md).
   then Git Bash `bash` when available.
 - Other OSes: supported when Node.js 22+ and either `bash` or PowerShell 7
   (`pwsh`) are installed; `install.ps1` runs anywhere `pwsh` is available.
-- npm delivery: `npx @beso1227/quorum ...` on Node.js 22+ (Windows, macOS, Linux).
+- npm delivery: `npx @bhany_24/quorum ...` on Node.js 22+ (Windows, macOS, Linux).
 - All 33 named adapters plus the generic fallback are OS-independent Markdown;
   the installers build paths with the host separator and resolve the home
   directory from `USERPROFILE` (Windows) or `HOME` (macOS/Linux).

@@ -61,6 +61,6 @@ Published URL (default): <https://beso1227.github.io/quorum/>
 
 When editing copy, keep these true to the project state:
 
-- The scoped npm package `@beso1227/quorum` is built but **not yet published** — the site shows the GitHub install as primary.
+- The scoped npm package `@bhany_24/quorum` is built but **not yet published** — the site shows the GitHub install as primary.
 - Host-level automatic activation is **unverified** until recorded in the compatibility matrix.
 - Example scores, findings and commands are always labelled as samples.

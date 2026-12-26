@@ -217,7 +217,7 @@ def _get(gh: GitHub, path: str, default=None):
         return default
 
 
-def npm_downloads(package: str = "@beso1227/quorum") -> tuple[str, str]:
+def npm_downloads(package: str = "@bhany_24/quorum") -> tuple[str, str]:
     """Return (value, palette) for weekly npm downloads.
 
     Weekly downloads are used because they are current and directional; an

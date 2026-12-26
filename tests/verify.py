@@ -91,7 +91,7 @@ except Exception as exc:  # noqa: BLE001
 try:
     pkg = json.loads(read("package.json"))
     ok("package.json valid JSON", True)
-    ok("package name is scoped", pkg.get("name") == "@beso1227/quorum")
+    ok("package name is scoped", pkg.get("name") == "@bhany_24/quorum")
     ok("package bin entry", "quorum" in pkg.get("bin", {}))
     ok("package files whitelist", isinstance(pkg.get("files"), list) and "install/" in pkg["files"])
     ok("package zero runtime deps", not pkg.get("dependencies"))
@@ -581,7 +581,7 @@ ok("README has no third-party shields.io images", "img.shields.io" not in readme
 ok("README downloads badge links to install guidance while npm is pending",
    "badges/downloads.svg" in readme_all
    and "docs/installation.md#install-from-github-or-a-clone-npm-publication-pending" in readme_all
-   and "https://www.npmjs.com/package/@beso1227/quorum" not in readme_all)
+   and "https://www.npmjs.com/package/@bhany_24/quorum" not in readme_all)
 ok("README badges are organized into balanced centered rows",
    readme_all.count('<p align="center">') >= 6)
 render_script = ROOT / ".github" / "scripts" / "render_badges.py"

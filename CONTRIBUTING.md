@@ -23,7 +23,7 @@ PowerShell for installer changes.
 5. Publish with `npm publish` (requires `npm login` and access to the
    `@beso1227` npm scope).
 6. Users update with `npx --yes --allow-git=all github:Beso1227/quorum --update ...` (or
-   `npx @beso1227/quorum@latest --update ...` once published to npm).
+   `npx @bhany_24/quorum@latest --update ...` once published to npm).
 
 ## License and contributions
 

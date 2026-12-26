@@ -9,7 +9,7 @@ Key facts:
 - Workflow: Scope → Audit (read-only) → Plan (read-only) → Build (approved tasks only) → Verify (mandatory re-audit).
 - Scoring: six engineering pillars scored 0–10 with citations; excluded areas are never scored zero. Product, UI/UX, discoverability, update health, security posture, platform and operational readiness get separate verdicts.
 - Companions: optional Plannotator, Cloudflare Security Audit, Context7 and CodeGraph integrations.
-- Installation: Node.js 22+. The scoped npm package `@beso1227/quorum` is not yet published; until then install straight from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`, or clone the repository and run `npx .` from the clone. After publication the same install runs as `npx @beso1227/quorum`.
+- Installation: Node.js 22+. The scoped npm package `@bhany_24/quorum` is not yet published; until then install straight from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`, or clone the repository and run `npx .` from the clone. After publication the same install runs as `npx @bhany_24/quorum`.
 - Host activation levels differ by agent and are tracked honestly in the compatibility matrix.
 
 Links:

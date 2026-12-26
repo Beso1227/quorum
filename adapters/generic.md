@@ -20,7 +20,7 @@ activation as manual and say so.
 Use a distinct, simple agent id (lowercase letters, digits, `.`, `_`, `-`):
 
 ```bash
-npx @beso1227/quorum --agent <agent-id> --local --yes
+npx @bhany_24/quorum --agent <agent-id> --local --yes
 ```
 
 For an unlisted id the installer uses an explicitly labeled **generic
@@ -34,7 +34,7 @@ If the host reads a different directory, pass that directory explicitly with
 `--rollback`, and `--uninstall`):
 
 ```bash
-npx @beso1227/quorum --agent <agent-id> --local \
+npx @bhany_24/quorum --agent <agent-id> --local \
   --dest ./.my-cli/skills/quorum --companions none --yes
 ```
 

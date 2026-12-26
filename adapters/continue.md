@@ -13,7 +13,7 @@ Continue uses project `.continue/` configuration and rules blocks; it is an open
 Recommendation-based: add a Quorum routing rule; automatic skill selection depends on host version.
 
 ## Installation
-Install with `npx @beso1227/quorum --agent continue ...`. The installer shows the
+Install with `npx @bhany_24/quorum --agent continue ...`. The installer shows the
 exact destination in its review step before writing anything. Where the host
 has no documented skill directory, a clearly labeled generic fallback is used;
 confirm that path against this host's current documentation before accepting.

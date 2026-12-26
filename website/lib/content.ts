@@ -510,7 +510,7 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "Is the npm package published yet?",
-    "a": "Not yet. The package is built and ready under @beso1227/quorum, but until it is published you can install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone. After publication the same install runs as npx @beso1227/quorum. We won't claim it's published until it is."
+    "a": "Not yet. The package is built and ready under @bhany_24/quorum, but until it is published you can install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone. After publication the same install runs as npx @bhany_24/quorum. We won't claim it's published until it is."
   },
   {
     "q": "Does it work with my coding agent?",

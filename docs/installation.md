@@ -5,8 +5,8 @@ Context7, CodeGraph) are optional and independently managed.
 
 ## Install from GitHub or a clone (npm publication pending)
 
-The scoped npm package `@beso1227/quorum` is built and ready but **not yet
-published**, so `npx @beso1227/quorum` does not work yet. Clone the
+The scoped npm package `@bhany_24/quorum` is built and ready but **not yet
+published**, so `npx @bhany_24/quorum` does not work yet. Clone the
 repository and run the CLI from the clone root:
 
 ```bash
@@ -17,10 +17,10 @@ npx . --local --agent opencode --companions none --yes
 ```
 
 Requires Node.js 22+ and Git. Nothing is installed permanently. After
-publication the same commands run as `npx @beso1227/quorum` — commands
-elsewhere in this guide that use `npx @beso1227/quorum` describe that
+publication the same commands run as `npx @bhany_24/quorum` — commands
+elsewhere in this guide that use `npx @bhany_24/quorum` describe that
 published form; from a clone, run them as `npx . ...`. Registry-backed
-options such as `npx @beso1227/quorum@latest --update` become available once
+options such as `npx @bhany_24/quorum@latest --update` become available once
 the package is published.
 
 The npm package only delivers the CLI wrapper. All installation logic stays in
@@ -99,7 +99,7 @@ pass `--dest PATH` with `--agent NAME` to install into the exact directory that
 agent reads:
 
 ```bash
-npx @beso1227/quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
+npx @bhany_24/quorum --local --agent my-cli --dest ./.my-cli/skills/quorum --companions none --yes
 ```
 
 `--dest` also works with `--update`, `--status`, `--rollback`, and
@@ -155,7 +155,7 @@ npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent openc
 npx --yes --allow-git=all github:Beso1227/quorum --update --global --all --yes
 npx --yes --allow-git=all github:Beso1227/quorum --update --local --agent codex --yes
 
-# Once published to npm, the same commands also run as npx @beso1227/quorum@latest ...
+# Once published to npm, the same commands also run as npx @bhany_24/quorum@latest ...
 # Roll back: restore the most recent backup for the selected agent/scope.
 # The current install directory is replaced by the newest backup.
 npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
@@ -167,7 +167,7 @@ Direct scripts accept the same flags: `bash install/install.sh --status`,
 `--status` and `--check-update` read the latest version from the repository's
 `VERSION` on `main` (`raw.githubusercontent.com/Beso1227/quorum/main/VERSION`,
 8 s timeout). The npm registry is only used as a fallback for the published
-`@beso1227/quorum` package, and only when its `repository.url` belongs to
+`@bhany_24/quorum` package, and only when its `repository.url` belongs to
 `Beso1227/quorum`. If the machine is offline or neither source is reachable,
 `--status` reports the latest version as unavailable and `--check-update`
 exits `1`; installed versions are still shown from local manifests.
@@ -192,7 +192,7 @@ config, or builds an index automatically. See
 3. Commit, tag (`vX.Y.Z`), and publish with `npm publish` (requires
    `npm login` and access to the `@beso1227` npm scope).
 4. Users update with `npx --yes --allow-git=all github:Beso1227/quorum --update ...` (or
-   `npx @beso1227/quorum@latest --update ...` once published to npm).
+   `npx @bhany_24/quorum@latest --update ...` once published to npm).
 
 ## Uninstall
 ```bash

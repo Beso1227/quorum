@@ -48,7 +48,7 @@ result with a re-audit.
 > **Status - v4.1.0**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx`. The scoped npm package
-> `@beso1227/quorum` is built and ready but **not yet published** — until
+> `@bhany_24/quorum` is built and ready but **not yet published** — until
 > publication, run `npx --yes --allow-git=all github:Beso1227/quorum` (or
 > `npx .` from a clone).
 > Verification: **all static checks pass** (`python tests/verify.py`) and CodeQL
@@ -212,9 +212,9 @@ npx .                                              # interactive
 npx . --local --agent opencode --companions none --yes
 
 # After publication:
-npx @beso1227/quorum                                # interactive
-npx @beso1227/quorum --local --agent opencode --companions none --yes
-npx @beso1227/quorum@latest --update --global --agent opencode --yes
+npx @bhany_24/quorum                                # interactive
+npx @bhany_24/quorum --local --agent opencode --companions none --yes
+npx @bhany_24/quorum@latest --update --global --agent opencode --yes
 ```
 
 Options (all optional; missing values are asked interactively):
@@ -243,7 +243,7 @@ companion's official documented integration — nothing is downloaded or execute
 silently. Uninstall example:
 
 ```bash
-npx @beso1227/quorum --uninstall --local --agent opencode --yes
+npx @bhany_24/quorum --uninstall --local --agent opencode --yes
 ```
 
 ### Updating
@@ -254,7 +254,7 @@ install writes `.quorum-manifest.json` (version, scope, agent, timestamp, origin
 
 The latest available version is read from the repository's `VERSION` on `main`
 (`raw.githubusercontent.com/Beso1227/quorum/main/VERSION`). The npm registry
-is only consulted as a fallback for `@beso1227/quorum`, and only when its
+is only consulted as a fallback for `@bhany_24/quorum`, and only when its
 `repository.url` belongs to `Beso1227/quorum`. Until npm publication, use
 `npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone)
 to install or update.
