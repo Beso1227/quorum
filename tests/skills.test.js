@@ -139,6 +139,19 @@ test('frontmatter: plain, quoted, folded, literal, multiline, CRLF/BOM, invalid'
 // 2. Adoption and vault lifecycle
 // ---------------------------------------------------------------------------
 
+test('util: getHome prefers the platform-native home environment variable', (t) => {
+  const oldHome = process.env.HOME;
+  const oldProfile = process.env.USERPROFILE;
+  t.after(() => {
+    if (oldHome === undefined) delete process.env.HOME; else process.env.HOME = oldHome;
+    if (oldProfile === undefined) delete process.env.USERPROFILE; else process.env.USERPROFILE = oldProfile;
+  });
+  process.env.HOME = 'posix-home';
+  process.env.USERPROFILE = 'win-profile-home';
+  const expected = process.platform === 'win32' ? 'win-profile-home' : 'posix-home';
+  assert.equal(util.getHome(), expected);
+});
+
 test('adoption: dry-run is inert; apply preserves bytes/support files and leaves protected entries', (t) => {
   const env = setupEnv(t);
   const alpha = path.join(env.opencodeSkills, 'alpha-skill');
