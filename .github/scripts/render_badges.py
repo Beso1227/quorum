@@ -217,12 +217,26 @@ def _get(gh: GitHub, path: str, default=None):
         return default
 
 
+def _npm_package_exists(package: str) -> bool:
+    """Return True when the package is published in the npm registry."""
+    url = "https://registry.npmjs.org/" + urllib.parse.quote(package, safe="@")
+    try:
+        req = urllib.request.Request(url, method="GET")
+        req.add_header("User-Agent", "quorum-badges")
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return isinstance(data.get("versions"), dict) and bool(data["versions"])
+    except Exception:  # noqa: BLE001 - fall back to the pending badge
+        return False
+
+
 def npm_downloads(package: str = "@bhany_24/quorum") -> tuple[str, str]:
     """Return (value, palette) for weekly npm downloads.
 
-    Weekly downloads are used because they are current and directional; a
-    package with no download stats yet (404) renders PENDING instead of a
-    misleading zero.
+    Weekly downloads are used because they are current and directional. The
+    downloads API returns 404 until npm records the first download, so a
+    published package with no stats yet renders 0 while an unpublished package
+    renders PENDING.
     """
     url = (
         "https://api.npmjs.org/downloads/point/last-week/"
@@ -239,6 +253,8 @@ def npm_downloads(package: str = "@bhany_24/quorum") -> tuple[str, str]:
         return "?", "slate"
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
+            if _npm_package_exists(package):
+                return "0", "gold"
             return "PENDING", "slate"
         print(f"warning: npm downloads failed: {exc}", file=sys.stderr)
         return "?", "slate"

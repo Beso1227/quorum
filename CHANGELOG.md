@@ -43,9 +43,10 @@ All notable changes to Quorum are documented here.
 - README: replaced the live Shields.io downloads badge (which rendered as a
   mismatched red "PACKAGE NOT FOUND OR TOO NEW" plate while the package was
   unpublished) with a committed Warp-style `DOWNLOADS` badge from the custom
-  badge renderer. It reads the npm weekly downloads API and shows `PENDING`
-  in the standard slate palette until npm has download stats, then picks up
-  the live count when the badge snapshot is refreshed. The badge links to
+  badge renderer. It reads the npm weekly downloads API and shows the weekly
+  download count (or `0` for a published package whose stats have not been
+  aggregated yet; `PENDING` only when the package is not on npm), then picks
+  up the live count when the badge snapshot is refreshed. The badge links to
   the npm package page. Also organized the badge block into balanced centered
   rows.
 
