@@ -220,8 +220,9 @@ def _get(gh: GitHub, path: str, default=None):
 def npm_downloads(package: str = "@bhany_24/quorum") -> tuple[str, str]:
     """Return (value, palette) for weekly npm downloads.
 
-    Weekly downloads are used because they are current and directional; an
-    unpublished package (404) renders PENDING instead of a misleading zero.
+    Weekly downloads are used because they are current and directional; a
+    package with no download stats yet (404) renders PENDING instead of a
+    misleading zero.
     """
     url = (
         "https://api.npmjs.org/downloads/point/last-week/"

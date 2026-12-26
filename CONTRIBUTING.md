@@ -20,10 +20,10 @@ PowerShell for installer changes.
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
 3. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
 4. Create a GitHub Release from the tag with the matching CHANGELOG notes.
-5. Publish with `npm publish` (requires `npm login` and access to the
-   `@beso1227` npm scope).
-6. Users update with `npx --yes --allow-git=all github:Beso1227/quorum --update ...` (or
-   `npx @bhany_24/quorum@latest --update ...` once published to npm).
+5. Publish with `npm publish` or `npm stage publish` + `npm stage approve <id>`
+   (requires `npm login`, 2FA, and access to the `@bhany_24` npm scope).
+6. Users update with `npx @bhany_24/quorum@latest --update ...` (or
+   `npx --yes --allow-git=all github:Beso1227/quorum --update ...`).
 
 ## License and contributions
 

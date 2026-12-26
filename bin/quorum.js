@@ -19,9 +19,9 @@ Platforms: Windows, macOS, Linux; other OSes work when bash or PowerShell 7
 and bash on macOS/Linux, falling back to the other shell when needed.
 
 Usage:
-  npx --yes --allow-git=all github:Beso1227/quorum [options]   (current install channel)
-  npx @bhany_24/quorum [options]                (once published to npm)
+  npx @bhany_24/quorum [options]
   npx @bhany_24/quorum@latest [options]         (force newest published version)
+  npx --yes --allow-git=all github:Beso1227/quorum [options]   (install from GitHub)
 
 Options (all optional; missing values are asked interactively):
   --local              Install into the current project only

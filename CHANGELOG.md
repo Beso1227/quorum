@@ -4,6 +4,10 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
+- Published the scoped npm package **`@bhany_24/quorum@4.1.0`** (staged
+  publish approved through npm 2FA). README, installation docs, website copy,
+  CLI help and the issue template now use `npx @bhany_24/quorum` as the
+  primary install, keeping GitHub and clone installs as fallbacks.
 - Renamed the planned npm package from `@beso1227/quorum` to
   `@bhany_24/quorum` so the scope matches the publishing npm account
   (`bhany_24`); GitHub install and update commands are unchanged.
@@ -31,14 +35,13 @@ All notable changes to Quorum are documented here.
   at their physical refresh rate (CSS, transitions and Motion already use that
   same refresh clock).
 - README: replaced the live Shields.io downloads badge (which rendered as a
-  mismatched red "PACKAGE NOT FOUND OR TOO NEW" plate while
-  `@bhany_24/quorum` is unpublished) with a committed Warp-style
-  `DOWNLOADS` badge from the custom badge renderer. It reads the npm weekly
-  downloads API, shows `PENDING` in the standard slate palette until the
-  package is published, and picks up the live count when the badge snapshot
-  is refreshed. While unpublished, the badge links to the GitHub install
-  guidance instead of the dead npm package URL. Also organized the badge
-  block into balanced centered rows.
+  mismatched red "PACKAGE NOT FOUND OR TOO NEW" plate while the package was
+  unpublished) with a committed Warp-style `DOWNLOADS` badge from the custom
+  badge renderer. It reads the npm weekly downloads API and shows `PENDING`
+  in the standard slate palette until npm has download stats, then picks up
+  the live count when the badge snapshot is refreshed. The badge links to
+  the npm package page. Also organized the badge block into balanced centered
+  rows.
 
 ## 4.1.0
 

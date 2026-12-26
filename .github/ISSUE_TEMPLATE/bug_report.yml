@@ -31,7 +31,7 @@ body:
     id: skill-version
     attributes:
       label: Quorum version
-      description: Output of `npx --yes --allow-git=all github:Beso1227/quorum --version`, `npx @bhany_24/quorum --version` (once published), or `node bin/quorum.js --version`.
+      description: Output of `npx @bhany_24/quorum --version`, `npx --yes --allow-git=all github:Beso1227/quorum --version`, or `node bin/quorum.js --version`.
     validations:
       required: true
   - type: dropdown

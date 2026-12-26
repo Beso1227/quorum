@@ -3,25 +3,33 @@
 Core product: Quorum. Companions (Plannotator, Cloudflare Security Audit,
 Context7, CodeGraph) are optional and independently managed.
 
-## Install from GitHub or a clone (npm publication pending)
+## Install from npm
 
-The scoped npm package `@bhany_24/quorum` is built and ready but **not yet
-published**, so `npx @bhany_24/quorum` does not work yet. Clone the
-repository and run the CLI from the clone root:
+The scoped npm package `@bhany_24/quorum` is published on npm:
 
 ```bash
+npx @bhany_24/quorum                                # interactive
+npx @bhany_24/quorum --local --agent opencode --companions none --yes
+```
+
+Requires Node.js 22+. Nothing is installed permanently.
+
+### Install from GitHub or a clone
+
+Without npm (or to run unreleased commits), install straight from GitHub or
+from a clone:
+
+```bash
+npx --yes --allow-git=all github:Beso1227/quorum                     # interactive
+npx --yes --allow-git=all github:Beso1227/quorum --local --agent opencode --companions none --yes
+
 git clone https://github.com/Beso1227/quorum.git
 cd quorum
 npx .                                              # interactive
 npx . --local --agent opencode --companions none --yes
 ```
 
-Requires Node.js 22+ and Git. Nothing is installed permanently. After
-publication the same commands run as `npx @bhany_24/quorum` — commands
-elsewhere in this guide that use `npx @bhany_24/quorum` describe that
-published form; from a clone, run them as `npx . ...`. Registry-backed
-options such as `npx @bhany_24/quorum@latest --update` become available once
-the package is published.
+Requires Node.js 22+ (and Git for the clone). Nothing is installed permanently.
 
 The npm package only delivers the CLI wrapper. All installation logic stays in
 `install/install.sh` and `install/install.ps1`.
@@ -155,7 +163,7 @@ npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent openc
 npx --yes --allow-git=all github:Beso1227/quorum --update --global --all --yes
 npx --yes --allow-git=all github:Beso1227/quorum --update --local --agent codex --yes
 
-# Once published to npm, the same commands also run as npx @bhany_24/quorum@latest ...
+# The same commands also run from npm: npx @bhany_24/quorum@latest ...
 # Roll back: restore the most recent backup for the selected agent/scope.
 # The current install directory is replaced by the newest backup.
 npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
@@ -189,10 +197,11 @@ config, or builds an index automatically. See
    heading. Installers and the CLI read `VERSION` / `package.json`, so there is
    no third hardcoded copy.
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
-3. Commit, tag (`vX.Y.Z`), and publish with `npm publish` (requires
-   `npm login` and access to the `@beso1227` npm scope).
-4. Users update with `npx --yes --allow-git=all github:Beso1227/quorum --update ...` (or
-   `npx @bhany_24/quorum@latest --update ...` once published to npm).
+3. Commit, tag (`vX.Y.Z`), and publish with `npm publish` (or
+   `npm stage publish` + `npm stage approve <id>`; requires `npm login`, 2FA,
+   and access to the `@bhany_24` npm scope).
+4. Users update with `npx @bhany_24/quorum@latest --update ...` (or
+   `npx --yes --allow-git=all github:Beso1227/quorum --update ...`).
 
 ## Uninstall
 ```bash

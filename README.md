@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/installation.md#install-from-github-or-a-clone-npm-publication-pending" title="npm publication pending — install from GitHub"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg" alt="npm weekly downloads pending" /></a>
+  <a href="https://www.npmjs.com/package/@bhany_24/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg" alt="npm weekly downloads" /></a>
   <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 22 or newer" /></a>
 </p>
 
@@ -47,10 +47,9 @@ result with a re-audit.
 
 > **Status - v4.1.0**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
-> (public, MIT). Install method: `npx`. The scoped npm package
-> `@bhany_24/quorum` is built and ready but **not yet published** — until
-> publication, run `npx --yes --allow-git=all github:Beso1227/quorum` (or
-> `npx .` from a clone).
+> (public, MIT). Install method: `npx @bhany_24/quorum` (published on npm) —
+> or install from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`
+> (or `npx .` from a clone).
 > Verification: **all static checks pass** (`python tests/verify.py`) and CodeQL
 > code scanning is enabled. Host-level automatic activation has not been tested
 > and is recorded as unverified in the
@@ -199,22 +198,22 @@ Copy this prompt into your coding agent (OpenCode, Codex, Claude Code, Cursor,
 Cline, Roo Code, Aider, Kiro, or any other):
 
 ```text
-Install this: npx --yes --allow-git=all github:Beso1227/quorum.
+Install this: npx @bhany_24/quorum.
 ```
 
 ```bash
-# Straight from GitHub (before npm publication):
+# From npm:
+npx @bhany_24/quorum                                # interactive
+npx @bhany_24/quorum --local --agent opencode --companions none --yes
+npx @bhany_24/quorum@latest --update --global --agent opencode --yes
+
+# Straight from GitHub:
 npx --yes --allow-git=all github:Beso1227/quorum                     # interactive
 npx --yes --allow-git=all github:Beso1227/quorum --local --agent opencode --companions none --yes
 
 # From a clone:
 npx .                                              # interactive
 npx . --local --agent opencode --companions none --yes
-
-# After publication:
-npx @bhany_24/quorum                                # interactive
-npx @bhany_24/quorum --local --agent opencode --companions none --yes
-npx @bhany_24/quorum@latest --update --global --agent opencode --yes
 ```
 
 Options (all optional; missing values are asked interactively):
@@ -255,20 +254,20 @@ install writes `.quorum-manifest.json` (version, scope, agent, timestamp, origin
 The latest available version is read from the repository's `VERSION` on `main`
 (`raw.githubusercontent.com/Beso1227/quorum/main/VERSION`). The npm registry
 is only consulted as a fallback for `@bhany_24/quorum`, and only when its
-`repository.url` belongs to `Beso1227/quorum`. Until npm publication, use
-`npx --yes --allow-git=all github:Beso1227/quorum` (or `npx .` from a clone)
-to install or update.
+`repository.url` belongs to `Beso1227/quorum`. You can also install or update
+from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum` (or
+`npx .` from a clone).
 
 Reinstalls move the old copy into `~/.quorum/backups/<key>/<timestamp>`
 (outside agent skill directories, so hosts never discover backups), copy the
 new version, and keep the 3 most recent backups per install path.
 
 ```bash
-npx --yes --allow-git=all github:Beso1227/quorum --status             # installed + latest available
-npx --yes --allow-git=all github:Beso1227/quorum --check-update       # exit 10 if update available
-npx --yes --allow-git=all github:Beso1227/quorum --update --global --all --yes
-npx --yes --allow-git=all github:Beso1227/quorum --update --global --agent opencode --yes
-npx --yes --allow-git=all github:Beso1227/quorum --rollback --global --agent opencode --yes
+npx @bhany_24/quorum --status                          # installed + latest available
+npx @bhany_24/quorum --check-update                    # exit 10 if update available
+npx @bhany_24/quorum --update --global --all --yes
+npx @bhany_24/quorum --update --global --agent opencode --yes
+npx @bhany_24/quorum --rollback --global --agent opencode --yes
 ```
 
 Companions (Cloudflare Security Audit, Plannotator, Context7, CodeGraph) are

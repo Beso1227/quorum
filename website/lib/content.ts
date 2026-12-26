@@ -480,7 +480,7 @@ export const TOP_AGENT_NAMES: string[] = [
 /* Install                                                             */
 /* ------------------------------------------------------------------ */
 
-export const AGENT_INSTALL_PROMPT = `Install this: npx --yes --allow-git=all github:Beso1227/quorum.`;
+export const AGENT_INSTALL_PROMPT = `Install this: npx @bhany_24/quorum.`;
 
 /* ------------------------------------------------------------------ */
 /* FAQ                                                                 */
@@ -509,8 +509,8 @@ export const FAQS: Faq[] = [
     "a": "Each applicable engineering pillar is scored from 0 to 10, with citations. The overall score is the average of the applicable pillars only — anything you excluded is never scored zero. Product, UI/UX, discoverability, update health, security posture, platform and operational readiness get their own separate verdicts."
   },
   {
-    "q": "Is the npm package published yet?",
-    "a": "Not yet. The package is built and ready under @bhany_24/quorum, but until it is published you can install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone. After publication the same install runs as npx @bhany_24/quorum. We won't claim it's published until it is."
+    "q": "Can I install Quorum from npm?",
+    "a": "Yes. Install it with npx @bhany_24/quorum. You can also install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone."
   },
   {
     "q": "Does it work with my coding agent?",
