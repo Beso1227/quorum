@@ -4,6 +4,12 @@ All notable changes to Quorum are documented here.
 
 ## Unreleased
 
+- Added `.github/workflows/publish.yml`: publishing a GitHub Release verifies
+  the tag matches `package.json`, runs the test suite and package dry run, then
+  publishes `@bhany_24/quorum` with npm OIDC trusted publishing (no long-lived
+  token; automatic provenance). npm is configured with the GitHub Actions
+  trusted publisher for `Beso1227/quorum` / `publish.yml` and requires 2FA for
+  publishing with tokens disallowed.
 - Published the scoped npm package **`@bhany_24/quorum@4.1.0`** (staged
   publish approved through npm 2FA). README, installation docs, website copy,
   CLI help and the issue template now use `npx @bhany_24/quorum` as the

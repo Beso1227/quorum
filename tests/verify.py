@@ -347,6 +347,7 @@ for tok in ["context7", "codegraph", ".codegraph/", "managed"]:
 
 # 11. Repository hygiene and community files
 for f in [".gitattributes", ".editorconfig", ".github/workflows/ci.yml",
+          ".github/workflows/publish.yml",
           ".github/dependabot.yml", ".github/PULL_REQUEST_TEMPLATE.md",
           ".github/ISSUE_TEMPLATE/bug_report.yml",
           ".github/ISSUE_TEMPLATE/feature_request.yml",
@@ -366,8 +367,21 @@ ok("CI syntax-checks both bash scripts",
 ok("CI runs ShellCheck on Linux", "shellcheck install/install.sh install/uninstall.sh" in ci)
 ok("CI smoke tests generic fallback agent", "my-custom-agent" in ci)
 ok("CI uses least-privilege permissions", "permissions:" in ci and "contents: read" in ci)
-for wf_rel in [".github/workflows/ci.yml", ".github/workflows/pages.yml",
-               ".github/workflows/badges.yml"]:
+publish_wf = read(".github/workflows/publish.yml")
+ok("Publish workflow runs on published GitHub releases",
+   "release:" in publish_wf and "types: [published]" in publish_wf)
+ok("Publish workflow uses npm OIDC trusted publishing",
+   "id-token: write" in publish_wf and "npm publish" in publish_wf
+   and "NODE_AUTH_TOKEN" not in publish_wf and "npm_token" not in publish_wf.lower())
+ok("Publish workflow checks the release tag matches package.json",
+   "RELEASE_TAG" in publish_wf and "require('./package.json').version" in publish_wf)
+ok("Publish workflow verifies the package before publishing",
+   "tests/verify.py" in publish_wf and "npm pack --dry-run" in publish_wf)
+ok("Publish workflow uses a Node/npm line with trusted publishing support",
+   'node-version: "24"' in publish_wf
+   and 'registry-url: "https://registry.npmjs.org"' in publish_wf)
+for wf_rel in [".github/workflows/ci.yml", ".github/workflows/publish.yml",
+               ".github/workflows/pages.yml", ".github/workflows/badges.yml"]:
     wf_text = read(wf_rel)
     uses = re.findall(r"uses:\s*([^\s#]+)", wf_text)
     ok(f"{wf_rel} pins actions to full commit SHAs",

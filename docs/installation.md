@@ -197,10 +197,14 @@ config, or builds an index automatically. See
    heading. Installers and the CLI read `VERSION` / `package.json`, so there is
    no third hardcoded copy.
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
-3. Commit, tag (`vX.Y.Z`), and publish with `npm publish` (or
-   `npm stage publish` + `npm stage approve <id>`; requires `npm login`, 2FA,
-   and access to the `@bhany_24` npm scope).
-4. Users update with `npx @bhany_24/quorum@latest --update ...` (or
+3. Commit, tag (`vX.Y.Z`), and push `main` plus the tag.
+4. Create a GitHub Release from the tag with matching notes. Publishing the
+   release runs `.github/workflows/publish.yml`, which checks the tag matches
+   `package.json` and publishes `@bhany_24/quorum` through npm OIDC trusted
+   publishing (automatic provenance, no long-lived token). Manual fallback:
+   `npm publish` or `npm stage publish` + `npm stage approve <id>` (requires
+   `npm login`, 2FA, and access to the `@bhany_24` npm scope).
+5. Users update with `npx @bhany_24/quorum@latest --update ...` (or
    `npx --yes --allow-git=all github:Beso1227/quorum --update ...`).
 
 ## Uninstall

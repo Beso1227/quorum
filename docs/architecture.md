@@ -74,7 +74,7 @@ Quorum/
 │   ├── README.md .gitignore next.config.ts postcss.config.mjs
 │   └── package.json package-lock.json tsconfig.json
 └── .github/                      # CI, Pages, badges, issue/PR templates
-    ├── workflows/                # ci.yml, pages.yml, badges.yml
+    ├── workflows/                # ci.yml, publish.yml, pages.yml, badges.yml
     ├── scripts/render_badges.py
     ├── badges/                   # committed SVG/GIF/PNG visuals used by README
     ├── ISSUE_TEMPLATE/
