@@ -2,7 +2,7 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.2.0
 
 ### Added
 - **Quorum Skills (Stage 1, verified-first):** local skill vault at
@@ -23,6 +23,18 @@ All notable changes to Quorum are documented here.
   vault and user skills.
 - Docs: `docs/skill-manager.md`, `references/skill-manager.md`, README and
   compatibility/agent-support/architecture/installation notes.
+
+### Changed
+- Hardened repository and release hygiene: package `files` exclusions keep
+  environment files, caches, logs, archives, and temporary artifacts out of
+  npm packages; Dependabot groups dependency updates; publish verification
+  runs the skills CLI check and skills tests; static verification covers
+  package exclusions, publish parity, and Dependabot grouping.
+- Updated website dependency `lucide-react` from 1.94.0 to 1.96.0.
+
+### Fixed
+- Skills runtime resolves the home directory from the platform-native
+  environment variable, keeping POSIX installs isolated to `HOME`.
 
 ## 4.1.1
 
