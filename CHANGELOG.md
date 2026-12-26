@@ -2,8 +2,12 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.1.1
 
+- Validated the npm GitHub Actions trusted publisher for
+  `@bhany_24/quorum@4.1.1`: publishing a GitHub Release through
+  `.github/workflows/publish.yml` publishes with OIDC and automatic provenance
+  (no long-lived npm token).
 - Added `.github/workflows/publish.yml`: publishing a GitHub Release verifies
   the tag matches `package.json`, runs the test suite and package dry run, then
   publishes `@bhany_24/quorum` with npm OIDC trusted publishing (no long-lived

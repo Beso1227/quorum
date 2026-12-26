@@ -45,7 +45,7 @@ engineering maturity honestly, detects outdated technology, plans improvements,
 waits for explicit authorization, implements approved work, and proves the
 result with a re-audit.
 
-> **Status - v4.1.0**
+> **Status - v4.1.1**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx @bhany_24/quorum` (published on npm) —
 > or install from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`
