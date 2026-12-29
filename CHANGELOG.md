@@ -2,6 +2,15 @@
 
 All notable changes to Quorum are documented here.
 
+## Unreleased
+
+### Fixed
+- Refreshed the committed README dynamic badges from live data so weekly npm
+  downloads and GitHub stars show their current values, and the release badge
+  visible text matches its `aria-label`. The release checklist now includes
+  refreshing badges, and the verifier checks each dynamic badge's visible
+  value matches its `aria-label`.
+
 ## 4.3.0
 
 ### Added
