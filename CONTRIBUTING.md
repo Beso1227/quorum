@@ -17,16 +17,20 @@ PowerShell for installer changes.
 ## Release checklist
 
 1. Bump `VERSION`, `package.json`, and the top `CHANGELOG.md` heading.
-2. Run `python tests/verify.py` and `npm pack --dry-run`.
-3. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
-4. Create a GitHub Release from the tag with the matching CHANGELOG notes.
+2. Refresh the committed dynamic badges from live data:
+   `python .github/scripts/render_badges.py --out dist-badges`, then copy
+   `dist-badges/*.svg` into `.github/badges/` (the read-only badge workflow
+   validates rendering but cannot push to protected `main`).
+3. Run `python tests/verify.py` and `npm pack --dry-run`.
+4. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
+5. Create a GitHub Release from the tag with the matching CHANGELOG notes.
    Publishing the release runs the `Publish` workflow
    (`.github/workflows/publish.yml`), which verifies the tag matches
    `package.json` and publishes to npm with OIDC trusted publishing
    (automatic provenance, no npm token).
-5. Manual fallback: `npm publish` or `npm stage publish` + `npm stage approve
+6. Manual fallback: `npm publish` or `npm stage publish` + `npm stage approve
    <id>` (requires `npm login`, 2FA, and access to the `@bhany_24` npm scope).
-6. Users update with `npx @bhany_24/quorum@latest --update ...` (or
+7. Users update with `npx @bhany_24/quorum@latest --update ...` (or
    `npx --yes --allow-git=all github:Beso1227/quorum --update ...`).
 
 ## License and contributions

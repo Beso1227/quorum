@@ -647,7 +647,16 @@ for b in dynamic_badges:
             ok(f"dynamic badge SVG is valid XML: {b}", True)
         except ET.ParseError as e:
             ok(f"dynamic badge SVG is valid XML: {b}", False, str(e))
-        check_warp_badge(p.read_text(encoding="utf-8", errors="replace"), b, "dynamic")
+        btxt = p.read_text(encoding="utf-8", errors="replace")
+        check_warp_badge(btxt, b, "dynamic")
+        aria = re.search(r'aria-label="([^"]+)"', btxt)
+        visible = re.findall(r">([^<>]+)</text>", btxt)
+        ok(f"dynamic badge visible value matches aria-label: {b}",
+           bool(aria) and len(visible) >= 2
+           and visible[-1] == aria.group(1).split(": ", 1)[-1])
+        if b == "downloads.svg":
+            ok("downloads badge shows a numeric count", bool(aria)
+               and bool(re.fullmatch(r"DOWNLOADS: [\d,]+", aria.group(1))))
 ok("README uses custom dynamic badges from main",
    all(f"badges/{b}" in readme_all for b in dynamic_badges))
 ok("README has no badge URLs on another branch",
