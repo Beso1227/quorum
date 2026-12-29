@@ -659,6 +659,8 @@ for b in dynamic_badges:
                and bool(re.fullmatch(r"DOWNLOADS: [\d,]+", aria.group(1))))
 ok("README uses custom dynamic badges from main",
    all(f"badges/{b}" in readme_all for b in dynamic_badges))
+ok("README dynamic badge URLs are cache-busted with VERSION",
+   all(f"badges/{b}?v={ver}" in readme_all for b in dynamic_badges))
 ok("README has no badge URLs on another branch",
    "quorum/badges/" not in readme_all)
 ok("README uses renamed repository URLs",
