@@ -61,10 +61,8 @@ skill_files = [
     "lib/skills/vault.js", "lib/skills/sources.js", "lib/skills/backup.js",
     "lib/skills/catalog.js", "lib/skills/search.js", "lib/skills/audit.js",
     "lib/skills/doctor.js", "lib/skills/report.js", "lib/skills/opencode.js",
-    "lib/skills/runtime.js", "lib/skills/cli.js",
+    "lib/skills/runtime.js", "lib/skills/discover.js", "lib/skills/cli.js",
     "host/shared/manager-skill/SKILL.md", "host/shared/rules.md",
-    "host/fallback-router/SKILL.md", "host/opencode/router-agent.md",
-    "host/opencode/plugin.js",
 ]
 required.extend(skill_files)
 for rel in required:
@@ -757,40 +755,32 @@ ok("bin help documents skills setup", "skills setup --agent opencode" in binjs)
 ok("package files include lib/ and host/",
    "lib/" in pkg_obj.get("files", []) and "host/" in pkg_obj.get("files", []))
 ok("package test runs skills tests", "tests/skills.test.js" in pkg_obj.get("scripts", {}).get("test", ""))
-for tok in ["Skill manager & router settings", "Audit / review", "manager mode",
+for tok in ["Skill manager & settings", "Audit / review", "manager mode",
             "references/skill-manager.md", "Instruction precedence"]:
     ok(f"SKILL.md entry covers '{tok}'", tok in skill)
 sm_ref = read("references/skill-manager.md")
-for tok in ["Never hand-edit", "--yes", "--confirm-purge", "quorum-skill-router",
-            "catalog.md", "NO_MATCH", "unverified", "quorum-skills.js",
-            "quorum-skill-manager", "numbered", "Cancellation stops cleanly"]:
+for tok in ["Never hand-edit", "--yes", "--confirm-purge", "catalog.md", "NO_MATCH",
+            "unverified", "quorum-skills.js", "quorum-skill-manager", "numbered",
+            "Cancellation stops cleanly", "roots", "inspect", "disable", "enable", "remove"]:
     ok(f"skill-manager reference covers '{tok}'", tok in sm_ref)
+ok("references/skill-manager.md documents router-free manager",
+   "router" not in sm_ref.lower())
 manager_tpl = read("host/shared/manager-skill/SKILL.md")
 for tok in ["quorum-skill-manager", "Do not use for auditing", "project code",
             "quorum-skills.js", "--confirm-purge", "Never hand-edit",
-            "not a manager", "skill-routing rules",
+            "roots", "list", "inspect", "disable", "enable",
             "npx @bhany_24/quorum skills setup"]:
     ok(f"manager template covers '{tok}'", tok.lower() in manager_tpl.lower())
+ok("manager template has no router references", "router" not in manager_tpl.lower())
 rules_tpl = read("host/shared/rules.md")
-for tok in ["Skill management:", "Skill routing:", "{{ROUTER_METHOD}}", "quorum-skill-manager",
-            "~/.quorum/skill-vault/skills/<id>/SKILL.md",
-            "do not expand `~` yourself",
-            "Do not use the manager CLI or filesystem searches"]:
+for tok in ["Skill management:", "quorum-skill-manager", "global",
+            "project-local", "custom", "in place"]:
     ok(f"rules template covers '{tok}'", tok in rules_tpl)
-router_agent = read("host/opencode/router-agent.md")
-for tok in ["mode: subagent", "effect: deny", "action: read", "catalog.md", "NO_MATCH",
-            "confidence", "quorum-skill-router-agent:owned", "action: external_directory",
-            "~/.quorum/skill-vault/*"]:
-    ok(f"router agent covers '{tok}'", tok in router_agent)
-plugin_js = read("host/opencode/plugin.js")
-for tok in ["Plugin.define", "quorum-skill-router:rules", "context", "autoDisabled",
-            "quorum-skill-router-plugin:owned", "Fail open",
-            "~/.quorum/skill-vault/skills/<id>/SKILL.md",
-            "do not expand `~` yourself",
-            "Do not use the manager CLI or filesystem searches"]:
-    ok(f"OpenCode plugin covers '{tok}'", tok in plugin_js)
-ok("OpenCode plugin uses current @opencode/plugin API", "@opencode/plugin" in plugin_js)
-ok("router agent has no model by default", "model:" not in router_agent)
+ok("rules template has no router references", "router" not in rules_tpl.lower())
+ok("legacy router files removed from host templates",
+   not (ROOT / "host" / "fallback-router").exists()
+   and not (ROOT / "host" / "opencode" / "router-agent.md").exists()
+   and not (ROOT / "host" / "opencode" / "plugin.js").exists())
 ok("install.sh copies owned skills runtime",
    "install_skills_runtime" in inst_sh and "runtime install --source" in inst_sh)
 ok("install.ps1 copies owned skills runtime",
@@ -799,26 +789,34 @@ uninst_sh = read("install/uninstall.sh")
 uninst_ps = read("install/uninstall.ps1")
 ok("uninstall.sh removes only owned skills runtime",
    "remove_skills_runtime" in uninst_sh and "quorum-skills-runtime:owned" in uninst_sh
-   and "quorum-skill-router-plugin:owned" in uninst_sh)
+   and "quorum-skill-manager:owned" in uninst_sh
+   and "quorum-skill-router" not in uninst_sh)
 ok("uninstall.ps1 removes only owned skills runtime",
    "Remove-QuorumSkillsRuntime" in uninst_ps and "quorum-skills-runtime:owned" in uninst_ps
-   and "quorum-skill-router-plugin:owned" in uninst_ps)
+   and "quorum-skill-manager:owned" in uninst_ps
+   and "quorum-skill-router" not in uninst_ps)
 sm_doc = read("docs/skill-manager.md")
 for tok in ["Preview by default", "--yes", "skill-vault", "--keep", "eject",
-            "NO_MATCH", "quorum-skill-router", "unverified", "heuristic",
-            "--confirm-purge"]:
+            "NO_MATCH", "unverified", "heuristic", "--confirm-purge",
+            "roots", "list", "inspect", "disable", "enable", "remove", "discover"]:
     ok(f"docs/skill-manager.md covers '{tok}'", tok.lower() in sm_doc.lower())
+ok("docs/skill-manager.md documents native-first opt-in flags",
+   "native-first" in sm_doc.lower() and "--vault" in sm_doc
+   and "--experimental-router" not in sm_doc
+   and "router" not in sm_doc.lower())
 ok("README links skill-manager docs", "docs/skill-manager.md" in read("README.md"))
 ok("installation docs link skill-manager docs", "skill-manager.md" in read("docs/installation.md")
    and "~/.quorum/bin/quorum-skills.js" in read("docs/installation.md"))
 ok("architecture covers skills core",
-   "lib/skills/" in read("docs/architecture.md") and "host/opencode/" in read("docs/architecture.md"))
+   "lib/skills/" in read("docs/architecture.md") and "host/shared/" in read("docs/architecture.md"))
 ok("agent-support covers skill management tiers",
-   "Skill management and routing" in read("docs/agent-support.md")
-   and "quorum-skill-router" in read("docs/agent-support.md"))
+   "Skill management (Stage 1" in read("docs/agent-support.md")
+   and "quorum-skill-manager" in read("docs/agent-support.md")
+   and "router" not in read("docs/agent-support.md").lower())
 ok("compatibility matrix covers Stage 1 skill support",
-   "Skill management and routing support (Stage 1)" in matrix
-   and "quorum-skill-router" in matrix and "unverified" in matrix.lower())
+   "Skill management support (Stage 1)" in matrix
+   and "quorum-skill-manager" in matrix and "unverified" in matrix.lower()
+   and "router" not in matrix.lower())
 ok("CHANGELOG documents Quorum Skills", "Quorum Skills (Stage 1" in read("CHANGELOG.md"))
 bench_js = read("tests/skill-bench.js")
 for tok in ["--native-home", "--quorum-home", "--model", "run",

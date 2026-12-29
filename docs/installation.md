@@ -126,7 +126,7 @@ Every install writes `.quorum-manifest.json` inside the installed skill director
 ```json
 {
   "product": "quorum",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "installed_at": "2026-12-17T13:59:18Z",
   "scope": "global",
   "agent": "opencode",
@@ -216,19 +216,22 @@ work offline after install and lets `npx @bhany_24/quorum skills ...` refresh
 the owned files. Only owned, marked files are overwritten or removed.
 
 ```bash
-# Set up the vault, catalog, manager skill, router subagent, and OpenCode plugin
+# Native-first (default): install the manager skill; leave global skills native
 npx @bhany_24/quorum skills setup --agent opencode --yes
 
+# Opt in to vault storage
+npx @bhany_24/quorum skills setup --agent opencode --vault --yes
+
 # Inside OpenCode, `@quorum` then offers:
-#   1. Skill manager & router settings
+#   1. Skill manager & settings
 #   2. Audit / review
 ```
 
 The uninstallers remove only Quorum-owned runtime files and keep
 `~/.quorum/skill-vault` plus all user skills. See
 [`docs/skill-manager.md`](skill-manager.md) for the full command list, safety
-model, routing contract, and honest limits (vaulted skills lose native `@id`
-invocation; `--keep` / `eject` are the escape hatches).
+model, discovery roots, and honest limits (vault mode moves skills out of
+native discovery; `--keep` / `eject` are the escape hatches).
 
 ## Uninstall
 ```bash

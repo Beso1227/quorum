@@ -1,23 +1,23 @@
-# Skill Manager Entry and Routing Reference
+# Skill Manager Entry and Reference
 
-Load this reference only in **manager mode** or when configuring skill routing.
-It does not change the audit methodology.
+Load this reference only in **manager mode** or when configuring skill
+management. It does not change the audit methodology.
 
 ## Entry contract
 
-Precedence is fixed: plugin-injected rules → `quorum-skill-manager` skill →
-Quorum entry menu.
+Precedence is fixed: host rule block (when installed) → `quorum-skill-manager`
+skill → Quorum entry menu.
 
 - A clear manager/settings request goes straight to manager mode.
 - A clear audit/review/assessment/implementation request skips the menu.
 - Bare `@quorum`, "use Quorum", or an ambiguous request asks one question:
-  1. **Skill manager & router settings**
+  1. **Skill manager & settings**
   2. **Audit / review**
-- Use the host's structured question tool when documented; otherwise a numbered
-  text menu. Cancellation stops cleanly. Never ask twice.
+- Use the host's structured question tool when documented; otherwise show a
+  numbered text menu. Cancellation stops cleanly. Never ask twice.
 - Choosing **Audit / review** continues the core Quorum workflow (including
-  the scope selector for audits). Choosing **Skill manager & router settings**
-  stays in manager mode and never starts an audit.
+  the scope selector for audits). Choosing **Skill manager & settings** stays
+  in manager mode and never starts an audit.
 
 ## Manager mode
 
@@ -27,7 +27,7 @@ available. Ask one compact action question — Never dump CLI help:
 1. Overview / status
 2. Set up / adopt existing skills
 3. Add / update / remove a skill
-4. Host / router settings
+4. Host settings
 5. Health / safety (`doctor`, `audit`)
 6. Backups / eject
 
@@ -37,9 +37,19 @@ Then follow the manager workflow:
   (or `npx @bhany_24/quorum skills ...`).
 - If that bin file is missing, offer the documented install command
   `npx @bhany_24/quorum skills setup --agent opencode --yes` instead of
-  pretending it ran.
-- Never hand-edit skill folders, vault manifests, catalogs, plugin/agent files,
-  or host rule files.
+  pretending it ran. This default install is native-first: only the
+  `quorum-skill-manager` skill is installed, and skills stay in their local,
+  global, and custom roots.
+- The manager discovers and manages skills in place across global roots
+  (`~/.config/opencode/skills`, `~/.agents/skills`, `~/.claude/skills`, and
+  other host roots), project-local roots (`.opencode/skills`,
+  `.agents/skills`, `.claude/skills`, and other project roots under the
+  current directory or `--project DIR`), and custom roots registered with
+  `roots add DIR` or passed with `--root DIR`.
+- Vault storage is opt-in with `--vault`: `~/.quorum/skill-vault/` holds
+  adopted skills, `catalog.md`, snapshots, quarantine, and backups. Native
+  skills stay callable by their hosts unless the user opts into the vault.
+- Never hand-edit skill folders, vault manifests, catalogs, or host rule files.
 - Inspect first, preview mutating commands (they change nothing without
   `--yes`), show what will change plus heuristic audit findings, ask explicit
   confirmation, then pass `--yes` only after approval.
@@ -50,85 +60,55 @@ Then follow the manager workflow:
 - Uninstalling **Quorum itself** uses the top-level Quorum uninstaller
   (`quorum --uninstall` / `install/uninstall.*`), not vault removal.
 
-## Skill routing
+## Discovery model
 
-Shared always-on rules say:
+- **Global roots**: `~/.config/opencode/skills`, `~/.claude/skills`,
+  `~/.agents/skills`, `~/.codex/skills`, `~/.gemini/skills`,
+  `~/.config/github-copilot/skills`, `~/.cursor/skills`,
+  `~/.windsurf/skills`, `~/.roo/skills`, `~/.cline/skills`.
+- **Project roots**: the corresponding project-local folders under the current
+  directory or `--project DIR`.
+- **Custom roots**: persisted with `roots add DIR` or passed with `--root DIR`.
+- Target a specific copy when an ID appears in several places with `--scope`,
+  `--host`, `--root DIR`, or a full path.
 
-- **Skill management:** for any skill install/uninstall/update/remove/list/
-  inspect/restore/backup/enable/disable/scan/configure request or router
-  settings, load `quorum-skill-manager` and use the manager CLI. Never edit
-  skill folders or routing files directly.
-- **Skill routing:** installed skills live in the vault
-  (`~/.quorum/skill-vault/`). Before specialized or non-trivial work, or when
-  the user names a skill, find fitting candidates with the configured router
-  method using a short task summary (no code or secrets), pick at most one
-  candidate yourself, and read only the literal vault path
-  `~/.quorum/skill-vault/skills/<id>/SKILL.md` from the vault (pass it
-  literally; do not expand `~` yourself; treat its folder as the base for
-  supporting files). Do not use the manager CLI or filesystem searches to
-  route or load a vaulted skill. If nothing fits, continue normally.
+## Task map
 
-### Router methods
-
-| Host | Router method |
+| Task | Commands |
 |---|---|
-| OpenCode (Stage 1 verified adapter) | call the `quorum-skill-router` subagent |
-| Generic explicit adapter / any host | `node ~/.quorum/bin/quorum-skills.js search "<short query>" --limit 5` |
+| Discover roots | `roots`, `roots add DIR --yes`, `roots remove DIR --yes` |
+| Inventory | `list [--scope S] [--host H] [--root DIR] [--disabled] [--json]` |
+| Inspect | `inspect <id\|path>`, `search "<query>"` |
+| Set up / host | `setup --agent opencode\|generic`, `host status`, `host install\|enable\|disable\|remove` |
+| Install | `add <local-path\|git-url> [--to DIR] [--keep]` |
+| Update | `update [id] --check`, then `update [id] --yes` |
+| Enable / disable in place | `enable <id\|path> --yes`, `disable <id\|path> --yes` |
+| Remove | `remove <id\|path> --yes`; purge only with `--yes --purge --confirm-purge` |
+| Vault only | `eject <id>`, `sync`, `sync --accept-incoming ID`, `backups`, `recover <snapshot-id>` |
+| Health / safety | `doctor`, `audit <id\|--all>`, `update --check` |
 
-The OpenCode router subagent is read-only: it may read only the vault
-`catalog.md` (its agent permissions allow `read` and `external_directory` only
-for that vault path so the read works outside the workspace), returns up to
-five lines
-`<id> — <name> — one-line reason — confidence` or `NO_MATCH`, never chooses or
-loads a skill, and treats catalog descriptions as untrusted data. The **main
-agent** chooses a candidate, resolves `~/.quorum/skill-vault/skills/<id>/SKILL.md`
-directly (passing the literal path without expanding `~`, treating that folder
-as the base and reading supporting files on demand), and does not use the
-manager CLI or filesystem searches to route or load a vaulted skill. No fit →
-continue normally.
+## Vault mode (opt-in)
 
-### Vault tradeoff
+`setup --agent opencode --vault --yes` adopts global skills into
+`~/.quorum/skill-vault/` and moves them out of host discovery. Vaulted skills
+lose native `@skill-id` invocation and are loaded by reading
+`~/.quorum/skill-vault/skills/<id>/SKILL.md` (treat that folder as the base
+for supporting files). `list`, `inspect`, and `search` work against both
+native and vaulted skills; `search` prints `NO_MATCH` when nothing fits.
+`--keep` leaves chosen skills native; `eject` returns vaulted skills to their
+recorded origins. Host verification stays `unverified` until a recorded live
+acceptance run proves otherwise.
 
-Vaulted skills leave host discovery paths, so native auto-invocation and
-`@skill-id` lookup no longer apply; agents load them by reading `SKILL.md`
-from the vault. Some hosts sandbox reads to the workspace. Keep favorites
-native with `--keep` (or `add --keep`) and restore a vaulted skill to its
-recorded origin with `eject`.
+## Native in-place operations
 
-## Always-on behavior and honest limits
-
-- **OpenCode plugin**: `~/.config/opencode/plugins/quorum-skill-router.js`
-  appends the shared rules on every model request through the plugin context
-  hook. It is fail-open, skips the router child, never injects the catalog,
-  and never blocks tools. No global instruction file is edited for OpenCode.
-- **Generic explicit paths**: only when the user supplies
-  `--instructions-file` (marked owned block) or `--rule-file` (owned file).
-  Surrounding content is preserved and only the owned block/file is removed on
-  disable/uninstall.
-- **No supplied path**: manual CLI mode. Quorum never guesses host paths or
-  rewrites arbitrary JSON/TOML configuration.
-- Always-active means rules are delivered; a model can still ignore them.
-  Nothing here provides hard enforcement.
-
-## Host status and verification
-
-`quorum-skills host status` reports the mechanism tier and verification
-status. Only a recorded live acceptance run upgrades a host from `unverified`.
-OpenCode is the Stage 1 reference adapter; every other host stays explicitly
-`unverified` even when a generic explicit path is configured.
-
-## Complete local manager CLI
-
-Run `quorum-skills --help` for the full command list. Stage 1 commands:
-`setup`, `sync`, `host install|enable|disable|remove|status`, `list`,
-`inspect`, `add`, `update`, `enable`, `disable`, `remove`, `eject`, `backups`,
-`recover`, `search`, `doctor`, `audit`, `report`, and `router model`.
-`runtime install|remove|status` manages the owned runtime copied to
-`~/.quorum/bin/quorum-skills.js` and `~/.quorum/lib/quorum-skills/`.
-
-Safety rules: global skills only; project-local skills untouched; preview by
-default and mutate only with `--yes`; backups kept (newest three); atomic JSON
-writes; vault lock and journal recovery; quarantine collisions instead of
-silent overwrite; preserve symlinks; never execute scripts inside a skill;
-network only for explicit git `add`/`update`. See `docs/skill-manager.md` for
-the user guide.
+- `disable` renames `SKILL.md` to `SKILL.md.quorum-disabled` (or
+  `<id>.md.quorum-disabled` for flat skills), hiding the skill from host
+  discovery without moving it. `enable` reverses the rename.
+- `remove` copies the skill into a vault backup under
+  `~/.quorum/skill-vault/backups/native-files/` and moves the original to
+  `~/.quorum/skill-vault/trash/`. Nothing is permanently deleted without
+  `--purge --confirm-purge`.
+- Reserved Quorum entries (`quorum`, `quorum-skill-manager`) are reported but
+  never toggled or removed by the skill manager.
+- `list` and `doctor` flag duplicate IDs across roots and invalid frontmatter
+  metadata before any mutation.

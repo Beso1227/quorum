@@ -514,7 +514,7 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "Does Quorum manage installed skills?",
-    "a": "Yes. Stage 1 keeps global skills in a local vault at ~/.quorum/skill-vault with an OpenCode adapter (always-on rules, read-only router subagent and manager CLI) plus explicit-path support for other hosts. In one measured comparison of isolated OpenCode profiles with 180 vaulted skills (opencode/hy4-flash-free, 3 runs per prompt), the always-on prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) on a one-word request and loading a vaulted skill used 44,910 vs 58,889 total prompt tokens (-23.7%); routing-only prompts cost more because of the router subagent round-trip. These are example measurements, not a general guarantee - the README links to the method and reproduction script."
+    "a": "Yes. Quorum ships a pro local skill manager CLI that discovers and manages skills in place across global, project-local, and custom skill roots, with native-first defaults: disable/enable by renaming SKILL.md, inspect, search, audit, backed-up removal, and optional git-based add/update. An opt-in local vault at ~/.quorum/skill-vault keeps adopted skills, snapshots, and catalog.md for deterministic local search; in one measured comparison of isolated OpenCode profiles with 180 vaulted skills (opencode/hy4-flash-free, 3 runs per prompt), the always-on prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) and loading a vaulted skill used 44,910 vs 58,889 total prompt tokens (-23.7%). These are example measurements, not a general guarantee - the README links to the method and reproduction script."
   },
   {
     "q": "Does it work with my coding agent?",

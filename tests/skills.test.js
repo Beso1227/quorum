@@ -20,6 +20,7 @@ const doctor = require('../lib/skills/doctor');
 const report = require('../lib/skills/report');
 const opencode = require('../lib/skills/opencode');
 const runtime = require('../lib/skills/runtime');
+const discover = require('../lib/skills/discover');
 const cli = require('../lib/skills/cli');
 
 function setupEnv(t, opts) {
@@ -167,7 +168,6 @@ test('adoption: dry-run is inert; apply preserves bytes/support files and leaves
   // Protected / unrelated entries.
   writeSkill(path.join(env.opencodeSkills, 'quorum'), { name: 'quorum', description: 'Quorum itself' });
   writeSkill(path.join(env.opencodeSkills, 'quorum-skill-manager'), { name: 'quorum-skill-manager', description: 'Manager' });
-  writeSkill(path.join(env.opencodeSkills, 'quorum-skill-router'), { name: 'quorum-skill-router', description: 'Router' });
   writeSkill(path.join(env.opencodeSkills, 'favorite'), { name: 'Favorite', description: 'Keep me' });
   writeSkill(path.join(env.opencodeSkills, '.hidden'), { name: 'hidden', description: 'Hidden' });
   writeSkill(path.join(env.opencodeSkills, 'node_modules', 'nested'), { name: 'nested', description: 'Nested' });
@@ -203,7 +203,7 @@ test('adoption: dry-run is inert; apply preserves bytes/support files and leaves
   assert.equal(applied.manifest.entries['gamma'].origin.path, path.join(env.agentsSkills, 'gamma.md'));
 
   // Protected, hidden, reserved, unrelated entries untouched.
-  for (const keep of ['quorum', 'quorum-skill-manager', 'quorum-skill-router', 'favorite', '.hidden', 'node_modules']) {
+  for (const keep of ['quorum', 'quorum-skill-manager', 'favorite', '.hidden', 'node_modules']) {
     assert.equal(fs.existsSync(path.join(env.opencodeSkills, keep)), true, `${keep} must stay`);
   }
   assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'unrelated-dir', 'notes.txt')), true);
@@ -494,7 +494,7 @@ test('catalog/search: hash refresh, disable exclusion, deterministic ranking, ca
   assert.ok(multi.every((r) => search.snippet(r.description, 160).length <= 161));
 
   // Unicode and multi-word query.
-  const uni = search.searchVault(env.root, 'résumé façade 日本語', 5);
+  const uni = search.searchVault(env.root, 'rÃ©sumÃ© façade 日本語', 5);
   assert.equal(uni[0].id, 'unicode-skill');
   assert.deepEqual(search.searchVault(env.root, 'zzz-nothing', 5), []);
 
@@ -677,14 +677,9 @@ test('report/audit/doctor: labels, arithmetic, findings', (t) => {
   assert.match(rep.label, /not billing advice/);
   assert.equal(rep.vault.entries, 2);
   assert.equal(rep.alwaysOn.fixedTokensRough, Math.ceil(rep.alwaysOn.fixedChars / 4));
-  const pluginSrc = fs.readFileSync(path.join(REPO, 'host/opencode/plugin.js'), 'utf8');
-  const rulesBlock = pluginSrc.match(/const RULES = \[([\s\S]*?)\]\.join/)[1];
-  const rulesParts = [];
-  for (const line of rulesBlock.split(/\r?\n/)) {
-    const m = line.trim().match(/^("(?:[^"\\]|\\.)*"),?$/);
-    if (m) rulesParts.push(JSON.parse(m[1]));
-  }
-  assert.equal(report.FIXED_OVERHEAD_CHARS.pluginRules, rulesParts.join('\n').length);
+  assert.equal(rep.discovered.total, 0, 'temp home has no native skills');
+  assert.equal(rep.alwaysOn.opencode, false);
+  assert.equal(rep.alwaysOn.nativeFirst, true);
   assert.equal(rep.metadata.tokensRough, Math.ceil(rep.metadata.chars / 4));
   assert.equal(rep.catalog.chars, fs.readFileSync(path.join(env.root, 'catalog.md'), 'utf8').length);
   const text = report.formatReport(rep);
@@ -695,6 +690,22 @@ test('report/audit/doctor: labels, arithmetic, findings', (t) => {
   const doc = doctor.runDoctor(env.root);
   assert.ok(doc.issues.some((i) => i.code === 'id.invalid' && /bad\/id/.test(i.message)));
   assert.ok(doc.issues.some((i) => i.code === 'vault.missing'));
+  assert.equal(doc.discovered.total, 0);
+  assert.ok(doc.checks.some((c) => c.code === 'roots'));
+  assert.ok(doc.checks.some((c) => c.code === 'skills.health'));
+
+  // Discovery doctor health: duplicates, unhealthy frontmatter, skipped entries, missing custom root.
+  writeSkill(path.join(env.opencodeSkills, 'dup-skill'), { name: 'Dup', description: 'One' });
+  writeSkill(path.join(env.claudeSkills, 'dup-skill'), { name: 'Dup', description: 'Two' });
+  fs.mkdirSync(path.join(env.opencodeSkills, 'broken-skill'), { recursive: true });
+  fs.writeFileSync(path.join(env.opencodeSkills, 'broken-skill', 'SKILL.md'), 'no frontmatter here\n');
+  writeSkill(path.join(env.opencodeSkills, 'bad id'), { name: 'Bad', description: 'Unsafe id' });
+  const docDiscover = doctor.runDoctor(env.root);
+  assert.ok(docDiscover.discovered.duplicates >= 1);
+  assert.ok(docDiscover.discovered.unhealthy >= 1);
+  assert.ok(docDiscover.issues.some((i) => i.code === 'skills.duplicate'));
+  assert.ok(docDiscover.issues.some((i) => i.code === 'skills.unhealthy'));
+  assert.ok(docDiscover.issues.some((i) => i.code === 'skills.skipped'));
 
   // Stale lock warning and recovery path reported without deleting active lock.
   fs.writeFileSync(path.join(env.root, 'locks', 'vault.lock'), JSON.stringify({ pid: 1, at: '2000-01-01T00:00:00Z' }));
@@ -709,14 +720,14 @@ test('report/audit/doctor: labels, arithmetic, findings', (t) => {
 test('entry UX: Quorum menu, manager reference, and runtime-missing fallback contracts', () => {
   const skill = fs.readFileSync(path.join(REPO, 'SKILL.md'), 'utf8');
   assert.match(skill, /## Entry/);
-  assert.match(skill, /Skill manager & router settings/);
+  assert.match(skill, /Skill manager & settings/);
   assert.match(skill, /Audit \/ review/);
   assert.match(skill, /Bare `@quorum`/);
   assert.match(skill, /never ask twice/);
   assert.match(skill, /Cancellation stops cleanly/);
   assert.match(skill, /Manager choice loads only/);
   assert.match(skill, /never starts an audit/);
-  assert.match(skill, /Instruction precedence is fixed: plugin-injected rules → `quorum-skill-manager`\nskill → this Quorum entry menu/);
+  assert.ok(!/router|experimental-router/i.test(skill), 'Quorum skill has no router references');
 
   const ref = fs.readFileSync(path.join(REPO, 'references', 'skill-manager.md'), 'utf8');
   assert.match(ref, /Never hand-edit skill folders/);
@@ -727,6 +738,7 @@ test('entry UX: Quorum menu, manager reference, and runtime-missing fallback con
   assert.match(ref, /npx @bhany_24\/quorum skills setup --agent opencode --yes/);
   assert.match(ref, /numbered\n  text menu|numbered text menu/i);
   assert.match(ref, /Never dump CLI help/);
+  assert.ok(!/router|experimental-router/i.test(ref), 'references/skill-manager.md has no router references');
 
   const manager = fs.readFileSync(path.join(REPO, 'host', 'shared', 'manager-skill', 'SKILL.md'), 'utf8');
   assert.match(manager, /quorum-skill-manager/);
@@ -734,19 +746,10 @@ test('entry UX: Quorum menu, manager reference, and runtime-missing fallback con
   assert.match(manager, /npx @bhany_24\/quorum skills setup/);
   assert.match(manager, /--confirm-purge/);
   assert.match(manager, /Do not use for auditing/i);
+  assert.ok(!/router/i.test(manager), 'manager skill has no router references');
 });
 
-function loadPluginModule() {
-  let code = fs.readFileSync(path.join(REPO, 'host', 'opencode', 'plugin.js'), 'utf8');
-  code = code.replace(/^import .*$/gm, '');
-  code = code.replace('export default Plugin.define(', 'module.exports = Plugin.define(');
-  const prelude = "const fs = require('node:fs');\nconst os = require('node:os');\nconst path = require('node:path');\n";
-  const module = { exports: {} };
-  const fn = new Function('Plugin', 'module', 'exports', 'process', 'require', prelude + code + '\nreturn module.exports;');
-  return fn({ define: (def) => def }, module, module.exports, process, require);
-}
-
-test('host bundle: exact OpenCode paths, ownership/hash, unrelated protection, model retention, symmetry', (t) => {
+test('host bundle: exact OpenCode paths, ownership/hash, unrelated protection, legacy cleanup, symmetry', (t) => {
   const env = setupEnv(t);
   vault.ensureVault(env.root);
   vault.saveState(env.root, vault.defaultState());
@@ -759,134 +762,54 @@ test('host bundle: exact OpenCode paths, ownership/hash, unrelated protection, m
   assert.equal(fs.readFileSync(mgrFile, 'utf8'), 'unrelated user file\n');
   fs.rmSync(path.dirname(mgrFile), { recursive: true, force: true });
 
-  opencode.installOpenCodeBundle(env.root, { routerModel: 'anthropic/claude-haiku-4-5' });
-  const routerFile = path.join(env.home, '.config', 'opencode', 'agents', 'quorum-skill-router.md');
-  const pluginFile = path.join(env.home, '.config', 'opencode', 'plugins', 'quorum-skill-router.js');
-  for (const f of [mgrFile, routerFile, pluginFile]) assert.equal(fs.existsSync(f), true, `exists: ${f}`);
-
-  const mgrText = fs.readFileSync(mgrFile, 'utf8');
-  const routerText = fs.readFileSync(routerFile, 'utf8');
-  const pluginText = fs.readFileSync(pluginFile, 'utf8');
-  assert.match(mgrText, /quorum-skill-manager:owned/);
-  assert.match(routerText, /quorum-skill-router-agent:owned/);
-  assert.match(pluginText, /quorum-skill-router-plugin:owned/);
-  assert.match(routerText, /mode: subagent/);
-  assert.match(routerText, /model: anthropic\/claude-haiku-4-5/);
-  // Read-only permissions: deny all then allow only read on catalog.md.
-  const perms = routerText.split('permissions:')[1].split('---')[0];
-  assert.match(perms, /action: "\*"[\s\S]*?effect: deny/);
-  assert.match(perms, /action: read[\s\S]*?resource: "~\/\.quorum\/skill-vault\/catalog\.md"[\s\S]*?effect: allow/);
-  assert.match(perms, /action: external_directory[\s\S]*?resource: "~\/\.quorum\/skill-vault\/\*"[\s\S]*?effect: allow/);
-  assert.equal((perms.match(/effect: allow/g) || []).length, 2);
-  assert.ok(!/action: (edit|shell|skill)/.test(perms));
-
-  // Router model retention on reinstall without explicit model.
   opencode.installOpenCodeBundle(env.root, {});
-  assert.match(fs.readFileSync(routerFile, 'utf8'), /model: anthropic\/claude-haiku-4-5/);
-  // Model can be cleared.
-  opencode.setRouterModel(env.root, null);
-  assert.ok(!/^model:/m.test(fs.readFileSync(routerFile, 'utf8')), 'model removed when unset');
-
+  assert.equal(fs.existsSync(mgrFile), true);
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'agents')), false);
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'plugins')), false);
+  const mgrText = fs.readFileSync(mgrFile, 'utf8');
+  assert.match(mgrText, /quorum-skill-manager:owned/);
   const status = opencode.opencodeStatus(env.root);
   assert.equal(status.installed, true);
   assert.equal(status.enabled, true);
   assert.equal(status.verification, 'unverified');
+  assert.equal(status.mechanism, 'native-first');
   assert.equal(status.files.managerSkill.state, 'active');
-  assert.equal(status.files.plugin.owned, true);
+  assert.equal(status.routerExperimental, undefined);
+  assert.equal(vault.loadState(env.root).routerExperimental, undefined);
 
-  // Disable renames owned files to non-discovered extensions, enable restores.
+  // Disable renames the manager file to a non-discovered extension; enable restores it.
   opencode.disableOpenCodeBundle(env.root);
-  for (const f of [mgrFile, routerFile, pluginFile]) {
-    assert.equal(fs.existsSync(f), false);
-    assert.equal(fs.existsSync(`${f}.quorum-disabled`), true);
-  }
+  assert.equal(fs.existsSync(mgrFile), false);
+  assert.equal(fs.existsSync(`${mgrFile}.quorum-disabled`), true);
   assert.equal(opencode.opencodeStatus(env.root).enabled, false);
   assert.equal(vault.loadState(env.root).autoDisabled, true);
   opencode.enableOpenCodeBundle(env.root);
-  for (const f of [mgrFile, routerFile, pluginFile]) {
-    assert.equal(fs.existsSync(f), true);
-    assert.equal(fs.existsSync(`${f}.quorum-disabled`), false);
-  }
+  assert.equal(fs.existsSync(mgrFile), true);
+  assert.equal(fs.existsSync(`${mgrFile}.quorum-disabled`), false);
   assert.equal(opencode.opencodeStatus(env.root).enabled, true);
 
   // Remove refuses modified owned files (hash mismatch) and deletes unmodified ones.
-  fs.writeFileSync(pluginFile, pluginText + '\n// user edit\n');
+  fs.writeFileSync(mgrFile, mgrText + '\n<!-- user edit -->\n');
   const mod = opencode.removeOpenCodeBundle(env.root);
-  assert.equal(mod.skipped.some((s) => s.path === pluginFile && /hash/.test(s.reason)), true);
-  assert.equal(fs.existsSync(pluginFile), true, 'modified file kept');
-  assert.equal(fs.existsSync(routerFile), false);
-  assert.equal(fs.existsSync(mgrFile), false);
+  assert.equal(mod.skipped.some((s) => s.path === mgrFile && /hash/.test(s.reason)), true);
+  assert.equal(fs.existsSync(mgrFile), true, 'modified file kept');
   assert.equal(opencode.opencodeStatus(env.root).installed, false);
-});
-
-test('host bundle: plugin hook injects rules, skips router child, fails open, respects disable', async (t) => {
-  const env = setupEnv(t);
-  vault.ensureVault(env.root);
-  const state = vault.defaultState();
-  state.autoDisabled = false;
-  vault.saveState(env.root, state);
-  const def = loadPluginModule();
-  assert.equal(def.id, 'quorum-skill-router');
-  let captured = null;
-  let hookName = null;
-  const ctx = {
-    session: {
-      hook(name, fn) {
-        hookName = name;
-        captured = fn;
-        return { dispose() {} };
-      }
-    }
-  };
-  await def.setup(ctx);
-  assert.equal(hookName, 'context');
-  assert.equal(typeof captured, 'function');
-
-  const event = { agent: 'build', system: [] };
-  captured(event);
-  assert.equal(event.system.length, 1);
-  assert.match(event.system[0].text, /\[quorum-skill-router:rules\]/);
-  assert.match(event.system[0].text, /quorum-skill-manager/);
-  assert.match(event.system[0].text, /quorum-skill-router` subagent/);
-  assert.match(event.system[0].text, /~\/\.quorum\/skill-vault\/skills\/<id>\/SKILL\.md/);
-  assert.match(event.system[0].text, /do not expand `~` yourself/);
-  assert.match(event.system[0].text, /Do not use the manager CLI or filesystem searches/);
-  captured(event);
-  assert.equal(event.system.length, 1, 'rules not duplicated');
-  assert.ok(!event.system[0].text.includes('## deploy'), 'never injects catalog');
-
-  const child = { agent: 'quorum-skill-router', system: [] };
-  captured(child);
-  assert.equal(child.system.length, 0, 'router child skipped');
-
-  state.autoDisabled = true;
-  vault.saveState(env.root, state);
-  const disabled = { agent: 'build', system: [] };
-  captured(disabled);
-  assert.equal(disabled.system.length, 0, 'disabled plugin is a no-op');
-
-  // Fail-open: invalid state JSON or missing event never throws.
-  fs.writeFileSync(path.join(env.root, 'state.json'), '{ not json');
-  const broken = { agent: 'build', system: [] };
-  assert.doesNotThrow(() => captured(broken));
-  assert.equal(broken.system.length, 0);
-  assert.doesNotThrow(() => captured(null));
-  assert.doesNotThrow(() => captured({ agent: 'build' }));
-
-  // setup itself fails open if host session API is unavailable.
-  const def2 = loadPluginModule();
-  const cleanup = await def2.setup({});
-  assert.equal(typeof cleanup, 'function');
 });
 
 test('host bundle: marked instruction block, rule file, skill dir, idempotency, ownership protection', (t) => {
   const env = setupEnv(t);
   vault.ensureVault(env.root);
-  vault.saveState(env.root, vault.defaultState());
+  const state = vault.defaultState();
+  state.vaultMode = true;
+  vault.saveState(env.root, state);
   const instructions = path.join(env.home, 'INSTRUCTIONS.md');
   const ruleFile = path.join(env.home, 'quorum-rules.md');
   const skillDir = path.join(env.home, 'generic-skills');
   fs.writeFileSync(instructions, '# My rules\n\nKeep this line.\n\n## Tail\nLast line.\n');
+
+  // Generic rules carry management only; no routing rules or vault search rules.
+  assert.match(opencode.renderGenericRules(), /quorum-skill-manager/);
+  assert.ok(!/quorum-skills\.js search/.test(opencode.renderGenericRules()));
 
   opencode.installGenericBundle(env.root, { instructionsFile: instructions, ruleFile, skillDir });
   const after1 = fs.readFileSync(instructions, 'utf8');
@@ -895,7 +818,6 @@ test('host bundle: marked instruction block, rule file, skill dir, idempotency, 
   assert.match(after1, /<!-- quorum-skill-manager:begin -->/);
   assert.match(after1, /<!-- quorum-skill-manager:end -->/);
   assert.match(after1, /quorum-skill-manager/);
-  assert.match(after1, /quorum-skills\.js search/);
   assert.equal((after1.match(/quorum-skill-manager:begin/g) || []).length, 1);
   assert.equal(fs.existsSync(path.join(skillDir, 'quorum-skill-manager', 'SKILL.md')), true);
   assert.match(fs.readFileSync(ruleFile, 'utf8'), /quorum-skill-manager-owned/);
@@ -960,8 +882,8 @@ test('runtime: install copies owned files, status detects changes, remove keeps 
   assert.equal(installed.dryRun, false);
   const bin = path.join(env.qhome, 'bin', 'quorum-skills.js');
   const cliMod = path.join(env.qhome, 'lib', 'quorum-skills', 'skills', 'cli.js');
-  const pluginTpl = path.join(env.qhome, 'lib', 'quorum-skills', 'host', 'opencode', 'plugin.js');
-  for (const f of [bin, cliMod, pluginTpl]) assert.equal(fs.existsSync(f), true, `installed: ${f}`);
+  const managerTpl = path.join(env.qhome, 'lib', 'quorum-skills', 'host', 'shared', 'manager-skill', 'SKILL.md');
+  for (const f of [bin, cliMod, managerTpl]) assert.equal(fs.existsSync(f), true, `installed: ${f}`);
   assert.match(fs.readFileSync(bin, 'utf8'), /quorum-skills-runtime:owned/);
   const status1 = runtime.runtimeStatus();
   assert.equal(status1.installed, true);
@@ -996,7 +918,7 @@ test('runtime: install copies owned files, status detects changes, remove keeps 
   runtime.installRuntime({ sourceRoot: REPO, yes: true });
   const bin3 = path.join(env3.qhome, 'bin', 'quorum-skills.js');
   const mod3 = path.join(env3.qhome, 'lib', 'quorum-skills', 'skills', 'search.js');
-  const plugin3 = path.join(env3.qhome, 'lib', 'quorum-skills', 'host', 'opencode', 'plugin.js');
+  const manager3 = path.join(env3.qhome, 'lib', 'quorum-skills', 'host', 'shared', 'manager-skill', 'SKILL.md');
   fs.appendFileSync(mod3, '\n// user modification\n');
   fs.writeFileSync(path.join(env3.qhome, 'lib', 'quorum-skills', 'unrelated.txt'), 'keep\n');
   const removedPreview = runtime.removeRuntime({ yes: false });
@@ -1005,7 +927,7 @@ test('runtime: install copies owned files, status detects changes, remove keeps 
   const removed = runtime.removeRuntime({ yes: true });
   assert.deepEqual(removed.plan.kept, ['lib/quorum-skills/skills/search.js']);
   assert.equal(fs.existsSync(bin3), false, 'unmodified owned bin removed');
-  assert.equal(fs.existsSync(plugin3), false, 'unmodified owned template removed');
+  assert.equal(fs.existsSync(manager3), false, 'unmodified owned template removed');
   assert.equal(fs.existsSync(mod3), true, 'modified owned file kept');
   assert.equal(fs.existsSync(path.join(env3.qhome, 'lib', 'quorum-skills', 'unrelated.txt')), true, 'unrelated file kept');
   assert.equal(fs.existsSync(path.join(env3.qhome, 'lib', 'quorum-skills', 'runtime.json')), false);
@@ -1020,22 +942,49 @@ test('CLI: preview/apply flow, list/inspect/search/audit/doctor/report, help, ma
   assert.equal(help.status, 0);
   assert.match(help.stdout, /setup --agent opencode\|generic/);
   assert.match(help.stdout, /Preview is the default/);
-  assert.ok(!/^\s*route /m.test(help.stdout), 'Stage 2 route not shipped');
+  assert.match(help.stdout, /--vault/);
+  assert.ok(!/router|experimental-router/i.test(help.stdout), 'router removed from CLI help');
+  assert.match(help.stdout, /roots \[list\]/);
+  assert.match(help.stdout, /inspect <id\|path>/);
 
-  // Setup preview by default, then apply.
+  // Setup preview by default; apply native-first leaves host skills in place.
   const preview = runCli(['setup', '--agent', 'opencode']);
   assert.equal(preview.status, 0, preview.stderr);
   assert.match(preview.stdout, /Preview only/);
+  assert.match(preview.stdout, /native-first \(default\)/);
   assert.equal(fs.existsSync(env.root), false);
   assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'cli-skill')), true);
 
-  const setup = runCli(['setup', '--agent', 'opencode', '--keep', 'favorite', '--yes']);
+  const nativeSetup = runCli(['setup', '--agent', 'opencode', '--yes']);
+  assert.equal(nativeSetup.status, 0, nativeSetup.stderr);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'cli-skill', 'SKILL.md')), true, 'native skill stays in place');
+  assert.equal(fs.existsSync(path.join(env.root, 'skills', 'cli-skill')), false, 'native-first does not vault');
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'skills', 'quorum-skill-manager', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'plugins', 'quorum-skill-router.js')), false);
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'agents', 'quorum-skill-router.md')), false);
+  const nativeList = JSON.parse(runCli(['list', '--json']).stdout);
+  assert.equal(nativeList.vaultMode, false);
+  assert.equal(nativeList.vault.length, 0);
+  assert.ok(nativeList.nativeDiscovered.some((s) => s.id === 'cli-skill'));
+  assert.notEqual(runCli(['sync']).status, 0, 'sync refuses native-first mode');
+
+  // Opt-in vault moves skills into the vault; no router files are installed.
+  assert.notEqual(runCli(['router', 'model']).status, 0, 'router command is gone');
+  const setup = runCli(['setup', '--agent', 'opencode', '--vault', '--keep', 'favorite', '--yes']);
   assert.equal(setup.status, 0, setup.stderr);
   assert.match(setup.stdout, /adopted: 1/);
   assert.equal(fs.existsSync(path.join(env.root, 'skills', 'cli-skill', 'SKILL.md')), true);
-  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'plugins', 'quorum-skill-router.js')), true);
-  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'agents', 'quorum-skill-router.md')), true);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'cli-skill')), false, 'vault mode moves skill out of native root');
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'plugins', 'quorum-skill-router.js')), false);
+  assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'agents', 'quorum-skill-router.md')), false);
   assert.equal(fs.existsSync(path.join(env.home, '.config', 'opencode', 'skills', 'quorum-skill-manager', 'SKILL.md')), true);
+
+  // Existing opt-in vault mode is preserved by a plain re-run.
+  const preserve = runCli(['setup', '--agent', 'opencode', '--yes']);
+  assert.equal(preserve.status, 0, preserve.stderr);
+  assert.match(preserve.stdout, /mode: vault \(opt-in\)/);
+  // Explicit --native refuses while the vault still holds skills.
+  assert.notEqual(runCli(['setup', '--agent', 'opencode', '--native', '--yes']).status, 0);
 
   const list = runCli(['list', '--json']);
   assert.equal(list.status, 0, list.stderr);
@@ -1049,7 +998,7 @@ test('CLI: preview/apply flow, list/inspect/search/audit/doctor/report, help, ma
 
   const searchOut = runCli(['search', 'cli smoke']);
   assert.equal(searchOut.status, 0, searchOut.stderr);
-  assert.match(searchOut.stdout, /^1\. cli-skill — CLI Skill — CLI smoke test skill/);
+  assert.match(searchOut.stdout, /^1\. cli-skill.*CLI Skill.*CLI smoke test skill/);
   const noMatch = runCli(['search', 'qqqzzz']);
   assert.equal(noMatch.stdout.trim(), 'NO_MATCH');
 
@@ -1129,7 +1078,7 @@ test('CLI: preview/apply flow, list/inspect/search/audit/doctor/report, help, ma
   assert.match(fs.readFileSync(path.join(REPO, 'references', 'skill-manager.md'), 'utf8'), /If that bin file is missing/);
 });
 
-test('CLI: generic setup with explicit paths only, router model, sync accept-incoming, update check', (t) => {
+test('CLI: generic setup with explicit paths only, sync accept-incoming, update check', (t) => {
   const env = setupEnv(t);
   const instructions = path.join(env.home, 'AGENTS.md');
   const ruleFile = path.join(env.home, 'quorum-rule.md');
@@ -1138,7 +1087,7 @@ test('CLI: generic setup with explicit paths only, router model, sync accept-inc
   writeSkill(path.join(env.opencodeSkills, 'gen-skill'), { name: 'Gen', description: 'Generic setup skill' });
 
   assert.notEqual(runCli(['setup', '--agent', 'generic']).status, 0, 'generic needs explicit paths');
-  const setup = runCli(['setup', '--agent', 'generic', '--skill-dir', skillDir,
+  const setup = runCli(['setup', '--agent', 'generic', '--vault', '--skill-dir', skillDir,
     '--instructions-file', instructions, '--rule-file', ruleFile, '--yes']);
   assert.equal(setup.status, 0, setup.stderr);
   assert.match(fs.readFileSync(instructions, 'utf8'), /My agent rules\./);
@@ -1152,13 +1101,8 @@ test('CLI: generic setup with explicit paths only, router model, sync accept-inc
   assert.equal(status.installed, true);
   assert.equal(status.verification, 'unverified');
 
-  // Router model preview/apply/unset.
-  assert.match(runCli(['router', 'model']).stdout, /inherits parent model/);
-  assert.match(runCli(['router', 'model', 'openai/gpt-5-mini']).stdout, /Preview only/);
-  assert.equal(runCli(['router', 'model', 'openai/gpt-5-mini', '--yes']).status, 0);
-  assert.match(runCli(['router', 'model']).stdout, /openai\/gpt-5-mini/);
-  assert.notEqual(runCli(['router', 'model', 'bad model name', '--yes']).status, 0);
-  assert.equal(runCli(['router', 'model', '--unset', '--yes']).status, 0);
+  // Router command no longer exists.
+  assert.notEqual(runCli(['router', 'model']).status, 0);
 
   // Sync accept-incoming preview + apply.
   writeSkill(path.join(env.opencodeSkills, 'gen-skill'), { name: 'Gen', description: 'Generic setup skill changed' });
@@ -1188,6 +1132,107 @@ test('CLI: generic setup with explicit paths only, router model, sync accept-inc
   const upd = runCli(['update', 'new-skill', '--check']);
   assert.equal(upd.status, 0);
   assert.match(upd.stdout, /not git-sourced/);
+});
+
+test('native manager: roots, discovery, toggle, flat skills, search, audit, duplicate handling, remove', (t) => {
+  const env = setupEnv(t);
+  const project = path.join(env.base, 'project');
+  const projectSkills = path.join(project, '.opencode', 'skills');
+  const customRoot = path.join(env.base, 'custom-skills');
+  writeSkill(path.join(env.opencodeSkills, 'alpha'), { name: 'Alpha', description: 'Native alpha skill for testing', body: '# Alpha\n\nDo alpha work.\n' });
+  writeSkill(path.join(env.agentsSkills, 'beta'), { name: 'Beta', description: 'Shared beta skill' });
+  writeSkill(path.join(projectSkills, 'gamma'), { name: 'Gamma', description: 'Project gamma skill' });
+  writeSkill(path.join(customRoot, 'delta'), { name: 'Delta', description: 'Custom delta skill' });
+  fs.mkdirSync(env.opencodeSkills, { recursive: true });
+  fs.writeFileSync(path.join(env.opencodeSkills, 'flat-skill.md'), '---\nname: Flat Skill\ndescription: Flat skill file for testing\n---\n# Flat\n');
+
+  // Custom root registration preview then apply.
+  assert.match(runCli(['roots', 'add', customRoot]).stdout, /Preview only/);
+  assert.equal(runCli(['roots', 'add', customRoot, '--yes']).status, 0);
+  const roots = JSON.parse(runCli(['roots', '--json', '--project', project]).stdout).roots;
+  assert.ok(roots.some((r) => r.path === customRoot && r.custom && r.skills === 1));
+  assert.ok(roots.some((r) => r.scope === 'project' && r.path === projectSkills && r.skills === 1));
+
+  // List discovers global, project, custom, and flat skills.
+  const list = JSON.parse(runCli(['list', '--json', '--project', project]).stdout);
+  const ids = list.native.map((s) => s.id);
+  for (const id of ['alpha', 'beta', 'gamma', 'delta', 'flat-skill']) assert.ok(ids.includes(id), 'listed ' + id);
+  const types = Object.fromEntries(list.native.map((s) => [s.id, s.type]));
+  assert.equal(types['flat-skill'], 'flat');
+  assert.equal(list.roots.some((r) => r.path === customRoot), true);
+
+  // Disable hides the skill from default list; inspect reports disabled; enable restores.
+  assert.match(runCli(['disable', 'alpha']).stdout, /Preview only/);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'alpha', 'SKILL.md')), true);
+  assert.equal(runCli(['disable', 'alpha', '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'alpha', 'SKILL.md')), false);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'alpha', 'SKILL.md.quorum-disabled')), true);
+  const visible = JSON.parse(runCli(['list', '--json', '--project', project]).stdout).native.map((s) => s.id);
+  assert.ok(!visible.includes('alpha'));
+  const withDisabled = JSON.parse(runCli(['list', '--json', '--project', project, '--disabled']).stdout).native;
+  assert.equal(withDisabled.find((s) => s.id === 'alpha').disabled, true);
+  const inspDisabled = JSON.parse(runCli(['inspect', 'alpha', '--json']).stdout);
+  assert.equal(inspDisabled.kind, 'native');
+  assert.equal(inspDisabled.enabled, false);
+  assert.equal(inspDisabled.state, 'disabled');
+  assert.equal(runCli(['enable', 'alpha', '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'alpha', 'SKILL.md')), true);
+
+  // Flat skill disables/enables by file suffix and audits as a single file.
+  assert.equal(runCli(['disable', 'flat-skill', '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'flat-skill.md.quorum-disabled')), true);
+  assert.equal(runCli(['enable', 'flat-skill', '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'flat-skill.md')), true);
+  const flatAudit = runCli(['audit', 'flat-skill', '--json']);
+  assert.equal(flatAudit.status, 0, flatAudit.stderr);
+  assert.equal(JSON.parse(flatAudit.stdout)[0].id, 'flat-skill');
+
+  // Search covers native roots and excludes reserved Quorum entries.
+  const searchOut = runCli(['search', 'native alpha testing', '--json']);
+  assert.equal(searchOut.status, 0, searchOut.stderr);
+  const hits = JSON.parse(searchOut.stdout);
+  assert.ok(hits.some((h) => h.id === 'alpha' && h.kind === 'native'));
+  assert.equal(runCli(['search', 'qqqzzz']).stdout.trim(), 'NO_MATCH');
+
+  // Duplicate IDs across roots require an explicit selector.
+  writeSkill(path.join(env.agentsSkills, 'alpha'), { name: 'Alpha Duplicate', description: 'Duplicate alpha' });
+  const dupInspect = runCli(['inspect', 'alpha']);
+  assert.notEqual(dupInspect.status, 0);
+  assert.match(dupInspect.stderr, /multiple roots/);
+  const selInspect = runCli(['inspect', 'alpha', '--root', env.opencodeSkills, '--json']);
+  assert.equal(selInspect.status, 0, selInspect.stderr);
+  assert.equal(JSON.parse(selInspect.stdout).path, path.join(env.opencodeSkills, 'alpha'));
+
+  // Native remove backs up and moves to vault trash, never touches other roots.
+  const previewRemove = runCli(['remove', 'alpha', '--root', env.opencodeSkills]);
+  assert.match(previewRemove.stdout, /Preview only/);
+  const removed = runCli(['remove', 'alpha', '--root', env.opencodeSkills, '--yes']);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'alpha')), false);
+  assert.equal(fs.existsSync(path.join(env.agentsSkills, 'alpha', 'SKILL.md')), true);
+  assert.match(removed.stdout, /Backup:/);
+  assert.ok(fs.readdirSync(path.join(env.root, 'trash')).some((n) => n.endsWith('-alpha')));
+  assert.ok(fs.readdirSync(path.join(env.root, 'backups', 'native-files')).some((n) => n.endsWith('-alpha')));
+
+  // Add --to installs natively and is tracked; purge needs second confirmation.
+  const local = path.join(env.base, 'added-skill');
+  writeSkill(local, { name: 'Added', description: 'Added native skill' });
+  const toDir = path.join(env.base, 'native-target');
+  assert.equal(runCli(['add', local, '--to', toDir, '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(toDir, 'added-skill', 'SKILL.md')), true);
+  const state = vault.loadState(env.root);
+  assert.ok(state.nativeSources['added-skill']);
+  const updNative = runCli(['update', 'added-skill', '--check']);
+  assert.equal(updNative.status, 0);
+  assert.match(updNative.stdout, /not git-sourced/);
+  assert.notEqual(runCli(['remove', 'added-skill', '--root', toDir, '--purge', '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(toDir, 'added-skill')), true);
+
+  // Unregistering a custom root leaves skills on disk.
+  assert.equal(runCli(['roots', 'remove', customRoot, '--yes']).status, 0);
+  assert.equal(fs.existsSync(path.join(customRoot, 'delta', 'SKILL.md')), true);
+  const afterRemoveRoot = runCli(['list', '--json', '--project', project]).stdout;
+  assert.equal(afterRemoveRoot.includes(customRoot.replace(/\\/g, '\\\\')), false);
 });
 
 test('installer/package contracts: zero runtime deps, only builtin/relative requires, installer runtime hooks, bash integration', (t) => {

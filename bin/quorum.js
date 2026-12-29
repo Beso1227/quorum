@@ -64,10 +64,11 @@ Companions are optional and use their own official integrations; this
 installer never downloads or executes companion code silently.
 
 Skills:
-  The 'skills' subcommand manages the local skill vault at
-  ~/.quorum/skill-vault, smart routing, and the automatic skill manager.
-  Run 'npx @bhany_24/quorum skills --help' for all commands. Mutating
-  commands preview by default and require --yes.
+  The 'skills' subcommand is a pro skill manager that discovers and manages
+  skills in place across global, project-local, and custom roots
+  (native-first by default). An opt-in local vault lives at
+  ~/.quorum/skill-vault (--vault). Run 'npx @bhany_24/quorum skills --help'
+  for all commands. Mutating commands preview by default and require --yes.
 `;
 
 const argv = process.argv.slice(2);

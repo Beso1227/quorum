@@ -2,6 +2,37 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.3.0
+
+### Added
+- **Pro local skill manager (native-first):** `quorum skills` now discovers
+  and manages skills in place across global, project-local, and custom roots:
+  `roots` (list/add/remove custom roots), `list`, `inspect`, `enable` /
+  `disable` (rename `SKILL.md` to `SKILL.md.quorum-disabled`, and flat
+  `<id>.md` equivalents), backed-up `remove`, deterministic local `search`,
+  heuristic `audit`, duplicate and metadata health checks, native `add --to
+  DIR` tracking, and `update` for tracked skills. `--json` and
+  `--scope`/`--host`/`--root` selectors work across discovery commands.
+  Reserved Quorum entries are reported but never toggled or removed.
+- **Quorum Skills is native-first by default:** `skills setup` installs only
+  the `quorum-skill-manager` skill and leaves skills in their native roots.
+  Vault storage is opt-in with `--vault`.
+
+### Changed
+- **Removed the skill router entirely:** the fallback-router skill, router
+  subagent, always-on plugin, `router` command, router flags/model, and
+  router templates/rules are gone. Docs, installer markers, host adapters,
+  tests, and website content are router-free.
+- Updated `docs/skill-manager.md`, `references/skill-manager.md`, README,
+  installation, architecture, compatibility, and agent-support docs for the
+  discovery/in-place manager and optional vault.
+- Synced the installed OpenCode manager skill and runtime; uninstallers remove
+  only owned runtime files and keep the vault and user skills.
+
+### Removed
+- Router subagent/plugin files and all experimental router commands and
+  flags.
+
 ## 4.2.0
 
 ### Added

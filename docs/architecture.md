@@ -104,30 +104,34 @@ Quorum/
 - **Safety gates:** read-only Audit, approval-gated Plan, authorized Build,
   proof-based Re-audit. Scope Ledger prevents scoring excluded areas.
 
-## Quorum Skills (Stage 1, opt-in)
+## Quorum Skills (Stage 1, native-first)
 
-- **Host-agnostic core:** `lib/skills/` contains the vault, adoption/journal,
+Native-first is the default: `skills setup` installs only the manager skill
+and leaves global, project-local, and custom skills in native host discovery.
+Vault storage is opt-in (`--vault`).
+
+- **Host-agnostic core:** `lib/skills/` contains root discovery and in-place
+  management (`discover.js`), the optional vault, adoption/journal,
   quarantine, backup/snapshot, catalog, deterministic search, heuristic audit,
-  doctor, report, sources (local + git), runtime ownership, OpenCode adapter,
-  generic explicit-path adapter, and the complete CLI. Zero runtime
-  dependencies; management is implemented once in Node (never duplicated in
-  bash/PowerShell).
-- **Templates:** `host/shared/` (manager skill, shared always-on rules) and
-  `host/opencode/` (read-only router subagent, fail-open always-on plugin).
+  doctor, report, sources (local + git + native tracking), runtime ownership,
+  OpenCode adapter, generic explicit-path adapter, and the complete CLI. Zero
+  runtime dependencies; management is implemented once in Node (never
+  duplicated in bash/PowerShell).
+- **Templates:** `host/shared/` (manager skill and management rule text) and
+  no plugin or subagent files; legacy Quorum plugin files are removed on install.
 - **Vault:** `~/.quorum/skill-vault/` with `skills/<id>/`, `index.json`,
   `catalog.md`, `manifest.json`, `state.json`, `locks/`, `quarantine/`,
-  `backups/`, `trash/`. Vault lives outside host skill scan roots.
+  `backups/`, `trash/`. Vault lives outside host skill scan roots. Native
+  removals store backups and trash under the vault root.
 - **Installed runtime:** official installers copy `bin/quorum-skills.js` to
   `~/.quorum/bin/` and modules/templates to `~/.quorum/lib/quorum-skills/`
   with an ownership manifest (marker + hashes); uninstallers remove only owned
   unmodified runtime files and keep the vault and user skills.
-- **Always-on rules:** shared template rendered into the OpenCode plugin
-  `context` hook or, only for generic hosts with an explicit user-supplied
-  path, a marked instructions block / owned rule file. No undocumented host
-  paths are guessed and no JSON/TOML config is rewritten.
+- **Host rule block:** shared management text rendered into a marked
+  instructions block and/or owned rule file only for the generic adapter with
+  explicit user-supplied paths. No undocumented host paths are guessed and no
+  JSON/TOML config is rewritten.
 - **Honest limits:** vaulted skills lose native `@id` invocation and are
   loaded by reading `SKILL.md`; `--keep` and `eject` are the escape hatches.
   `report` estimates are labeled rough. `audit` is heuristic, not proof.
   Only recorded live acceptance runs mark a host verified.
-- **Stage 2 (deferred):** portable `route` command and named host adapters
-  gated on recorded live acceptance runs.

@@ -45,7 +45,7 @@ engineering maturity honestly, detects outdated technology, plans improvements,
 waits for explicit authorization, implements approved work, and proves the
 result with a re-audit.
 
-> **Status - v4.2.0**
+> **Status - v4.3.0**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx @bhany_24/quorum` (published on npm) —
 > or install from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`
@@ -308,36 +308,49 @@ https://github.com/colbymchenry/codegraph. Explores repositories indexed with
 radius context before grep/read. Indexing is the user's decision and is never
 run silently. See [integrations/codegraph.md](integrations/codegraph.md).
 
-## Skill vault and manager
+## Skill manager and vault
 
-Quorum also includes an opt-in local skills system (Stage 1, verified-first):
-a vault at `~/.quorum/skill-vault/`, smart routing, always-on rules for
-OpenCode, and a complete offline manager CLI.
+Quorum includes an offline local skill manager CLI (Stage 1, verified-first),
+**native-first by default**: global, project-local, and custom skill roots are
+discovered and managed in place, skills stay in host discovery, and only the
+`quorum-skill-manager` skill is installed. The vault at
+`~/.quorum/skill-vault/` is opt-in with `--vault`.
 
 ```bash
-# Preview, then adopt global skills and install the OpenCode bundle
+# Preview, then apply native-first setup (manager skill only)
 npx @bhany_24/quorum skills setup --agent opencode
 npx @bhany_24/quorum skills setup --agent opencode --yes
 
-# Day-to-day management (preview by default; add --yes to mutate)
+# Pro skill manager: discover and manage skills anywhere in place
+node ~/.quorum/bin/quorum-skills.js roots
 node ~/.quorum/bin/quorum-skills.js list
-node ~/.quorum/bin/quorum-skills.js add ./my-skill
+node ~/.quorum/bin/quorum-skills.js inspect <id|path>
+node ~/.quorum/bin/quorum-skills.js search "review changes"
+node ~/.quorum/bin/quorum-skills.js disable <id> --yes
+node ~/.quorum/bin/quorum-skills.js enable <id> --yes
+
+# Opt in to vault storage
+npx @bhany_24/quorum skills setup --agent opencode --vault --yes
+```
+
+```bash
+# Day-to-day management (preview by default; add --yes to mutate)
+node ~/.quorum/bin/quorum-skills.js add ./my-skill --to ~/.config/opencode/skills
 node ~/.quorum/bin/quorum-skills.js update --check
 node ~/.quorum/bin/quorum-skills.js remove old-skill --yes
 ```
 
 Vaulted skills leave host discovery paths and are loaded by reading
 `~/.quorum/skill-vault/skills/<id>/SKILL.md`; keep favorites native with
-`--keep` or restore them with `eject`. OpenCode is the Stage 1 reference
-adapter; other hosts use explicit `--skill-dir`, `--instructions-file`, and
+`--keep` or restore them with `eject`. OpenCode is the reference adapter;
+other hosts use explicit `--skill-dir`, `--instructions-file`, and
 `--rule-file` paths.
 
-Measured across isolated native and Quorum OpenCode profiles with 180 vaulted skills (`opencode/hy4-flash-free`,
-3 runs per prompt): the always-on baseline prompt fell from 18,746 to 6,653
-prompt tokens (-64.5%) and loading a vaulted skill used 44,910 vs 58,889 total
-prompt tokens (-23.7%); routing-only prompts cost more because of the router
-subagent round-trip. These are example measurements, not a general guarantee -
-see the method, limits, and
+Measured across isolated native and Quorum OpenCode profiles with 180 vaulted
+skills (`opencode/hy4-flash-free`, 3 runs per prompt): the always-on baseline
+prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) and loading a vaulted
+skill used 44,910 vs 58,889 total prompt tokens (-23.7%). These are example
+measurements, not a general guarantee - see the method, limits, and
 [reproduction script](tests/skill-bench.js) in
 [`docs/skill-manager.md`](docs/skill-manager.md#measured-impact-and-reproduction).
 Full guide: [`docs/skill-manager.md`](docs/skill-manager.md).
