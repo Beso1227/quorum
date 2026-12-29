@@ -1,7 +1,7 @@
 # Tests and verification
 
-Two kinds of tests exist. Keep them distinct and never claim one was run when
-it wasn't.
+Three kinds of tests and checks exist. Keep them distinct and never claim one
+was run when it wasn't.
 
 ## 1. Static verification (automated, no network)
 
@@ -35,6 +35,52 @@ prompts. For each supported agent/version:
 
 Only mark a host "verified automatic" after an actual discovery test on that
 host/version. Otherwise mark "unverified" or "recommendation-based/manual".
+
+## 3. Optional skill-context benchmark (manual, needs OpenCode)
+
+`tests/skill-bench.js` measures always-on prompt overhead, skill routing, and
+direct vault loading on a real OpenCode CLI. It is not part of `npm test` and
+does not modify your normal profile.
+
+1. Create two disposable HOME/USERPROFILE directories (`NATIVE_HOME` and
+   `QUORUM_HOME`) and never point them at your real home.
+2. Put a minimal `opencode.jsonc` (`{"$schema":"https://opencode.ai/config.json"}`)
+   in each profile's `.config/opencode/` directory. Copy the same global skill
+   folders into each profile's host discovery roots (`.agents/skills`,
+   `.claude/skills`, `.codex/skills`, `.config/opencode/skills` for OpenCode).
+3. Give both profiles access to the chosen model (for example an API-key
+   environment variable or the free model used in the recorded run). Do not
+   copy credentials or profile data into the repository.
+4. Adopt skills in the Quorum profile only:
+   ```bash
+   # POSIX
+   HOME="$QUORUM_HOME" npx @bhany_24/quorum skills setup --agent opencode --yes
+   ```
+   ```powershell
+   # PowerShell (restore after)
+   $env:USERPROFILE = $QUORUM_HOME; $env:HOME = $QUORUM_HOME
+   npx @bhany_24/quorum skills setup --agent opencode --yes
+   ```
+5. From the repository root, run the same four prompts against both profiles:
+   ```bash
+   node tests/skill-bench.js \
+     --native-home "$NATIVE_HOME" \
+     --quorum-home "$QUORUM_HOME" \
+     --opencode /path/to/opencode \
+     --model opencode/hy4-flash-free \
+     --repeats 3 --out skill-bench-results.json
+   ```
+   Add `--conditions baseline` for a quick two-run smoke check.
+
+The script calls `opencode run --standalone --format json` and
+`opencode session export --standalone` with each profile's `HOME`,
+`USERPROFILE`, and XDG directories, then sums step token counts for the main
+session and any router subagent child. Prompt tokens are `input + cache read`;
+this is not a billing calculation. Report medians, correctness, runtime, model,
+skill count, and repeats together; results vary by model, host, and inventory.
+The recorded example is in
+[`docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json`](../docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json)
+and [`docs/skill-manager.md`](../docs/skill-manager.md#measured-impact-and-reproduction).
 
 ## Honesty note
 

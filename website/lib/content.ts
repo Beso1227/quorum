@@ -513,6 +513,10 @@ export const FAQS: Faq[] = [
     "a": "Yes. Install it with npx @bhany_24/quorum. You can also install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone."
   },
   {
+    "q": "Does Quorum manage installed skills?",
+    "a": "Yes. Stage 1 keeps global skills in a local vault at ~/.quorum/skill-vault with an OpenCode adapter (always-on rules, read-only router subagent and manager CLI) plus explicit-path support for other hosts. In one measured comparison of isolated OpenCode profiles with 180 vaulted skills (opencode/hy4-flash-free, 3 runs per prompt), the always-on prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) on a one-word request and loading a vaulted skill used 44,910 vs 58,889 total prompt tokens (-23.7%); routing-only prompts cost more because of the router subagent round-trip. These are example measurements, not a general guarantee - the README links to the method and reproduction script."
+  },
+  {
     "q": "Does it work with my coding agent?",
     "a": "It supports 33 named agents plus a generic fallback that accepts any lowercase CLI agent id and an explicit --dest path. Activation levels vary by host, and automatic activation is marked unverified until a real host test is recorded in the compatibility matrix."
   },
@@ -595,6 +599,10 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       {
         "label": "Installation guide",
         "href": `${REPO_BLOB}/docs/installation.md`
+      },
+      {
+        "label": "Skill manager & measured impact",
+        "href": `${REPO_BLOB}/docs/skill-manager.md`
       },
       {
         "label": "Compatibility matrix",

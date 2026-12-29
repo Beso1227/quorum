@@ -677,6 +677,14 @@ test('report/audit/doctor: labels, arithmetic, findings', (t) => {
   assert.match(rep.label, /not billing advice/);
   assert.equal(rep.vault.entries, 2);
   assert.equal(rep.alwaysOn.fixedTokensRough, Math.ceil(rep.alwaysOn.fixedChars / 4));
+  const pluginSrc = fs.readFileSync(path.join(REPO, 'host/opencode/plugin.js'), 'utf8');
+  const rulesBlock = pluginSrc.match(/const RULES = \[([\s\S]*?)\]\.join/)[1];
+  const rulesParts = [];
+  for (const line of rulesBlock.split(/\r?\n/)) {
+    const m = line.trim().match(/^("(?:[^"\\]|\\.)*"),?$/);
+    if (m) rulesParts.push(JSON.parse(m[1]));
+  }
+  assert.equal(report.FIXED_OVERHEAD_CHARS.pluginRules, rulesParts.join('\n').length);
   assert.equal(rep.metadata.tokensRough, Math.ceil(rep.metadata.chars / 4));
   assert.equal(rep.catalog.chars, fs.readFileSync(path.join(env.root, 'catalog.md'), 'utf8').length);
   const text = report.formatReport(rep);
@@ -840,6 +848,9 @@ test('host bundle: plugin hook injects rules, skips router child, fails open, re
   assert.match(event.system[0].text, /\[quorum-skill-router:rules\]/);
   assert.match(event.system[0].text, /quorum-skill-manager/);
   assert.match(event.system[0].text, /quorum-skill-router` subagent/);
+  assert.match(event.system[0].text, /~\/\.quorum\/skill-vault\/skills\/<id>\/SKILL\.md/);
+  assert.match(event.system[0].text, /do not expand `~` yourself/);
+  assert.match(event.system[0].text, /Do not use the manager CLI or filesystem searches/);
   captured(event);
   assert.equal(event.system.length, 1, 'rules not duplicated');
   assert.ok(!event.system[0].text.includes('## deploy'), 'never injects catalog');
