@@ -136,7 +136,7 @@ remove_skills_runtime() {
     fi
     if [ -d "$rt" ]; then
       while IFS= read -r -d '' f; do
-        if grep -qE 'quorum-skills-runtime:owned|quorum-skill-router-plugin:owned|quorum-skill-router-agent:owned|quorum-skill-manager:owned|quorum-rules:owned|quorum-fallback-router:owned' "$f" 2>/dev/null; then
+        if grep -qE 'quorum-skills-runtime:owned|quorum-skill-manager:owned|quorum-rules:owned' "$f" 2>/dev/null; then
           rm -f "$f"; removed=1
         fi
       done < <(find "$rt" -type f -print0 2>/dev/null || true)

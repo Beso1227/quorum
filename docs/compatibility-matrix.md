@@ -85,17 +85,16 @@ does not imply a specific agent runtime was tested.
 Update this table only with evidence. Never invent integration paths or
 activation support.
 
-## Skill management and routing support (Stage 1)
+## Skill management support (Stage 1)
 
-Kept separate from the Quorum methodology activation table above. Honest
-status: fixture tests never upgrade a host; only a recorded live acceptance
-run does.
+Kept separate from the Quorum methodology activation table above; native-first
+is the default. Honest status: fixture tests never upgrade a host; only a
+recorded live acceptance run does. Skills are discovered and managed in place
+across global, project-local, and custom roots; vault storage is opt-in
+(`--vault`).
 
-| Host | Mechanism | Always-on rules | Router method | Verification |
+| Host | Mechanism | Always-on rules | Discovery | Verification |
 |---|---|---|---|---|
-| OpenCode | Reference adapter: plugin + manager skill + read-only router subagent | Plugin `context` hook (fail-open) | `quorum-skill-router` subagent | Unverified (pending recorded live acceptance run) |
-| Any agent (generic explicit paths) | `--skill-dir`, `--instructions-file` marked block, `--rule-file` owned file | Only at user-supplied documented paths | Local CLI `search` | Unverified |
-| Any agent (manual) | Local CLI only | None | Local CLI `search` | Unverified |
-
-Stage 2 portable `route` command and additional named host adapters are
-deferred until each has a recorded live acceptance test.
+| OpenCode | Native `quorum-skill-manager` skill by default; opt-in vault storage | None | Native host discovery across global/project/custom roots; local CLI `search` for vault entries | Unverified (pending recorded live acceptance run) |
+| Any agent (generic explicit paths) | `--skill-dir`, `--instructions-file` marked block, `--rule-file` owned file | Management block only for explicit user-supplied paths | Native host discovery; local CLI `search` | Unverified |
+| Any agent (manual) | Local CLI only | None | Native host discovery; local CLI `search` | Unverified |

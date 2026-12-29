@@ -51,15 +51,16 @@ does not modify your normal profile.
 3. Give both profiles access to the chosen model (for example an API-key
    environment variable or the free model used in the recorded run). Do not
    copy credentials or profile data into the repository.
-4. Adopt skills in the Quorum profile only:
+4. Opt the Quorum profile into vault storage; setup is native-first by default,
+   so pass `--vault`:
    ```bash
    # POSIX
-   HOME="$QUORUM_HOME" npx @bhany_24/quorum skills setup --agent opencode --yes
+   HOME="$QUORUM_HOME" npx @bhany_24/quorum skills setup --agent opencode --vault --yes
    ```
    ```powershell
    # PowerShell (restore after)
    $env:USERPROFILE = $QUORUM_HOME; $env:HOME = $QUORUM_HOME
-   npx @bhany_24/quorum skills setup --agent opencode --yes
+   npx @bhany_24/quorum skills setup --agent opencode --vault --yes
    ```
 5. From the repository root, run the same four prompts against both profiles:
    ```bash
@@ -75,7 +76,8 @@ does not modify your normal profile.
 The script calls `opencode run --standalone --format json` and
 `opencode session export --standalone` with each profile's `HOME`,
 `USERPROFILE`, and XDG directories, then sums step token counts for the main
-session and any router subagent child. Prompt tokens are `input + cache read`;
+session. Native and vault profiles both use the same OpenCode CLI; the script
+has no special-casing for vaulted profiles. Prompt tokens are `input + cache read`;
 this is not a billing calculation. Report medians, correctness, runtime, model,
 skill count, and repeats together; results vary by model, host, and inventory.
 The recorded example is in

@@ -3,7 +3,7 @@
 
 // Optional manual benchmark for the Quorum Skills OpenCode bundle.
 // Not part of `npm test`: it launches a real OpenCode CLI against two isolated
-// HOME profiles (one with native skills, one with Quorum's vault + router).
+// HOME profiles (one with native skills, one with Quorum's opt-in vault).
 //
 // Usage:
 //   node tests/skill-bench.js \

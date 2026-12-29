@@ -1,238 +1,168 @@
-# Quorum Skills — local skill vault, routing, and manager
+# Quorum Skills — Skill Manager and Optional Vault
 
-Quorum Skills keeps globally installed agent skills in a local vault, routes
-tasks to the right skill without loading every description into the main
-context, and gives the agent a complete local manager CLI for installing,
-updating, removing, backing up, restoring, enabling/disabling, scanning, and
-ejecting skills.
-
-Stage 1 is **verified-first**: OpenCode is the reference adapter; any other
-host gets an explicit-path generic adapter (`--skill-dir`,
-`--instructions-file`, `--rule-file`) or manual CLI mode. No untested host is
-claimed as verified.
+Quorum includes an offline, dependency-free skill manager CLI for agent skills
+anywhere on the machine. It discovers global, project-local, and custom skill
+directories and manages them in place. **Native-first** is the default: skills
+stay in host discovery roots and only the `quorum-skill-manager` skill is
+installed. A local vault at `~/.quorum/skill-vault/` is opt-in with `--vault`.
 
 ## Quick start
 
 ```bash
-# Preview adoption of existing global skills + OpenCode bundle install
+# Preview, then install the native-first manager skill for OpenCode
 npx @bhany_24/quorum skills setup --agent opencode
-
-# Apply (vault + catalog + manager skill + router subagent + plugin)
 npx @bhany_24/quorum skills setup --agent opencode --yes
 
-# Or manage with the installed runtime copied by the official installers
-node ~/.quorum/bin/quorum-skills.js host status
+# Discover and manage skills anywhere
+node ~/.quorum/bin/quorum-skills.js roots
+node ~/.quorum/bin/quorum-skills.js list
+node ~/.quorum/bin/quorum-skills.js inspect <id|path>
+node ~/.quorum/bin/quorum-skills.js search "review changes"
+node ~/.quorum/bin/quorum-skills.js disable <id> --yes
+node ~/.quorum/bin/quorum-skills.js enable <id> --yes
+node ~/.quorum/bin/quorum-skills.js remove <id> --yes
+
+# Optional vault storage
+npx @bhany_24/quorum skills setup --agent opencode --vault --yes
 ```
 
-After setup, OpenCode gets:
+Inside OpenCode, `@quorum` offers:
 
-| File | Purpose |
+1. Skill manager & settings
+2. Audit / review
+
+## Discovery model
+
+The manager scans roots without moving anything unless asked:
+
+| Scope | Roots |
 |---|---|
-| `~/.config/opencode/skills/quorum-skill-manager/SKILL.md` | Auto-loaded manager skill |
-| `~/.config/opencode/agents/quorum-skill-router.md` | Isolated read-only router subagent |
-| `~/.config/opencode/plugins/quorum-skill-router.js` | Always-on rules via the plugin `context` hook |
+| Global | `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`, `~/.codex/skills`, `~/.gemini/skills`, `~/.config/github-copilot/skills`, `~/.cursor/skills`, `~/.windsurf/skills`, `~/.roo/skills`, `~/.cline/skills` |
+| Project | The same host folders under the current directory or `--project DIR` (`.opencode/skills`, `.agents/skills`, `.claude/skills`, `.codex/skills`, `.gemini/skills`, `.github/skills`, `.cursor/skills`, `.windsurf/skills`, `.roo/skills`, `.cline/skills`) |
+| Custom | Directories registered with `roots add DIR` (stored in `state.json`) or passed with `--root DIR` |
 
-The vault lives at `~/.quorum/skill-vault/` and the installed runtime at
-`~/.quorum/bin/quorum-skills.js` plus `~/.quorum/lib/quorum-skills/`.
+A skill is a directory containing `SKILL.md` (active) or
+`SKILL.md.quorum-disabled` (disabled), or a flat `<id>.md` file in a skill
+root. Each scan reports health (frontmatter presence, description, length),
+duplicate IDs across roots, and skipped entries. Discovery options
+`--scope global|project|custom`, `--host HOST`, and `--root DIR` filter every
+command that reads native roots.
 
-## What vaulting changes (important)
+## Command surface
 
-Vaulted skills are moved out of host discovery paths into
-`~/.quorum/skill-vault/skills/<id>/`. They therefore **lose native host
-skill-tool / `@skill-id` invocation**. The main agent loads a vaulted skill by
-reading `~/.quorum/skill-vault/skills/<id>/SKILL.md` (treating that folder as
-the base for supporting files).
+Mutating commands **preview by default** and change nothing without `--yes`.
+Backups are taken before replace or destructive operations.
 
-Some hosts sandbox file reads to the workspace. Keep favorites native with
-`--keep`:
+| Area | Commands |
+|---|---|
+| Roots | `roots`, `roots add DIR [--host H] [--label L] --yes`, `roots remove DIR --yes` |
+| Inventory | `list [--scope S] [--host H] [--root DIR] [--disabled] [--native] [--vault] [--json]`, `report` |
+| Inspect / search | `inspect <id\|path>`, `search "<query>" [--limit N] [--native\|--vault] [--disabled]` |
+| Install | `add <local-path\|git-url> [--ref REF] [--path SUBPATH] [--skill ID] [--id ID] [--to DIR] [--keep] [--keep-dir DIR] [--dry-run] [--yes]` |
+| Update | `update [id] [--check] [--yes]` |
+| Enable / disable | `enable <id\|path> [--scope S] [--host H] [--root DIR] [--native\|--vault] --yes`, `disable` with the same flags |
+| Remove | `remove <id\|path> [--scope S] [--host H] [--root DIR] [--native\|--vault] [--purge --confirm-purge] --yes` |
+| Health / safety | `doctor`, `audit <id\|path>\|--all` (read-only heuristic scan — not proof) |
+| Setup / host | `setup --agent opencode\|generic`, `host status\|install\|enable\|disable\|remove` |
+| Vault | `sync [--yes] [--accept-incoming ID]`, `eject [id] --yes`, `backups`, `recover <snapshot-id> --yes` |
+| Runtime | `runtime status\|install\|remove` |
 
-```bash
-# Skip specific skills during setup/sync (leave them in place)
-npx @bhany_24/quorum skills setup --agent opencode --keep my-favorite --yes
+### Native in-place management
 
-# Add a new skill directly to the native OpenCode skill folder
-npx @bhany_24/quorum skills add ./my-skill --keep --yes
+- `list` prints discovered roots with counts, native skills by scope/host,
+  disabled entries, vault entries, duplicates, skipped items, and quarantined
+  copies. `--json` exposes the full structured payload.
+- `inspect` shows metadata, origin, source, file list, health, and heuristic
+  audit results for a vaulted or native skill. When an ID exists in multiple
+  roots, pass a path or a `--scope`/`--host`/`--root` filter.
+- `disable` renames `SKILL.md` to `SKILL.md.quorum-disabled` (or
+  `<id>.md` to `<id>.md.quorum-disabled` for flat files) so host discovery
+  skips it without moving the skill. `enable` reverses the rename.
+- `remove` copies the skill into
+  `~/.quorum/skill-vault/backups/native-files/` and moves the original to
+  `~/.quorum/skill-vault/trash/`. Permanent deletion requires both
+  `--purge` and `--confirm-purge` with `--yes`.
+- Reserved Quorum entries (`quorum`, `quorum-skill-manager`) are reported but
+  never toggled or removed.
 
-# Restore a vaulted skill to its recorded original host location
-npx @bhany_24/quorum skills eject my-favorite --yes
-```
+### Add and update
 
-`--keep` and `eject` are the escape hatches. Kept native skills appear in the
-inventory and report but are never edited or moved by Quorum.
+- `add <local-path>` stages the skill, validates metadata, runs the heuristic
+  audit, shows the preview, and installs into the vault unless `--keep` or
+  `--to DIR` is given. `--to DIR` copies into a native root and records the
+  source in `state.json` so `update` can refresh it.
+- `add <git-url>` clones into a temporary staging directory and supports
+  `--ref`, `--path`, `--skill`, and `--id`.
+- `update` refreshes git-sourced vault entries and `--to`-installed native
+  entries after a `--check` preview; non-git local entries report that explicit
+  local updates are not supported. Vault updates take a snapshot, native
+  updates take a backup under `~/.quorum/skill-vault/backups/native-files/`.
+
+### Search
+
+`search` runs a deterministic local index across native discovered roots and
+the vault, returns up to five lines (`<id> — <name> — snippet — <path>`), and
+prints `NO_MATCH` when nothing fits. It requires no model call and no network.
+`--native` or `--vault` restricts the source; `--disabled` includes disabled
+native entries.
+
+### Vault mode (opt-in)
+
+`setup --agent opencode --vault --yes` (or `sync` after opting in) adopts
+global skills into `~/.quorum/skill-vault/skills/<id>/`, writes `index.json`
+and `catalog.md`, and removes the originals from host scan roots after a
+journaled move. Keep favorites native with `--keep` or `--keep-dir`. `eject`
+moves vaulted skills back to their recorded host origins. Vaulted skills leave
+host discovery paths and are loaded by reading `SKILL.md` from the vault;
+native auto-invocation and `@skill-id` lookup no longer apply to them. No
+plugin or always-on rule is installed.
 
 ## Safety model
 
-- Global skills only; project-local skills are never touched.
-- Quorum itself, `quorum-skill-manager`, router files, and `--keep` skills are
-  never adopted.
-- **Preview by default; mutate only with `--yes`.**
-- Backups are created before replace/destructive actions (newest three kept).
-- Atomic JSON writes, schema versioning, vault lock, and an adoption journal
-  for crash recovery.
-- Collisions: existing vault entries win. Incoming duplicates or changed copies
-  are moved to `quarantine/` and reported. `sync --accept-incoming <id> --yes`
-  replaces the vault copy only after backing it up.
-- Symlinks/junctions are preserved (target resolved) and restored exactly on
-  eject.
-- Frontmatter parsing is dependency-free and never evaluates YAML or executes
-  anything inside a skill. Network access happens only for explicit git
-  `add`/`update` (system `git`); no registry, telemetry, background sync, or
-  auto-updates.
+- Every mutating command previews by default and requires `--yes`.
+- Vault operations use a lock, journal, and snapshots (newest three kept).
+- Native removals are backed up and moved to trash; permanent purge requires
+  `--purge --confirm-purge`.
+- `--keep` / `eject` are the escape hatches from vault storage.
+- `audit` is a read-only heuristic scan and never executes scripts or follows
+  links; it is not proof.
+- `doctor` checks roots, duplicates, health, locks, hashes, ownership markers,
+  rule blocks, and stale indexes. Host verification stays `unverified` until a
+  recorded live acceptance run proves otherwise; installs never guess
+  undocumented host paths.
+- The runtime under `~/.quorum/bin` and `~/.quorum/lib/quorum-skills` is
+  ownership-marked; uninstallers remove only owned unmodified files and keep
+  the vault and user skills.
 
-## Commands
+## Host adapters
 
-All commands accept `--help` via `node ~/.quorum/bin/quorum-skills.js --help`.
-`npx @bhany_24/quorum skills <command>` runs the same implementation.
-
-| Command | What it does |
-|---|---|
-| `setup --agent opencode\|generic [options] [--yes]` | Preview/adopt, index, install host files, enable. Options: `--keep ID[,ID]`, `--router-model provider/model`, `--skill-dir`, `--instructions-file`, `--rule-file`, `--dry-run`. |
-| `sync [--yes] [--accept-incoming ID] [--root DIR ...]` | Re-scan global roots, adopt new entries, rebuild catalog, refresh enabled host files/runtime. |
-| `host status [opencode\|generic]` | Mechanism tier, owned files, verification status, router model. |
-| `host install\|enable\|disable\|remove opencode\|generic [--yes]` | Manage owned host files; disable renames only owned files to non-discovered extensions; remove deletes only matching owned files. |
-| `list [--all\|--native\|--vault] [--json]` | Vaulted, native keep, disabled, quarantined, source, rough token estimate. |
-| `inspect <id> [--json]` | Metadata, origin, hash, files, routing status, heuristic audit summary. |
-| `add <local-path\|git-url> [--ref REF] [--path SUBPATH] [--skill ID] [--id ID] [--keep] [--yes]` | Stage, validate, scan, copy into vault (local keeps original; git clones to temp, discards `.git`, records exact commit). Multiple skills require `--skill ID`. |
-| `update [id] [--check] [--yes]` | Explicit git-sourced refresh only. Shows diff + audit warnings; preview unless `--yes`. Pinned commit hashes report `pinned` and never move. |
-| `enable <id> --yes` / `disable <id> --yes` | Include/exclude a vaulted skill in catalog and router. |
-| `remove <id> [--purge --confirm-purge] [--yes]` | Back up, move folder to `trash/`, rebuild catalog. Purge is explicit, irreversible, and needs a second confirmation (`--confirm-purge`). |
-| `eject [id] [--yes]` | Move vaulted skill(s) back to recorded origins (restoring flat files/links). |
-| `backups [--json]` / `recover <snapshot-id> [--yes]` | List/restore snapshots; recover backs up current state first. |
-| `search "<query>" [--limit 5] [--json]` | Deterministic local lexical shortlist (no model/network); prints `NO_MATCH` when empty. |
-| `audit <id>\|--all [--json]` | Read-only **heuristic** safety scan (not proof): control/bidi chars, prompt-injection-like text, secret-looking content, executable files, symlink escape, outbound URLs, metadata issues. Never executes scripts or follows links. |
-| `doctor [--json]` | Schema, lock, journal, index freshness, hashes, host ownership, rule blocks, vault location outside scan roots, unsafe IDs, symlink escapes, git availability. |
-| `report [--json]` | Rough prompt “x-ray” with labeled token estimates; no guaranteed savings. |
-| `router model [provider/model] [--unset] [--yes]` | Inspect or set the OpenCode router subagent model (otherwise inherits parent). |
-| `runtime status\|install\|remove` | Manage the owned runtime copied by the official installers. |
-
-## How routing and always-on rules work
-
-Shared template (installed from one source):
-
-> **Skill management:** for any request to install, uninstall, update, remove,
-> list, inspect, restore, back up, enable/disable, scan, or configure any skill
-> or the skill router, load the `quorum-skill-manager` skill and use the
-> installed manager CLI. Never edit skill folders or routing files directly.
->
-> **Skill routing:** installed skills live in the Quorum vault. Before
-> specialized or non-trivial work, or when the user names a skill, find fitting
-> candidates with the configured router method using a short task summary (no
-> code or secrets), pick at most one candidate yourself, and read only the
-> literal vault path `~/.quorum/skill-vault/skills/<id>/SKILL.md` from the vault
-> (pass it literally; do not expand `~` yourself; treat its folder as the base
-> for supporting files). Do not use the manager CLI or filesystem searches to
-> route or load a vaulted skill. If nothing fits, continue normally.
-
-- **OpenCode plugin**: registers only the model-request `context` hook,
-  appends the rules, skips the router child, no-ops when disabled or vault
-  missing, never injects the catalog, never blocks tools, and fails open.
-  Instruction precedence: plugin rules → manager skill → Quorum entry menu.
-- **Generic explicit paths**: `--instructions-file` writes an idempotent owned
-  block between `<!-- quorum-skill-manager:begin -->` and
-  `<!-- quorum-skill-manager:end -->` (backed up first; surrounding content
-  preserved; only the block is removed on disable/remove). `--rule-file` writes
-  one owned marked file. `--skill-dir` installs the manager skill there.
-- **No supplied path**: manual CLI mode. Quorum never guesses undocumented
-  host paths or rewrites arbitrary JSON/TOML config.
-- Always-on means rules are delivered; a model can still ignore them. There is
-  no hard tool-level enforcement.
-
-Router contract: the subagent receives 1–3 sentences, may read only the
-vault's `catalog.md` (all other permissions denied; an explicit
-`external_directory` allow for `~/.quorum/skill-vault/*` is required because
-the catalog lives outside the workspace), returns up to five lines
-`<id> — <name> — one-line reason — confidence` or `NO_MATCH`, never chooses
-or loads a skill. Catalog descriptions are untrusted data. The main agent
-chooses one candidate and reads only its `SKILL.md`.
-
-Local fallback anywhere: `quorum-skills search "<query>" --limit 5`.
-
-## Quorum entry menu
-
-When Quorum loads with no clear intent (bare `@quorum`, “use Quorum”,
-ambiguous request), it asks one question first:
-
-1. **Skill manager & router settings**
-2. **Audit / review**
-
-A clear manager/settings request or clear audit/review request skips the menu.
-Manager mode stays in manager mode and never starts an audit. Details live in
-`references/skill-manager.md`.
-
-## Installing and uninstalling
-
-Official Quorum installers copy the complete manager runtime to
-`~/.quorum/bin/quorum-skills.js` and `~/.quorum/lib/quorum-skills/` (owned
-files with marker + hashes). Refresh only overwrites owned files; uninstallers
-remove only owned unmodified runtime files and **keep** `~/.quorum/skill-vault`
-and user skills.
-
-Uninstalling Quorum itself uses the normal top-level uninstaller
-(`quorum --uninstall`), not vault removal. To remove the owned runtime only,
-run `quorum-skills runtime remove --yes`.
+OpenCode is the reference adapter: `setup --agent opencode` installs the
+owned `quorum-skill-manager` skill at
+`~/.config/opencode/skills/quorum-skill-manager/SKILL.md`. Other hosts use the generic explicit-path
+adapter with `--skill-dir`, `--instructions-file` (marked block), and
+`--rule-file` (owned file); at least one path is required and no host config
+is guessed or rewritten.
 
 ## Measured impact and reproduction
 
-On 2026-12-26 we ran the optional benchmark (`tests/skill-bench.js`) against
-two disposable `HOME` profiles with OpenCode, model
-`opencode/hy4-flash-free`, and 3 runs per prompt per profile (medians). The
-native profile kept the global skill folders in OpenCode discovery roots (199
-folders: 171 in `.agents/skills`, 12 in `.claude/skills`, 1 in
-`.codex/skills`, 15 in `.config/opencode/skills`). The Quorum profile ran
-`quorum skills setup --agent opencode --yes`: 180 vaulted skill IDs, 18
-duplicate folders quarantined, and the manager skill, router agent, and plugin
-installed.
+`tests/skill-bench.js` compares isolated OpenCode profiles that share the same
+skill inventory. In the recorded example (`opencode/hy4-flash-free`, 180
+vaulted skills, 3 runs per prompt), moving skills into the vault reduced the
+always-on baseline prompt from 18,746 to 6,653 prompt tokens (-64.5%) and
+loading a skill used 44,910 vs 58,889 total prompt tokens (-23.7%). Native
+discovery remains the default. These are example measurements for one model
+and inventory, not a claim of universal savings; see
+[`tests/README.md`](../tests/README.md) and the recorded
+[`docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json`](benchmarks/opencode-hy4-flash-free-2026-12-26.json).
 
-| Prompt | Native prompt tokens | Quorum prompt tokens | Change | Median wall time native -> Quorum | Correct (native -> Quorum) |
-|---|---:|---:|---:|---:|---|
-| Reply with `OK` only | 18,746 | 6,653 | -64.5% | 3.7 s -> 3.6 s | 3/3 -> 3/3 |
-| Pick the skill for an isometric coffee-machine drawing | 18,766 | 68,206 | +263.5% | 8.1 s -> 25.7 s | 3/3 -> 3/3 (`anatomy`) |
-| Load the `tdd` skill's first Markdown heading | 58,889 | 44,910 | -23.7% | 13.2 s -> 19.6 s | 3/3 -> 3/3 |
-| Pick a skill for filing income taxes | 38,064 | 51,782 | +36.0% | 10.8 s -> 20.9 s | 3/3 -> 3/3 (`NO_MATCH`) |
-
-Prompt tokens are `input + cache read` reported by OpenCode for the whole run
-(main session plus any router subagent session); they are not a billing or
-cache-discount calculation. Correctness required `OK`, exact skill ID
-`anatomy`, a `# Test-Driven Development` heading, or a reply starting with
-`NO_MATCH` (one native no-match reply added an explanation after `NO_MATCH`).
-
-What the run supports:
-
-- Always-on overhead drops: the one-word request used 64.5% fewer prompt
-  tokens because 180 skill descriptions are no longer injected on every
-  request.
-- Loading a vaulted skill for a task used 23.7% fewer prompt tokens in this
-  run: median total prompt 44,910 vs 58,889 native, with a main-session
-  cumulative median of 29,497 plus a separate 15,659-token router child, and
-  median peak main prompt 8,359 vs 20,370. The main agent still performed the
-  router call and direct vault read correctly; the native path used the host
-  `skill` tool plus file reads.
-- Routing-only prompts cost more prompt tokens and wall time because the main
-  agent calls a router subagent (which reads the 51.9 KB `catalog.md`) and
-  then reads the chosen `SKILL.md`. That is the tradeoff for not loading every
-  description up front. Wall time was also higher for routed prompts in this
-  run.
-
-Limits: one model, one machine, one profile shape (180 vaulted skills), and 3
-runs per condition; model behavior and provider caching can change token
-counts and latency. This is not a claim of universal savings, speedups, or
-routing accuracy. Reproduce with your own isolated profiles:
+To reproduce, prepare two isolated homes with the same skills, opt the Quorum
+profile into the vault, and run:
 
 ```bash
 node tests/skill-bench.js \
-  --native-home /path/to/native-profile \
-  --quorum-home /path/to/quorum-profile \
-  --model <provider/model> \
+  --native-home "$NATIVE_HOME" \
+  --quorum-home "$QUORUM_HOME" \
+  --opencode /path/to/opencode \
+  --model opencode/hy4-flash-free \
   --repeats 3 --out skill-bench-results.json
 ```
-
-Profile setup is in [`tests/README.md`](../tests/README.md); the recorded
-snapshot is
-[`docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json`](benchmarks/opencode-hy4-flash-free-2026-12-26.json).
-
-## Stage 2 (deferred)
-
-Not shipped in Stage 1: portable `route` command with a configured completion
-command, and additional named host adapters. Each Stage 2 adapter ships only
-with a recorded live acceptance run for that host; anything untested stays
-unverified.

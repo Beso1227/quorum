@@ -126,7 +126,7 @@ function Remove-QuorumSkillsRuntime {
     if($LASTEXITCODE -eq 0){ $removed = $true }
   }
   if(-not $removed){
-    $markers = @('quorum-skills-runtime:owned','quorum-skill-router-plugin:owned','quorum-skill-router-agent:owned','quorum-skill-manager:owned','quorum-rules:owned','quorum-fallback-router:owned')
+    $markers = @('quorum-skills-runtime:owned','quorum-skill-manager:owned','quorum-rules:owned')
     if(Test-Path $bin){
       $t = Get-Content $bin -Raw -ErrorAction SilentlyContinue
       if($t -and $t.Contains('quorum-skills-runtime:owned')){ Remove-Item $bin -Force; $removed = $true }

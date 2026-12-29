@@ -68,19 +68,23 @@ skill/instruction mechanism. What this product guarantees is:
 | `codebuff` | [codebuff.md](../adapters/codebuff.md) | Repository instruction file | Manual | Unverified |
 | any other agent | [generic.md](../adapters/generic.md) | Documented instruction location or labeled fallback | Depends on host | Unverified |
 
-## Skill management and routing (Stage 1)
+## Skill management (Stage 1, native-first)
 
-`docs/skill-manager.md` covers the Quorum Skills system. Host mechanism tiers:
+`docs/skill-manager.md` covers the Quorum Skills system. Native-first is the
+default: skills stay in global, project-local, and custom host discovery roots
+and are managed in place, with only the manager skill installed. Host
+mechanism tiers:
 
 | Host | Mechanism | Verification |
 |---|---|---|
-| `opencode` | Reference adapter: plugin-injected rules, isolated read-only `quorum-skill-router` subagent, native `quorum-skill-manager` skill. | Unverified until a recorded live acceptance run |
+| `opencode` | Reference adapter: native `quorum-skill-manager` skill by default. Opt-in `--vault` adds vault storage and a `catalog.md` for deterministic local `search`. | Unverified until a recorded live acceptance run |
 | Generic explicit adapter | Only user-supplied `--skill-dir`, `--instructions-file` (marked block), `--rule-file` (owned file). No path guessing. | Unverified (fixture tests never upgrade host status) |
-| Any other host | Manual CLI mode (`node ~/.quorum/bin/quorum-skills.js ...`), local `search` fallback. | Unverified |
+| Any other host | Native host discovery, plus manual CLI mode (`node ~/.quorum/bin/quorum-skills.js ...`) and local `search`. | Unverified |
 
-Always-active means the rules are delivered on requests; a model can still
-ignore them. Nothing provides hard tool-level enforcement. Vaulted skills lose
-native `@id` lookup and are loaded by reading `SKILL.md` from the vault.
+The host rule block (when installed) delivers management guidance as text
+only; a model can still ignore it. Nothing provides hard tool-level
+enforcement. Vaulted skills lose native `@id` lookup and are loaded by
+reading `SKILL.md` from the vault.
 
 ## Adding another agent
 
