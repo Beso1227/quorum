@@ -19,7 +19,8 @@ PowerShell for installer changes.
 1. Bump `VERSION`, `package.json`, and the top `CHANGELOG.md` heading.
 2. Refresh the committed dynamic badges from live data:
    `python .github/scripts/render_badges.py --out dist-badges`, then copy
-   `dist-badges/*.svg` into `.github/badges/` (the read-only badge workflow
+   `dist-badges/*.svg` into `.github/badges/` and bump the `?v=` query on the
+   README dynamic badge URLs to the new version (the read-only badge workflow
    validates rendering but cannot push to protected `main`).
 3. Run `python tests/verify.py` and `npm pack --dry-run`.
 4. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
