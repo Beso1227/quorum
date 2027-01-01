@@ -768,13 +768,10 @@ test('report/audit/doctor: labels, arithmetic, findings', (t) => {
 test('entry UX: Quorum menu, manager reference, and runtime-missing fallback contracts', () => {
   const skill = fs.readFileSync(path.join(REPO, 'SKILL.md'), 'utf8');
   assert.match(skill, /## Entry/);
-  assert.match(skill, /Skill manager & settings/);
-  assert.match(skill, /Audit \/ review/);
+  assert.doesNotMatch(skill, /Skill manager & settings/, 'entry menu no longer offers the manager choice; @quorum-skill-manager is the dedicated entry');
   assert.match(skill, /Bare `@quorum`/);
-  assert.match(skill, /never ask twice/);
-  assert.match(skill, /Cancellation stops cleanly/);
-  assert.match(skill, /Manager choice loads only/);
-  assert.match(skill, /never starts an audit/);
+  assert.match(skill, /Never ask an entry question/);
+  assert.match(skill, /never start an\s+audit/);
   assert.ok(!/router|experimental-router/i.test(skill), 'Quorum skill has no router references');
 
   const ref = fs.readFileSync(path.join(REPO, 'references', 'skill-manager.md'), 'utf8');

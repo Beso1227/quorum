@@ -26,10 +26,10 @@ node ~/.quorum/bin/quorum-skills.js remove <id> --yes
 npx @bhany_24/quorum skills setup --agent opencode --vault --yes
 ```
 
-Inside OpenCode, `@quorum` offers:
-
-1. Skill manager & settings
-2. Audit / review
+Inside OpenCode, `@quorum` goes straight to the audit workflow (scope
+selector first). For skills, MCPs, and plugins, invoke the companion
+`@quorum-skill-manager` skill directly — or just ask in plain words and it
+auto-loads.
 
 ## Discovery model
 

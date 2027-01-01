@@ -222,9 +222,8 @@ npx @bhany_24/quorum skills setup --agent opencode --yes
 # Opt in to vault storage
 npx @bhany_24/quorum skills setup --agent opencode --vault --yes
 
-# Inside OpenCode, `@quorum` then offers:
-#   1. Skill manager & settings
-#   2. Audit / review
+# Inside OpenCode, `@quorum` goes straight to the audit workflow; use
+# `@quorum-skill-manager` directly for skills, MCPs, and plugins.
 ```
 
 The uninstallers remove only Quorum-owned runtime files and keep
