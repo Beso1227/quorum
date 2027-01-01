@@ -2,6 +2,14 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.5
+
+### Fixed
+- **`check` plugin resolution on Windows:** the global npm root is now
+  queried through `cmd.exe`, since bare `npm` (a `.cmd` shim) cannot be
+  spawned directly on Windows — globally installed plugins such as
+  `context-mode` incorrectly reported as unresolved.
+
 ## 4.4.4
 
 ### Fixed
