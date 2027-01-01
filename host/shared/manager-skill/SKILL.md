@@ -1,13 +1,12 @@
 ---
 name: quorum-skill-manager
 description: >-
-  Pro skill manager for agent skills anywhere on this machine: discover global
-  (~/.config/opencode/skills, ~/.claude/skills, ~/.agents/skills, and other
-  host roots), project-local (.opencode/skills, .claude/skills, .agents/skills,
-  and other project roots), and custom skill directories. Use whenever the
-  user asks to list, inspect, search, install, add, update, remove, enable,
-  disable, audit, scan, back up, restore, or configure any skill, skill root,
-  or the optional skill vault. Do not use for auditing project code.
+  Use when managing agent skills anywhere on this machine: list, inspect,
+  search, install, add, update, remove, enable, disable, audit, scan, back
+  up, restore, or configure any skill, skill root, or the optional skill
+  vault. Discovers global (~/.config/opencode/skills, ~/.claude/skills,
+  ~/.agents/skills, and other host roots), project-local, and custom skill
+  directories. Do not use for auditing project code.
 ---
 
 # Quorum Skill Manager

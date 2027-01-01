@@ -1,6 +1,6 @@
 {
   "name": "@bhany_24/quorum",
-  "version": "4.4.10",
+  "version": "4.4.11",
   "description": "Quorum — the first skill to install to unlock your coding agent's full potential: auto-recalling agent skills, SkillSpector-gated verified installs, MCP/plugin health checks, and evidence-backed engineering audits for OpenCode, Claude Code, Codex, and 30+ agents.",
   "author": "Basem Hany (https://github.com/Beso1227)",
   "bin": {

@@ -1414,6 +1414,21 @@ test('routing: generation, merge idempotency, user-content preservation, coverag
   assert.match(userPart, /`grill-me`/);
   assert.ok(!block.includes('`dead-skill`'), 'disabled skill excluded');
 
+  // The manager's own skills must route too, or the finder itself never fires:
+  // reserved for vault/duplicate purposes, but generated routing includes them.
+  const withReserved = routing.generateRoutingBlock([
+    ...skills,
+    { id: 'quorum-skill-manager', description: 'Use when managing skills', disabled: false, reserved: true },
+    { id: 'quorum-update', description: 'Use when checking for updates', disabled: false, reserved: true },
+    { id: 'quorum', description: 'Use AUTOMATICALLY for audits', disabled: false, reserved: true }
+  ]);
+  assert.match(withReserved, /`quorum-skill-manager`/, 'manager skill gets an auto-load row');
+  assert.match(withReserved, /`quorum-update`/, 'update skill gets an auto-load row');
+  assert.ok(!withReserved.split('### Auto-load skills')[1].split('###')[0].includes('`quorum` —'), 'quorum itself stays out of auto-load rows');
+  assert.deepEqual(routing.checkRoutingCoverage([
+    { id: 'quorum-skill-manager', description: 'Use when managing skills', disabled: false, reserved: true }
+  ], withReserved).filter((i) => i.code === 'routing.coverage' && i.message.includes('quorum-skill-manager')), []);
+
   const original = '# Mine\n\nkeep me\n';
   const merged = routing.mergeRoutingBlock(original, block);
   assert.ok(merged.startsWith('# Mine\n\nkeep me\n'), 'user content preserved');

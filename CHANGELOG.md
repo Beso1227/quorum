@@ -2,13 +2,19 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.4.11
 
 ### Fixed
 - **Website dev-mode console error:** the strict Content-Security-Policy
   meta blocked React's development-mode `eval()` debugging, showing an
   overlay error in local `next dev`. `unsafe-eval` is now included in the
   CSP only when `NODE_ENV=development`; production CSP is unchanged.
+- **Manager skills now route:** generated routing blocks excluded reserved
+  skills, so `quorum-skill-manager` and `quorum-update` never got auto-load
+  rows — on a fresh machine the skill finder itself relied only on
+  description matching and could be missed. Both now appear in generated
+  routing (and coverage checks), and the manager template description leads
+  with trigger language.
 
 ## 4.4.10
 
