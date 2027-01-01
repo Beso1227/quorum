@@ -586,7 +586,7 @@ ok("custom cursor uses shared frame clock and native fallback",
    and "requestAnimationFrame" not in cursor_tsx
    and 'event.pointerType !== "mouse"' in cursor_tsx
    and "SUSPEND_EVENT" in cursor_tsx and "RESUME_EVENT" in cursor_tsx)
-ok("custom cursor is mounted site-wide", "CustomCursor" in layout_tsx)
+ok("custom cursor is mounted site-wide", "CustomCursor" in layout_tsx or "DeferredCursor" in layout_tsx)
 ok("custom cursor CSS hides native only while active and respects reduced motion",
    all(tok in cursor_block for tok in [
        ".custom-cursor-arrow", ".custom-cursor-pointer",
