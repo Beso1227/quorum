@@ -1389,6 +1389,8 @@ test('descriptions: trigger detection and style-preserving fix across scalar for
   assert.equal(descriptions.hasTriggerLanguage('Used when X happens'), true);
   assert.equal(descriptions.hasTriggerLanguage('Invoke when X happens'), true);
   assert.equal(descriptions.hasTriggerLanguage('A noun phrase skill'), false);
+  const longText = `---\nname: a\ndescription: ${'x'.repeat(1020)}\n---\nBody\n`;
+  assert.equal(descriptions.fixDescriptionText(longText).changed, false, 'prefix that would break the 1024 limit is not applied');
 });
 
 test('routing: generation, merge idempotency, user-content preservation, coverage', () => {

@@ -2,25 +2,20 @@
 name: quorum
 description: >-
   Universal AI engineering review board and whole-product auditor. Use
-  AUTOMATICALLY for any task that benefits from disciplined software
-  engineering investigation: complex or multi-file changes, architecture
-  decisions, major refactoring, technical debt, repository-wide analysis,
-  cross-component debugging, reliability and performance work; security
-  reviews, auth/authz changes, vulnerability and threat-model investigations;
-  UI/UX, design-system, accessibility, and frontend-architecture assessments;
-  dependency/framework/runtime/skill/plugin/MCP updates and deprecated-tech
-  detection; SEO, AEO, GEO, discoverability, CRO and ASO audits; cross-platform,
-  infrastructure, CI/CD, cloud, packaging and distribution work; and any whole
-  project audit, implementation plan, or verified post-implementation re-audit.
-  It assembles specialist reviewers, verifies findings with real evidence,
-  scores six engineering pillars, waits for explicit authorization, and
-  supervises approved implementation. Quorum also manages globally installed
-  agent skills and the opt-in local skill vault on request.
-  Do NOT invoke for trivial typos, small isolated edits, basic formatting, or
-  questions unrelated to repository engineering. Loading this skill does NOT
-  start an audit: when an audit or maintenance assessment is initiated without
-  a specified scope, present the predefined scope selector first and never
-  launch a full audit automatically.
+  AUTOMATICALLY for any task that benefits from disciplined engineering
+  investigation: complex or multi-file changes, architecture decisions,
+  refactoring, technical debt, repository-wide analysis, cross-component
+  debugging, reliability and performance work; security reviews,
+  auth/authz changes, and threat-model investigations; UI/UX,
+  accessibility, and frontend-architecture assessments;
+  dependency/framework/runtime/skill/plugin/MCP updates; SEO, AEO, GEO,
+  discoverability, CRO and ASO audits; cross-platform, infrastructure, CI/CD,
+  cloud, packaging and distribution work; and any whole-project audit,
+  implementation plan, or verified post-implementation re-audit. It assembles
+  specialist reviewers, verifies findings with real evidence, scores six
+  engineering pillars, and waits for explicit authorization before
+  implementation. Do NOT invoke for trivial typos, small isolated edits,
+  or questions unrelated to repository engineering.
 ---
 
 # Quorum
