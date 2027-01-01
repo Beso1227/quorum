@@ -47,7 +47,7 @@ export default function Footer() {
             </a>
             <SpotlightText
               tone="dark"
-              text="A universal AI engineering review board, whole-product auditor and software maintenance system. One clear method, thin adapters for the agents you already use."
+              text="The first skill to install for your AI agent: a professional skill manager (auto-recall routing, gated verified installs, MCP/plugin health checks) plus a universal engineering review board. One clear method, thin adapters for the agents you already use."
               className="mt-4 max-w-[38ch] text-[14px] leading-5"
             />
             <div className="mt-5 flex flex-wrap items-center gap-1.5">

@@ -35,18 +35,20 @@
   <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg?v=4.4.8" alt="Last commit" /></a>
 </p>
 
-**The skill manager + AI engineering review board for coding agents —
-your skills auto-recall, installs are security-gated and verified, and
-every audit is evidence-backed.**
+**Quorum — the first essential skill to install to unlock your agent's
+full potential.**
 
-Quorum turns any coding agent (OpenCode, Claude Code, Codex, Cursor, Gemini
-CLI, Copilot, and 30+ more) into two things at once: a **professional skill
-manager** that discovers, installs, verifies, and auto-recalls your agent
-skills — and a **universal engineering review board** that understands any
-software project, assembles specialist reviewers, verifies findings with
-real evidence, scores engineering maturity honestly, detects outdated
-technology, plans improvements, waits for explicit authorization, implements
-approved work, and proves the result with a re-audit. One install, zero
+One install turns any coding agent (OpenCode, Claude Code, Codex, Cursor,
+Gemini CLI, Copilot, and 30+ more) into a complete engineering
+organization: a **professional skill manager** that makes your installed
+skills auto-recall on every relevant task, installs new skills through a
+security gate with hash-verified copies and CLI shims, finds skills on
+skills.sh, and health-checks skills, MCPs, and plugins — plus a
+**universal engineering review board** that understands any software
+project, assembles specialist reviewers, verifies findings with real
+evidence, scores engineering maturity honestly, detects outdated
+technology, plans improvements, waits for explicit authorization,
+implements approved work, and proves the result with a re-audit. Zero
 dependencies, native-first by default.
 
 > **Status - v4.4.8**

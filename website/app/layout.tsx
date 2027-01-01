@@ -27,12 +27,12 @@ const instrumentSerif = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
-const title = "Quorum — AI Engineering Review Board for Your AI Agent";
+const title = "Quorum — The First Skill to Install for Your AI Agent";
 const description =
-  "Turn your AI coding agent into a senior engineering review board: whole-product audits, evidence-backed findings, honest 0–10 scores and fixes only you approve.";
+  "Quorum unlocks your coding agent's full potential: a professional skill manager with auto-recalling skills, SkillSpector-gated verified installs and CLI shims, MCP/plugin health checks — plus evidence-backed whole-product engineering audits. For OpenCode, Claude Code, Codex and 30+ agents.";
 const ogImage = `${SITE_URL}/og.png`;
 const ogImageAlt =
-  "Quorum — AI engineering review board with whole-product audits, honest scores and a five-stage review pipeline.";
+  "Quorum — the first skill to install: auto-recalling skills, gated verified installs, MCP/plugin health checks, and evidence-backed engineering audits.";
 
 /* GitHub Pages cannot set response headers, so the strict same-origin policy is
    declared in the document head. Scripts and styles stay inline-compatible for
@@ -79,6 +79,10 @@ export const metadata: Metadata = {
     "software maintenance",
     "evidence-based code review",
     "open source developer tools",
+    "skill manager",
+    "agent skills",
+    "auto-recall skills",
+    "SkillSpector",
   ],
   authors: [{ name: "Basem Hany", url: "https://github.com/Beso1227" }],
   creator: "Basem Hany",
