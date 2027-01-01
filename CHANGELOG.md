@@ -2,7 +2,7 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.4.0
 
 ### Added
 - **Skill auto-discovery reliability:** `setup`/`sync` now generate and merge
