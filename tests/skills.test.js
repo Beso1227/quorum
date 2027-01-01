@@ -1845,7 +1845,8 @@ test('check: aggregates skills, MCP configs with live probes, plugins, runtime, 
   fs.writeFileSync(path.join(ocDir, 'local-plugin.js'), '// local plugin\n');
   const writeCfg = (mcp) => fs.writeFileSync(path.join(ocDir, 'opencode.jsonc'), JSON.stringify({
     mcp,
-    plugin: ['./local-plugin.js', 'some-uninstalled-plugin@latest']
+    plugin: ['./local-plugin.js'],
+    plugins: ['some-uninstalled-plugin@latest']
   }, null, 2));
   writeCfg({
     stub: { type: 'local', command: [process.execPath, stubPath] },
