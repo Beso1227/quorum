@@ -2,6 +2,15 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.4
+
+### Fixed
+- **`check` on Windows:** command resolution now prefers `.exe`/`.cmd`/`.bat`
+  shims over extensionless shell scripts that cannot be spawned, and plugin
+  discovery reads both the `plugin` and `plugins` config keys. The manager
+  skill's "health check" choice now explicitly means the unified `check`
+  (all sections), not `doctor` alone.
+
 ## 4.4.3
 
 ### Added
