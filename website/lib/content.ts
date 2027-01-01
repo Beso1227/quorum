@@ -514,7 +514,7 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "Does Quorum manage installed skills?",
-    "a": "Yes. Quorum ships a pro local skill manager CLI that discovers and manages skills in place across global, project-local, and custom skill roots, with native-first defaults: disable/enable by renaming SKILL.md, inspect, search, audit, backed-up removal, and optional git-based add/update. An opt-in local vault at ~/.quorum/skill-vault keeps adopted skills, snapshots, and catalog.md for deterministic local search; in one measured comparison of isolated OpenCode profiles with 180 vaulted skills (opencode/hy4-flash-free, 3 runs per prompt), the always-on prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) and loading a vaulted skill used 44,910 vs 58,889 total prompt tokens (-23.7%). These are example measurements, not a general guarantee - the README links to the method and reproduction script."
+    "a": "Yes. Quorum ships a pro local skill manager CLI that discovers and manages skills in place across global, project-local, and custom skill roots, with native-first defaults: disable/enable by renaming SKILL.md, inspect, search, audit, backed-up removal, and optional git-based add/update. Setup writes generated routing blocks into each detected agent's instructions file so matching skills auto-recall at session start; installs are SkillSpector-gated and hash-verified (skills with CLIs get managed shims), `find` searches skills.sh, and the unified `check` health-checks skills, MCPs, plugins, runtime, and scanner in one report. An opt-in local vault at ~/.quorum/skill-vault keeps adopted skills, snapshots, and catalog.md for deterministic local search; in one measured comparison of isolated OpenCode profiles with 180 vaulted skills (opencode/hy4-flash-free, 3 runs per prompt), the always-on prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) and loading a vaulted skill used 44,910 vs 58,889 total prompt tokens (-23.7%). These are example measurements, not a general guarantee - the README links to the method and reproduction script."
   },
   {
     "q": "Does it work with my coding agent?",
@@ -546,7 +546,11 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "How do updates and uninstalls work?",
-    "a": "Installed copies are static snapshots: there is no background updater and the skill never modifies itself. Updates happen only when you run them; the installer keeps the last three backups per install path, and --rollback restores the previous one. --uninstall removes Quorum-owned files for the scope and agent you choose, leaving your project and companion integrations alone. Until the npm package is published, run the CLI from a fresh clone with npx . followed by the same options."
+    "a": "Installed copies are static snapshots: there is no background updater and the skill never modifies itself. Updates happen only when you run them — the fastest way is to ask your agent to run quorum-update, which compares your installed versions against npm and updates via npm when you're behind. Quorum is actively maintained and new features land regularly, so updating is how you get them. The installer keeps the last three backups per install path, and --rollback restores the previous one. --uninstall removes Quorum-owned files for the scope and agent you choose, leaving your project and companion integrations alone."
+  },
+  {
+    "q": "Will my installed skills actually get used by my agent?",
+    "a": "Yes — that is the routing block's job. Agents only advertise skill names and descriptions; loading a skill is the model's choice, so installed skills often go unused. Quorum generates routing into each detected agent's global instructions file (AGENTS.md, CLAUDE.md, and equivalents) mandating that the matching skill loads first on every relevant task, re-scanned whenever the task pivots, with a completion gate before any done claim. Skills marked disable-model-invocation: true are listed as never-auto-select and only load when you invoke them explicitly."
   },
   {
     "q": "Does it replace my tests or security scanner?",
