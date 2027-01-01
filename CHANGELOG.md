@@ -2,6 +2,16 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.1
+
+### Fixed
+- **Over-length skill descriptions:** the Quorum skill's own description is
+  shortened from 1,420 to 1,004 chars so it fits the 1,024-char host limit
+  that previously left it flagged unhealthy on every machine. The
+  description fixer also no longer applies the `Use when applicable: `
+  prefix when doing so would push a description over the limit (it could
+  turn a valid 1,018-char description into an invalid 1,039-char one).
+
 ## 4.4.0
 
 ### Added
