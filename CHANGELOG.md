@@ -2,6 +2,14 @@
 
 All notable changes to Quorum are documented here.
 
+## Unreleased
+
+### Fixed
+- **Website dev-mode console error:** the strict Content-Security-Policy
+  meta blocked React's development-mode `eval()` debugging, showing an
+  overlay error in local `next dev`. `unsafe-eval` is now included in the
+  CSP only when `NODE_ENV=development`; production CSP is unchanged.
+
 ## 4.4.10
 
 ### Changed

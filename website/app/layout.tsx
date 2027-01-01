@@ -36,10 +36,14 @@ const ogImageAlt =
 
 /* GitHub Pages cannot set response headers, so the strict same-origin policy is
    declared in the document head. Scripts and styles stay inline-compatible for
-   the static export's bootstrap, JSON-LD payloads and next/font CSS. */
+   the static export's bootstrap, JSON-LD payloads and next/font CSS.
+   `unsafe-eval` is added in development only: React dev mode needs eval() for
+   debugging features, and the overlay otherwise errors in local dev. */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  process.env.NODE_ENV === "development"
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
