@@ -49,9 +49,9 @@ function setupEnv(t, opts) {
     "const fs = require('fs'); const path = require('path');",
     'const args = process.argv.slice(2);',
     "if (args[0] === '--version') { console.log('skillspector 0.0.0-stub'); process.exit(0); }",
-    "const oi = args.indexOf('--output'); const out = oi >= 0 ? args[oi + 1] : null;",
+    "if (args.includes('--output')) { process.stderr.write('Error: Safe file output is unsupported on this platform. For scan or batch reports, omit --output; redirect stdout to a new file outside the scan target.'); process.exit(2); }",
     "const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'skillspector-fixture.json'), 'utf8'));",
-    "if (out) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(fixture)); } else { console.log(JSON.stringify(fixture)); }",
+    "console.log(JSON.stringify(fixture));",
     'process.exit(0);',
     ''
   ].join('\n'));
