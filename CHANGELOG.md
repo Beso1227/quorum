@@ -2,6 +2,15 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.2
+
+### Fixed
+- **SkillSpector gate on Windows:** the scanner rejects `--output` file
+  reports on Windows ("Safe file output is unsupported on this platform"),
+  which made every real install fail closed. The gate now captures the
+  JSON report from stdout (the documented integration) and writes the
+  report file itself.
+
 ## 4.4.1
 
 ### Fixed
