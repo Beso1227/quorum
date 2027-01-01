@@ -60,11 +60,19 @@ skills in place.
    `search`, `host status`, `doctor`, `audit`, or `update --check`).
 3. Preview mutating work: run the command without `--yes` or with `--dry-run`,
    then show the user what will change and show audit warnings.
-4. Ask for confirmation with the host's question control. Pass `--yes` only
+4. Present every decision as **choices with the host's question control**
+   instead of asking in open prose (the audit scope-selector pattern): one
+   decision at a time, concrete options first, and always leave room for the
+   user to write something else underneath the choices ("type your own
+   answer"). Use choices for: what action to take when intent is ambiguous,
+   global vs project vs vault scope, target host, which skill when several
+   match, and approving a mutating preview. The user's typed answer wins
+   over the listed options.
+5. Ask for confirmation with the host's question control. Pass `--yes` only
    after explicit approval. Permanent purge needs a second explicit confirmation.
-5. Run the mutating command, show the real result, and never claim a change
+6. Run the mutating command, show the real result, and never claim a change
    happened without command output.
-6. If the command fails, report the exact error and leave skills unchanged.
+7. If the command fails, report the exact error and leave skills unchanged.
 
 ## Task map
 
@@ -78,6 +86,10 @@ skills in place.
   — SkillSpector-gated; `--scope` installs natively and refreshes that scope's routing.
   Vercel-style sources work too: `add owner/repo@skill`, `add owner/repo@ref --skill name`,
   GitHub tree URLs, `-g`/`-a`/`-s` aliases, and nested monorepo layouts (`skills/<name>/`)
+- Check everything: `check [--json] [--no-probe] [--timeout MS]` — one report over
+  skills (doctor), MCP registrations across hosts (inventory, command
+  resolution, live stdio probes), OpenCode plugins, installed runtime/hosts,
+  and SkillSpector availability; exits non-zero on errors
 - Discover: `find [query] [--owner OWNER] [--json]` — searches skills.sh and prints
   ready-to-run `quorum skills add owner/repo@skill` commands (e.g. install upstream
   `find-skills` itself with `add vercel-labs/skills@find-skills`). Treat results as

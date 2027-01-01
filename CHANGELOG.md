@@ -2,6 +2,16 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.3
+
+### Added
+- **`quorum skills check`** — one health report across everything: skills
+  (doctor), MCP registrations in every detected host config (command
+  resolution plus live initialize/tools-list probes for local servers),
+  OpenCode plugins, installed runtime/hosts, and SkillSpector availability.
+  Exits non-zero on errors; `--json` for agents, `--no-probe` to skip live
+  MCP handshakes.
+
 ## 4.4.2
 
 ### Fixed
