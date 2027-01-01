@@ -1822,3 +1822,71 @@ test('add --list previews skills in a source without installing; shorthand and a
   assert.equal(shorthand.status, 0, shorthand.stderr + shorthand.stdout);
   assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'find-skills', 'SKILL.md')), true);
 });
+
+// ---------------------------------------------------------------------------
+// 12. Unified check: skills + MCPs + plugins + runtime + scanner
+// ---------------------------------------------------------------------------
+
+test('check: aggregates skills, MCP configs with live probes, plugins, runtime, scanner', (t) => {
+  const env = setupEnv(t);
+  const stubPath = path.join(env.base, 'stub-mcp.js').split(path.sep).join('/');
+  fs.writeFileSync(path.join(env.base, 'stub-mcp.js'), [
+    'let buf = "";',
+    'process.stdin.on("data", (d) => { buf += d; let i; while ((i = buf.indexOf("\\n")) >= 0) {',
+    '  const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;',
+    '  const m = JSON.parse(line);',
+    '  if (m.method === "initialize") console.log(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { protocolVersion: "2024-11-05", capabilities: {}, serverInfo: { name: "stub", version: "1" } } }));',
+    '  else if (m.method === "tools/list") console.log(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { tools: [{ name: "ping" }] } }));',
+    '} });',
+    ''
+  ].join('\n'));
+  const ocDir = path.join(env.home, '.config', 'opencode');
+  fs.mkdirSync(ocDir, { recursive: true });
+  fs.writeFileSync(path.join(ocDir, 'local-plugin.js'), '// local plugin\n');
+  const writeCfg = (mcp) => fs.writeFileSync(path.join(ocDir, 'opencode.jsonc'), JSON.stringify({
+    mcp,
+    plugin: ['./local-plugin.js', 'some-uninstalled-plugin@latest']
+  }, null, 2));
+  writeCfg({
+    stub: { type: 'local', command: [process.execPath, stubPath] },
+    broken: { type: 'local', command: ['definitely-not-a-real-binary-xyz'] },
+    remote1: { type: 'remote', url: 'https://example.com/mcp' }
+  });
+
+  const bad = runCli(['check', '--json']);
+  assert.equal(bad.status, 1, bad.stdout + bad.stderr);
+  const result = JSON.parse(bad.stdout);
+  assert.equal(result.ok, false);
+  assert.equal(result.sections.skills.total, 0);
+  assert.equal(result.sections.mcps.total, 3);
+  const stub = result.sections.mcps.servers.find((s) => s.name === 'stub');
+  assert.equal(stub.status, 'ok');
+  assert.equal(stub.tools, 1);
+  assert.ok(result.issues.some((i) => i.code === 'mcp.command.missing'));
+  assert.equal(result.sections.plugins.total, 2);
+  assert.ok(result.issues.some((i) => i.code === 'plugin.unresolved'));
+  assert.equal(result.sections.skillspector.available, true);
+
+  // Removing the broken server makes the check pass (warnings allowed).
+  writeCfg({
+    stub: { type: 'local', command: [process.execPath, stubPath] },
+    remote1: { type: 'remote', url: 'https://example.com/mcp' }
+  });
+  const good = runCli(['check', '--json']);
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+  assert.equal(JSON.parse(good.stdout).ok, true);
+
+  // Codex TOML registrations are inventoried and probed too.
+  const codexDir = path.join(env.home, '.codex');
+  fs.mkdirSync(codexDir, { recursive: true });
+  fs.writeFileSync(path.join(codexDir, 'config.toml'), `[mcp_servers.stub2]\ncommand = "node"\nargs = ["${stubPath}"]\n`);
+  const coded = JSON.parse(runCli(['check', '--json']).stdout);
+  const stub2 = coded.sections.mcps.servers.find((s) => s.name === 'stub2');
+  assert.ok(stub2, 'codex server inventoried');
+  assert.equal(stub2.host, 'codex');
+  assert.equal(stub2.status, 'ok');
+
+  // --no-probe skips live MCP handshakes.
+  const skipped = JSON.parse(runCli(['check', '--json', '--no-probe']).stdout);
+  assert.equal(skipped.sections.mcps.probed, 0);
+});

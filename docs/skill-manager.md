@@ -175,6 +175,7 @@ loaded. The manager makes invocation reliable rather than hopeful:
   routing block exists but misses discovered skills or references
   unknown/disabled ones; `instructions.missing` warns when routing is absent
   (run `sync`); `description.triggers` warns, or errors with `--strict`.
+- **Unified `check`.** `quorum skills check [--json] [--no-probe]` aggregates the doctor result with an MCP inventory across host configs (OpenCode, Claude, Codex, Cursor, Gemini, Windsurf, VS Code/Cline/Roo), live stdio probes (initialize + tools/list, never tool calls), OpenCode plugin resolution, runtime/host status, and SkillSpector availability. It exits non-zero when any section has errors.
 - **Install scope.** `add --scope global|project --host H` installs natively
   into that host/scope root and refreshes only that scope's routing; the
   preview names the exact destination root and instructions file. Vault adds
