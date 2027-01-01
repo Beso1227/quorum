@@ -16,7 +16,7 @@ export default function Agents() {
             />
           </div>
           <SpotlightText
-            text="Quorum adapts to whatever you're building — web, desktop, mobile, firmware, a monorepo or a legacy codebase. It never imposes rules that don't fit your project."
+            text="Quorum adapts to whatever you're building — web, desktop, mobile, firmware, a monorepo or a legacy codebase — and its skill manager writes the same auto-recall routing into every agent's instructions, so your skills fire the same way everywhere. It never imposes rules that don't fit your project."
             className="max-w-[44ch] text-[18px] leading-[28px]"
           />
         </div>
