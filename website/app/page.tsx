@@ -11,14 +11,27 @@ const Pipeline = dynamic(() => import("@/components/Pipeline"));
 const Pillars = dynamic(() => import("@/components/Pillars"));
 const Agents = dynamic(() => import("@/components/Agents"));
 
-export default function Home() {
+async function fetchDownloads(): Promise<number | undefined> {
+  try {
+    const res = await fetch("https://api.npmjs.org/downloads/point/last-week/@bhany_24/quorum");
+    if (!res.ok) return undefined;
+    const data = (await res.json()) as { downloads?: number };
+    return typeof data.downloads === "number" ? data.downloads : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function Home() {
+  const downloads = await fetchDownloads();
   return (
     <>
       <DeferredBackground />
+      <div aria-hidden="true" className="scroll-progress" />
       <SiteNav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <Stats />
+        <Stats downloads={downloads} />
         <Pipeline />
         <Pillars />
         <Agents />

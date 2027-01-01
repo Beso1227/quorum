@@ -19,18 +19,18 @@ function Counter({ value, trigger }: { value: number; trigger: number }) {
       duration: trigger > 0 ? 0.9 : 1.4,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (latest) => {
-        node.textContent = String(Math.round(latest));
+        node.textContent = Math.round(latest).toLocaleString("en-US");
       },
     });
     return () => {
       controls.stop();
-      node.textContent = String(value);
+      node.textContent = value.toLocaleString("en-US");
     };
   }, [inView, reduced, trigger, value]);
 
   return (
     <span ref={ref} className="tabular-nums">
-      {value}
+      {value.toLocaleString("en-US")}
     </span>
   );
 }
@@ -63,12 +63,22 @@ function StatCell({ stat, index }: { stat: Stat; index: number }) {
   );
 }
 
-export default function Stats() {
+export default function Stats({ downloads }: { downloads?: number }) {
+  const stats: Stat[] = downloads
+    ? [
+        {
+          value: downloads,
+          label: "npm downloads",
+          detail: "Last week, fetched live from the npm registry",
+        },
+        ...STATS.slice(0, 3),
+      ]
+    : STATS;
   return (
     <section aria-label="Quorum at a glance" className="relative z-10 py-12 sm:py-16">
       <div className="wrap min-w-0">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {STATS.map((stat, index) => (
+          {stats.map((stat, index) => (
             <StatCell key={stat.label} stat={stat} index={index} />
           ))}
         </div>
