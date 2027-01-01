@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Mono, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
-import CustomCursor from "@/components/ui/CustomCursor";
+import { DeferredCursor } from "@/components/Deferred";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import { TOP_AGENT_NAMES } from "@/lib/content";
 import { asset, GITHUB_URL, jsonLdString, SITE_URL } from "@/lib/utils";
@@ -178,7 +178,7 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI code review and software audit",
       operatingSystem: "Windows, macOS, Linux",
-      softwareVersion: "4.4.9",
+      softwareVersion: "4.4.10",
       softwareRequirements: "Node.js 22 or newer",
       license: "https://opensource.org/licenses/MIT",
       url: `${SITE_URL}/`,
@@ -232,7 +232,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <SmoothScroll>{children}</SmoothScroll>
-        <CustomCursor />
+        <DeferredCursor />
       </body>
     </html>
   );
