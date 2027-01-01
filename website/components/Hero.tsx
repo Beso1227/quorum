@@ -44,7 +44,7 @@ export default function Hero() {
               "to unlock your",
               [{ text: "agent's ", accent: true }, { text: "potential.", accent: true }],
             ]}
-            className="mt-5 text-[clamp(2.5rem,5.6vw,4rem)] font-normal leading-[1.08] tracking-[-0.025em]"
+            className="mt-5 text-[clamp(2.75rem,8.5vw,6rem)] font-normal leading-[1.02] tracking-[-0.03em]"
           />
 
           <SpotlightText
