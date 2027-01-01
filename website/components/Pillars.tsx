@@ -213,9 +213,10 @@ export default function Pillars() {
                   </div>
                   <span className="mt-3 block h-[3px] overflow-hidden rounded-[1px] bg-ink/10">
                     <motion.span
-                      className="block h-full rounded-[1px] bg-ink"
-                      initial={reduced ? false : { width: 0 }}
-                      animate={inView ? { width: `${pillar.example * 10}%` } : undefined}
+                      className="block h-full origin-left rounded-[1px] bg-ink"
+                      style={{ width: `${pillar.example * 10}%` }}
+                      initial={reduced ? false : { scaleX: 0 }}
+                      animate={inView ? { scaleX: 1 } : undefined}
                       transition={{ duration: 1.1, ease: EASE, delay: 0.12 + index * 0.07 }}
                     />
                   </span>

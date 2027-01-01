@@ -188,6 +188,29 @@ html.dark {
     contain-intrinsic-size: auto 900px;
   }
 
+  /* Pause the auto-running ticker on hover/focus (WCAG 2.2.2). */
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Hero content gently recedes as you scroll away (compositor-only,
+     opt-in under no-preference; final state stays visible). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scroll-fade {
+      animation: hero-scroll-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+
+  @keyframes hero-scroll-out {
+    to {
+      opacity: 0.25;
+      transform: translateY(-32px);
+    }
+  }
+
   /* Scroll progress hairline: compositor-driven via scroll-timeline,
      opt-in only under no-preference (Modern Web Guidance: motion). */
   .scroll-progress {
