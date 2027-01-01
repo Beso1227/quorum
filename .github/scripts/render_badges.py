@@ -381,7 +381,7 @@ def self_test() -> int:
         "ci-run.svg": ("CI", "RUNNING", "amber"),
         "ci-idle.svg": ("CI", "NO RUNS", "slate"),
         "codeql.svg": ("CODEQL", "PASSING", "coral"),
-        "release.svg": ("RELEASE", "v4.4.6", "rose"),
+        "release.svg": ("RELEASE", "v4.4.7", "rose"),
         "downloads.svg": ("DOWNLOADS", "12,345", "gold"),
         "stars.svg": ("STARS", "0", "gold"),
         "forks.svg": ("FORKS", "0", "sunset"),

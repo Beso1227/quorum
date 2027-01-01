@@ -5,14 +5,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg?v=4.4.6" alt="CI status" /></a>
-  <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg?v=4.4.6" alt="CodeQL status" /></a>
-  <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg?v=4.4.6" alt="Latest release" /></a>
+  <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg?v=4.4.7" alt="CI status" /></a>
+  <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg?v=4.4.7" alt="CodeQL status" /></a>
+  <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg?v=4.4.7" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/license.svg" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@bhany_24/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg?v=4.4.6" alt="npm weekly downloads" /></a>
+  <a href="https://www.npmjs.com/package/@bhany_24/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg?v=4.4.7" alt="npm weekly downloads" /></a>
   <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 22 or newer" /></a>
 </p>
 
@@ -25,14 +25,14 @@
 <p align="center">
   <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
   <a href="CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/prs.svg" alt="PRs welcome" /></a>
-  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg?v=4.4.6" alt="Contributors" /></a>
+  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg?v=4.4.7" alt="Contributors" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Beso1227/quorum/stargazers"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stars.svg?v=4.4.6" alt="GitHub stars" /></a>
-  <a href="https://github.com/Beso1227/quorum/forks"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/forks.svg?v=4.4.6" alt="GitHub forks" /></a>
-  <a href="https://github.com/Beso1227/quorum/issues"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/issues.svg?v=4.4.6" alt="Open issues" /></a>
-  <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg?v=4.4.6" alt="Last commit" /></a>
+  <a href="https://github.com/Beso1227/quorum/stargazers"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stars.svg?v=4.4.7" alt="GitHub stars" /></a>
+  <a href="https://github.com/Beso1227/quorum/forks"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/forks.svg?v=4.4.7" alt="GitHub forks" /></a>
+  <a href="https://github.com/Beso1227/quorum/issues"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/issues.svg?v=4.4.7" alt="Open issues" /></a>
+  <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg?v=4.4.7" alt="Last commit" /></a>
 </p>
 
 **The skill manager + AI engineering review board for coding agents —
@@ -49,7 +49,7 @@ technology, plans improvements, waits for explicit authorization, implements
 approved work, and proves the result with a re-audit. One install, zero
 dependencies, native-first by default.
 
-> **Status - v4.4.6**
+> **Status - v4.4.7**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx @bhany_24/quorum` (published on npm) —
 > or install from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`
