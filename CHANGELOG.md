@@ -2,6 +2,18 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.7
+
+### Fixed
+- **Code Scanning spawn findings:** the MCP probe and CLI syntax-check spawns
+  now use literal `cmd.exe` (no env-derived `ComSpec`), require absolute
+  resolved commands, and carry justified `codeql[...]` suppressions. The two
+  open medium alerts (#3, #5) were reviewed and dismissed as false positives:
+  probing spawns only the user's own configured MCP servers (argv array, no
+  shell, initialize/tools-list only), and syntax checks run fixed
+  interpreters on files confined to the skill directory without executing
+  them.
+
 ## 4.4.6
 
 ### Changed
