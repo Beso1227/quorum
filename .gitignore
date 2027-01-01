@@ -42,6 +42,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 .coverage.*
+coverage/
 htmlcov/
 .venv/
 venv/
@@ -90,3 +91,6 @@ test-results/
 
 # Local CodeGraph index
 .codegraph/
+
+# Release-note drafts (published notes live on GitHub Releases + CHANGELOG)
+RELEASE_NOTES_v*.md
