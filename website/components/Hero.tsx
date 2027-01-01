@@ -30,7 +30,7 @@ export default function Hero() {
           >
             <span className="size-1.5 shrink-0 rounded-[1px] bg-ink/60" aria-hidden="true" />
             Open source <span className="text-ink/25">·</span> MIT License{" "}
-            <span className="text-ink/25">·</span> Works with any CLI agent
+            <span className="text-ink/25">·</span> Skill manager + review board
           </motion.p>
 
           <SplitHeading

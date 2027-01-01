@@ -178,17 +178,24 @@ html.dark {
     scroll-margin-top: 4.25rem;
   }
 
+  /* Heavy below-fold sections: let the browser skip off-screen rendering
+     (Modern Web Guidance: efficient background processing). The `auto`
+     keyword remembers each section's rendered size after first paint. */
+  #method,
+  #scoring,
+  #agents {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+    /* Persistent animations are each disabled in their own targeted blocks
+       below (aurora, marquee, wordmark, agent ambient, cursor); avoid the
+       blanket 0.01ms rule, which MWG guidance warns can make motion more
+       jarring and leaves no final-state handling per animation. */
     .marquee-track {
       animation: none !important;
     }
@@ -421,9 +428,7 @@ html.lenis body {
     position: absolute;
     border-radius: 9999px;
     pointer-events: none;
-    filter: blur(90px);
     opacity: 0.55;
-    will-change: transform;
     animation: aurora-drift 22s ease-in-out infinite alternate;
   }
 
@@ -686,14 +691,12 @@ html:not(.dark) .agent-ambient-stage {
       transparent 80%
     );
   animation: agent-ambient-breathe 8s ease-in-out infinite alternate;
-  will-change: transform, opacity;
 }
 
 .agent-ambient-orb {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .agent-ambient-orb-a {

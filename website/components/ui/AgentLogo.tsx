@@ -129,7 +129,7 @@ export function AgentLogo({ id, className }: { id: string; className?: string })
         src={src}
         alt=""
         draggable={false}
-        loading="eager"
+        loading="lazy"
         decoding="async"
         className="select-none object-contain"
         style={{ width: `${fit}%`, height: `${fit}%` }}

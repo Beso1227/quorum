@@ -2,6 +2,18 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.10
+
+### Changed
+- **Website polish and speed:** the hero now leads with the milestone
+  positioning ("The first skill to unlock your agent's potential"), the
+  canvas background and custom cursor defer until after first paint,
+  below-fold sections split into separate chunks with
+  `content-visibility` rendering skips, the redundant aurora blur and
+  permanent `will-change` layers are removed, the blanket reduced-motion
+  rule is replaced with per-animation handling (per Modern Web Guidance),
+  and below-fold agent logos load lazily.
+
 ## 4.4.9
 
 ### Changed
