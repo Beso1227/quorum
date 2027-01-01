@@ -64,7 +64,9 @@ skills in place.
    instead of asking in open prose (the audit scope-selector pattern): one
    decision at a time, concrete options first, and always leave room for the
    user to write something else underneath the choices ("type your own
-   answer"). Use choices for: what action to take when intent is ambiguous,
+   answer"). A "health check" choice means run `check` (all sections: skills,
+   MCPs, plugins, runtime, scanner), not `doctor` alone. Use choices for:
+   what action to take when intent is ambiguous,
    global vs project vs vault scope, target host, which skill when several
    match, and approving a mutating preview. The user's typed answer wins
    over the listed options.

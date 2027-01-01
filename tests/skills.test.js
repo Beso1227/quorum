@@ -1845,7 +1845,8 @@ test('check: aggregates skills, MCP configs with live probes, plugins, runtime, 
   fs.writeFileSync(path.join(ocDir, 'local-plugin.js'), '// local plugin\n');
   const writeCfg = (mcp) => fs.writeFileSync(path.join(ocDir, 'opencode.jsonc'), JSON.stringify({
     mcp,
-    plugin: ['./local-plugin.js', 'some-uninstalled-plugin@latest']
+    plugin: ['./local-plugin.js'],
+    plugins: ['some-uninstalled-plugin@latest']
   }, null, 2));
   writeCfg({
     stub: { type: 'local', command: [process.execPath, stubPath] },
@@ -1889,4 +1890,27 @@ test('check: aggregates skills, MCP configs with live probes, plugins, runtime, 
   // --no-probe skips live MCP handshakes.
   const skipped = JSON.parse(runCli(['check', '--json', '--no-probe']).stdout);
   assert.equal(skipped.sections.mcps.probed, 0);
+});
+
+// ---------------------------------------------------------------------------
+// 13. quorum-update companion skill installs with the manager bundle
+// ---------------------------------------------------------------------------
+
+test('quorum-update: setup installs it alongside the manager skill (opencode + generic), doctor-clean', (t) => {
+  const env = setupEnv(t);
+  const applied = runCli(['setup', '--agent', 'opencode', '--yes']);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  const updateFile = path.join(env.opencodeSkills, 'quorum-update', 'SKILL.md');
+  assert.equal(fs.existsSync(updateFile), true, 'quorum-update installed for opencode');
+  const content = fs.readFileSync(updateFile, 'utf8');
+  assert.match(content, /^name: quorum-update$/m);
+  assert.match(content, /quorum-skill-manager:owned/);
+  assert.match(content, /npm view @bhany_24\/quorum version/);
+  const doc = JSON.parse(runCli(['doctor', '--json']).stdout);
+  assert.equal(doc.ok, true, JSON.stringify(doc.issues));
+
+  const skillDir = path.join(env.base, 'generic-skills');
+  const generic = runCli(['setup', '--agent', 'generic', '--skill-dir', skillDir, '--yes']);
+  assert.equal(generic.status, 0, generic.stderr + generic.stdout);
+  assert.equal(fs.existsSync(path.join(skillDir, 'quorum-update', 'SKILL.md')), true, 'quorum-update installed for generic hosts');
 });
