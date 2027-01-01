@@ -2,7 +2,7 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.4.9
 
 ### Changed
 - **Positioning refresh:** Quorum is now presented across the README, npm
