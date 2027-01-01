@@ -2,6 +2,16 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.6
+
+### Changed
+- **README and package presentation:** professional marketing rewrite of the
+  README top (value proposition, auto-recall highlights, quick start),
+  explicit "actively maintained" callout telling users to run
+  `quorum-update` for new features, richer npm description/keywords for
+  search discovery, and a refreshed downloads badge snapshot synced to the
+  live npm number.
+
 ## 4.4.5
 
 ### Fixed

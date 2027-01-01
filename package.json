@@ -1,7 +1,7 @@
 {
   "name": "@bhany_24/quorum",
-  "version": "4.4.5",
-  "description": "Universal AI engineering review board and whole-product auditor. Installs the Quorum skill into supported coding agents.",
+  "version": "4.4.6",
+  "description": "Quorum — skill manager and AI engineering review board for coding agents: auto-recalling skills, SkillSpector-gated verified installs, MCP/plugin health checks, and evidence-backed audits for OpenCode, Claude Code, Codex, and 30+ agents.",
   "author": "Basem Hany (https://github.com/Beso1227)",
   "bin": {
     "quorum": "bin/quorum.js"
@@ -49,10 +49,18 @@
     "verify": "python tests/verify.py"
   },
   "keywords": [
+    "ai-agent-skill",
+    "agent-skills",
+    "skill-manager",
+    "skills",
     "engineering-audit",
     "code-review",
-    "ai-agent-skill",
     "security-audit",
+    "mcp",
+    "opencode",
+    "claude-code",
+    "codex",
+    "cursor",
     "dependency-updates",
     "seo-aeo-geo",
     "software-architecture"

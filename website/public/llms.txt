@@ -3,13 +3,15 @@
 > Quorum is an open-source (MIT) AI engineering review board, whole-product auditor and software maintenance system for AI coding agents. It turns your existing CLI agent into a board of specialist reviewers that investigate with evidence, score your product honestly, plan approved changes and re-audit to prove the result.
 
 Key facts:
-- Version: 4.4.5
+- Version: 4.4.6
 - License: MIT
 - Works with 34 agent adapters: 33 named hosts plus a generic fallback for any lowercase CLI agent id.
 - Workflow: Scope → Audit (read-only) → Plan (read-only) → Build (approved tasks only) → Verify (mandatory re-audit).
 - Scoring: six engineering pillars scored 0–10 with citations; excluded areas are never scored zero. Product, UI/UX, discoverability, update health, security posture, platform and operational readiness get separate verdicts.
 - Companions: optional Plannotator, Cloudflare Security Audit, Context7 and CodeGraph integrations.
 - Skill manager: pro local manager CLI that discovers and manages skills in place across global, project-local, and custom roots (native-first default), with optional local vault at `~/.quorum/skill-vault/` and deterministic `search` (`NO_MATCH` when nothing fits). Example measurements of vault vs native OpenCode profiles live in docs: https://github.com/Beso1227/quorum/blob/main/docs/skill-manager.md#measured-impact-and-reproduction
+- Auto-recall: generated routing blocks in each host's global instructions file make matching skills load automatically at session start; `disable-model-invocation` skills stay manual-only. Installs are SkillSpector-gated and hash-verified, skills with CLIs get managed shims, and `quorum skills check` health-checks skills, MCPs, plugins, runtime, and scanner in one report.
+- Maintenance: Quorum is actively maintained with frequent feature releases. Tell your agent to run `quorum-update` (or "check for Quorum updates") to compare installed versions against npm latest and update to get every new feature.
 - Installation: Node.js 22+. Install from npm with `npx @bhany_24/quorum`, straight from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`, or clone the repository and run `npx .` from the clone.
 - Host activation levels differ by agent and are tracked honestly in the compatibility matrix.
 

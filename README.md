@@ -5,14 +5,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg?v=4.4.5" alt="CI status" /></a>
-  <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg?v=4.4.5" alt="CodeQL status" /></a>
-  <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg?v=4.4.5" alt="Latest release" /></a>
+  <a href="https://github.com/Beso1227/quorum/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/ci.svg?v=4.4.6" alt="CI status" /></a>
+  <a href="https://github.com/Beso1227/quorum/actions/workflows/github-code-scanning/codeql"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/codeql.svg?v=4.4.6" alt="CodeQL status" /></a>
+  <a href="https://github.com/Beso1227/quorum/releases"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/release.svg?v=4.4.6" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/license.svg" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@bhany_24/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg?v=4.4.5" alt="npm weekly downloads" /></a>
+  <a href="https://www.npmjs.com/package/@bhany_24/quorum" title="View weekly npm downloads"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/downloads.svg?v=4.4.6" alt="npm weekly downloads" /></a>
   <a href="package.json"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/node.svg" alt="Node.js 22 or newer" /></a>
 </p>
 
@@ -25,27 +25,31 @@
 <p align="center">
   <a href="docs/installation.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/docs.svg" alt="Documentation complete" /></a>
   <a href="CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/prs.svg" alt="PRs welcome" /></a>
-  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg?v=4.4.5" alt="Contributors" /></a>
+  <a href="https://github.com/Beso1227/quorum/graphs/contributors"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/contributors.svg?v=4.4.6" alt="Contributors" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Beso1227/quorum/stargazers"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stars.svg?v=4.4.5" alt="GitHub stars" /></a>
-  <a href="https://github.com/Beso1227/quorum/forks"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/forks.svg?v=4.4.5" alt="GitHub forks" /></a>
-  <a href="https://github.com/Beso1227/quorum/issues"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/issues.svg?v=4.4.5" alt="Open issues" /></a>
-  <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg?v=4.4.5" alt="Last commit" /></a>
+  <a href="https://github.com/Beso1227/quorum/stargazers"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/stars.svg?v=4.4.6" alt="GitHub stars" /></a>
+  <a href="https://github.com/Beso1227/quorum/forks"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/forks.svg?v=4.4.6" alt="GitHub forks" /></a>
+  <a href="https://github.com/Beso1227/quorum/issues"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/issues.svg?v=4.4.6" alt="Open issues" /></a>
+  <a href="https://github.com/Beso1227/quorum/commits/main"><img src="https://raw.githubusercontent.com/Beso1227/quorum/main/.github/badges/commit.svg?v=4.4.6" alt="Last commit" /></a>
 </p>
 
-**Universal AI Engineering Review Board, Whole-Product Auditor, Software
-Maintenance & Improvement System.**
+**The skill manager + AI engineering review board for coding agents —
+your skills auto-recall, installs are security-gated and verified, and
+every audit is evidence-backed.**
 
-Quorum is a distributable, agent-agnostic skill that behaves like a
-professional engineering organization: it understands any software project,
-assembles specialist reviewers, verifies findings with real evidence, scores
-engineering maturity honestly, detects outdated technology, plans improvements,
-waits for explicit authorization, implements approved work, and proves the
-result with a re-audit.
+Quorum turns any coding agent (OpenCode, Claude Code, Codex, Cursor, Gemini
+CLI, Copilot, and 30+ more) into two things at once: a **professional skill
+manager** that discovers, installs, verifies, and auto-recalls your agent
+skills — and a **universal engineering review board** that understands any
+software project, assembles specialist reviewers, verifies findings with
+real evidence, scores engineering maturity honestly, detects outdated
+technology, plans improvements, waits for explicit authorization, implements
+approved work, and proves the result with a re-audit. One install, zero
+dependencies, native-first by default.
 
-> **Status - v4.4.5**
+> **Status - v4.4.6**
 > Source: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum)
 > (public, MIT). Install method: `npx @bhany_24/quorum` (published on npm) —
 > or install from GitHub with `npx --yes --allow-git=all github:Beso1227/quorum`
@@ -55,8 +59,33 @@ result with a re-audit.
 > and is recorded as unverified in the
 > [compatibility matrix](docs/compatibility-matrix.md).
 
+> **Actively maintained — new features land regularly.** Quorum ships
+> frequently, and every release adds capabilities (the 4.4.x line alone added
+> auto-recall routing, a SkillSpector install gate, verified installs with CLI
+> shims, competing-skill discovery via `find`, and a unified health `check`).
+> **Tell your agent to run `quorum-update`** — or just say “check for Quorum
+> updates” — any time, and it will compare your installed versions against npm
+> and update you to the latest in seconds. Staying current is one sentence.
+
 ## Highlights
 
+- **Skills that actually fire, automatically** — agents only *advertise*
+  skills; loading them is the model's choice, so installed skills routinely
+  go unused. Quorum's generated routing blocks (global + project scope,
+  per-host verified adapters) make the agent load the matching skill first —
+  including Superpowers-style process skills — while honoring
+  `disable-model-invocation` skills as never-auto-select.
+- **Safe, verified installs** — every `add`/`update` is SkillSpector-scanned
+  before install (deny-tier blocks, missing scanner fails closed), then
+  hash-verified after install with rollback on failure. Skills that ship a
+  CLI get managed shims installed and listed in routing, so the agent calls
+  them like MCP tools.
+- **Find skills like Vercel's CLI** — `find [query] [--owner]` searches
+  skills.sh and prints ready-to-run install commands; `add owner/repo@skill`
+  shorthand, `--list` previews, and nested monorepo layouts all work.
+- **One health check for everything** — `quorum skills check` reports skills
+  (doctor), MCP registrations across hosts with live probes, OpenCode
+  plugins, runtime, and scanner availability in a single verdict.
 - **Universal project compatibility** — web, SaaS, desktop (Win32/.NET/WPF/
   WinUI/Qt/GTK/Swift), mobile, games, libraries, compilers, firmware, embedded,
   ML/AI agents, data, blockchain, databases, infra/DevOps, monorepos, polyglot,
@@ -98,6 +127,24 @@ result with a re-audit.
   and a mandatory before/after re-audit. Code changed is not proof a bug is fixed.
 - **Persistent knowledge** — with consent, stores architecture, stack, findings,
   scores, plans, update history, and verification — never secrets or full sources.
+
+## Quick start
+
+```bash
+npx @bhany_24/quorum --global --agent opencode --yes
+```
+
+Then, inside your agent (no commands to memorize — just ask):
+
+- **“Set up auto-recall for all my skills”** — installs the manager skill and
+  writes routing blocks so matching skills load automatically from then on.
+- **“Find me a skill for pull-request reviews”** — searches skills.sh,
+  presents choices, installs your pick through the security gate.
+- **“Check everything”** — one health report over skills, MCPs, plugins,
+  runtime, and scanner.
+- **“@quorum-update”** — fast check whether you're on the latest Quorum;
+  updates via npm when you're behind. (New features land regularly —
+  re-running this is how you get them.)
 
 ## How it works
 
