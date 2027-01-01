@@ -40,15 +40,15 @@ export default function Hero() {
             eager
             delay={0.12}
             lines={[
-              "An engineering",
-              "review board for",
-              [{ text: "your " }, { text: "AI agent.", accent: true }],
+              "The first skill",
+              "to unlock your",
+              [{ text: "agent's ", accent: true }, { text: "potential.", accent: true }],
             ]}
             className="mt-5 text-[clamp(2.5rem,5.6vw,4rem)] font-normal leading-[1.08] tracking-[-0.025em]"
           />
 
           <SpotlightText
-            text="Quorum turns your AI coding agent into a senior review board. It reviews your whole product, shows the evidence behind every finding, scores it honestly — and only changes code you approve."
+            text="Quorum is the milestone skill: a professional skill manager that makes your installed skills auto-recall, installs new ones through a security gate with verified copies and CLI shims, and health-checks skills, MCPs, and plugins — plus a senior engineering review board that audits your whole product with evidence and only changes code you approve."
             delay={0.45}
             eager
             className="mx-auto mt-5 max-w-[60ch] text-[clamp(1.0625rem,1.3vw,1.125rem)] leading-[1.55]"
@@ -76,7 +76,7 @@ export default function Hero() {
             {...fade(0.74)}
             className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-[13px] leading-5 text-mute"
           >
-            Not on npm yet - the command runs the installer from GitHub.
+            Published on npm — or install straight from GitHub.
             <a
               href={`${REPO_BLOB}/docs/installation.md`}
               target="_blank"

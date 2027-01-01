@@ -2,6 +2,16 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.9
+
+### Changed
+- **Positioning refresh:** Quorum is now presented across the README, npm
+  package metadata, website hero/metadata, and llms.txt as "the first
+  essential skill to install to unlock your agent's full potential" — one
+  install covering skill management (auto-recall routing, gated verified
+  installs, CLI shims, find, unified health check) and the engineering
+  review board. Also fixes a stale "Not on npm yet" line on the website.
+
 ## 4.4.8
 
 ### Changed

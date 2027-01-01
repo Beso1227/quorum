@@ -47,7 +47,7 @@ export default function Footer() {
             </a>
             <SpotlightText
               tone="dark"
-              text="A universal AI engineering review board, whole-product auditor and software maintenance system. One clear method, thin adapters for the agents you already use."
+              text="The first skill to install for your AI agent: a professional skill manager (auto-recall routing, gated verified installs, MCP/plugin health checks) plus a universal engineering review board. One clear method, thin adapters for the agents you already use."
               className="mt-4 max-w-[38ch] text-[14px] leading-5"
             />
             <div className="mt-5 flex flex-wrap items-center gap-1.5">
@@ -116,7 +116,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-hairline py-7 text-center text-[12px] leading-4 text-cream-3 sm:flex-row sm:text-left">
           <p>© 2026 Quorum · MIT License · Built with evidence, not claims.</p>
           <div className="flex items-center gap-4">
-            <p className="font-mono text-[11px] leading-4 tracking-[0.1em] text-cream-3">v4.4.8</p>
+            <p className="font-mono text-[11px] leading-4 tracking-[0.1em] text-cream-3">v4.4.9</p>
             <a
               href="#top"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-[3px] px-2.5 text-[13px] font-medium leading-5 text-cream-2 transition-colors duration-200 hover:bg-cream/[0.06] hover:text-cream"
