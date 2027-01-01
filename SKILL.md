@@ -39,20 +39,14 @@ Decide the mode before doing any work:
 - **Explicit audit, review, assessment, or implementation request** → use the
   existing core workflow directly. Do not ask the entry question.
 - **Bare `@quorum`, "use Quorum", or an ambiguous request with no clear
-  intent** → ask exactly one question first:
-  1. **Skill manager & settings**
-  2. **Audit / review**
-
-  Use the host's structured question tool when documented; otherwise show a
-  numbered text menu. A clear request is already an answer — never ask twice.
-  Cancellation stops cleanly. Audit choice continues the core workflow below
-  (auto-invoked audit work still goes through the scope selector; normal
-  implementation work keeps existing behavior). Manager choice loads only
-  `references/skill-manager.md` and asks one compact manager action question;
-  it never starts an audit.
+  intent** → continue into the core workflow below directly (audit work
+  still goes through the scope selector; normal implementation keeps
+  existing behavior). Never ask an entry question — skill management has
+  its own dedicated `quorum-skill-manager` skill, invoked directly or
+  auto-loaded for skill-management requests.
 
 Instruction precedence is fixed: host rule block (when installed) →
-`quorum-skill-manager` skill → this Quorum entry menu.
+`quorum-skill-manager` skill → this Quorum skill.
 
 ## Non-negotiable principles
 

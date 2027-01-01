@@ -126,7 +126,7 @@ Every install writes `.quorum-manifest.json` inside the installed skill director
 ```json
 {
   "product": "quorum",
-  "version": "4.4.7",
+  "version": "4.4.8",
   "installed_at": "2026-12-17T13:59:18Z",
   "scope": "global",
   "agent": "opencode",
@@ -222,9 +222,8 @@ npx @bhany_24/quorum skills setup --agent opencode --yes
 # Opt in to vault storage
 npx @bhany_24/quorum skills setup --agent opencode --vault --yes
 
-# Inside OpenCode, `@quorum` then offers:
-#   1. Skill manager & settings
-#   2. Audit / review
+# Inside OpenCode, `@quorum` goes straight to the audit workflow; use
+# `@quorum-skill-manager` directly for skills, MCPs, and plugins.
 ```
 
 The uninstallers remove only Quorum-owned runtime files and keep

@@ -2,6 +2,15 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.4.8
+
+### Changed
+- **Simpler `@quorum` entry:** bare `@quorum` no longer asks a mode question.
+  It goes straight to the core audit workflow (scope selector still first),
+  while skill management is reached via the dedicated
+  `quorum-skill-manager` skill — invoked directly or auto-loaded on explicit
+  skill-management requests. One skill, one job; no dismissal-worthy popup.
+
 ## 4.4.7
 
 ### Fixed

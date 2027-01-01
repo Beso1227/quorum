@@ -767,7 +767,7 @@ ok("bin help documents skills setup", "skills setup --agent opencode" in binjs)
 ok("package files include lib/ and host/",
    "lib/" in pkg_obj.get("files", []) and "host/" in pkg_obj.get("files", []))
 ok("package test runs skills tests", "tests/skills.test.js" in pkg_obj.get("scripts", {}).get("test", ""))
-for tok in ["Skill manager & settings", "Audit / review", "manager mode",
+for tok in ["Bare `@quorum`", "Never ask an entry question", "manager mode",
             "references/skill-manager.md", "Instruction precedence"]:
     ok(f"SKILL.md entry covers '{tok}'", tok in skill)
 sm_ref = read("references/skill-manager.md")

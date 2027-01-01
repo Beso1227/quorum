@@ -6,18 +6,18 @@ management. It does not change the audit methodology.
 ## Entry contract
 
 Precedence is fixed: host rule block (when installed) → `quorum-skill-manager`
-skill → Quorum entry menu.
+skill → Quorum skill.
 
-- A clear manager/settings request goes straight to manager mode.
-- A clear audit/review/assessment/implementation request skips the menu.
-- Bare `@quorum`, "use Quorum", or an ambiguous request asks one question:
-  1. **Skill manager & settings**
-  2. **Audit / review**
+- A clear manager/settings request goes straight to manager mode. The
+  dedicated `quorum-skill-manager` skill is the entry point for it; the
+  Quorum entry never asks a mode question.
+- A clear audit/review/assessment/implementation request continues the core
+  Quorum workflow (including the scope selector for audits).
+- Bare `@quorum`, "use Quorum", or an ambiguous request continues the core
+  Quorum workflow directly — never ask an entry question.
 - Use the host's structured question tool when documented; otherwise show a
   numbered text menu. Cancellation stops cleanly. Never ask twice.
-- Choosing **Audit / review** continues the core Quorum workflow (including
-  the scope selector for audits). Choosing **Skill manager & settings** stays
-  in manager mode and never starts an audit.
+- Manager mode never starts an audit.
 
 ## Manager mode
 
