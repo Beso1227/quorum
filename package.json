@@ -1,6 +1,6 @@
 {
   "name": "@bhany_24/quorum",
-  "version": "4.4.7",
+  "version": "4.4.8",
   "description": "Quorum — skill manager and AI engineering review board for coding agents: auto-recalling skills, SkillSpector-gated verified installs, MCP/plugin health checks, and evidence-backed audits for OpenCode, Claude Code, Codex, and 30+ agents.",
   "author": "Basem Hany (https://github.com/Beso1227)",
   "bin": {
