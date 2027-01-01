@@ -63,7 +63,7 @@ skill_files = [
     "lib/skills/doctor.js", "lib/skills/report.js", "lib/skills/opencode.js",
     "lib/skills/runtime.js", "lib/skills/discover.js", "lib/skills/cli.js",
     "lib/skills/routing.js", "lib/skills/descriptions.js", "lib/skills/skillspector.js", "lib/skills/cli-bundle.js", "lib/skills/registry.js", "lib/skills/check.js",
-    "host/shared/manager-skill/SKILL.md", "host/shared/rules.md",
+    "host/shared/manager-skill/SKILL.md", "host/shared/quorum-update/SKILL.md", "host/shared/rules.md",
 ]
 required.extend(skill_files)
 for rel in required:
