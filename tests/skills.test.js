@@ -23,27 +23,60 @@ const runtime = require('../lib/skills/runtime');
 const discover = require('../lib/skills/discover');
 const cli = require('../lib/skills/cli');
 
+const CLEAN_SCAN = {
+  execution_successful: true,
+  metadata: { llm_requested: false, llm_used: false },
+  analysis_completeness: { is_complete: true },
+  risk_assessment: { score: 5, severity: 'LOW', recommendation: 'SAFE' },
+  issues: []
+};
+
+function writeScanFixture(env, fixture) {
+  fs.writeFileSync(path.join(env.base, 'bin', 'skillspector-fixture.json'), JSON.stringify(fixture));
+}
+
 function setupEnv(t, opts) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'quorum-skills-test-'));
   const home = path.join(base, 'home');
   const qhome = path.join(base, 'qh');
   fs.mkdirSync(home, { recursive: true });
+  // Stub SkillSpector: a node script behind SKILLSPECTOR_BIN (quoted command).
+  const binDir = path.join(base, 'bin');
+  fs.mkdirSync(binDir, { recursive: true });
+  fs.writeFileSync(path.join(binDir, 'skillspector-fixture.json'), JSON.stringify(CLEAN_SCAN));
+  fs.writeFileSync(path.join(binDir, 'skillspector-stub.js'), [
+    "'use strict';",
+    "const fs = require('fs'); const path = require('path');",
+    'const args = process.argv.slice(2);',
+    "if (args[0] === '--version') { console.log('skillspector 0.0.0-stub'); process.exit(0); }",
+    "const oi = args.indexOf('--output'); const out = oi >= 0 ? args[oi + 1] : null;",
+    "const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'skillspector-fixture.json'), 'utf8'));",
+    "if (out) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(fixture)); } else { console.log(JSON.stringify(fixture)); }",
+    'process.exit(0);',
+    ''
+  ].join('\n'));
+  const stubBin = `"${process.execPath}" "${path.join(binDir, 'skillspector-stub.js')}"`;
   const oldQuorum = process.env.QUORUM_HOME;
   const oldHome = process.env.HOME;
   const oldProfile = process.env.USERPROFILE;
+  const oldScan = process.env.SKILLSPECTOR_BIN;
   process.env.QUORUM_HOME = qhome;
   process.env.HOME = home;
   process.env.USERPROFILE = home;
+  process.env.SKILLSPECTOR_BIN = stubBin;
   t.after(() => {
     if (oldQuorum === undefined) delete process.env.QUORUM_HOME; else process.env.QUORUM_HOME = oldQuorum;
     if (oldHome === undefined) delete process.env.HOME; else process.env.HOME = oldHome;
     if (oldProfile === undefined) delete process.env.USERPROFILE; else process.env.USERPROFILE = oldProfile;
+    if (oldScan === undefined) delete process.env.SKILLSPECTOR_BIN; else process.env.SKILLSPECTOR_BIN = oldScan;
     try { fs.rmSync(base, { recursive: true, force: true }); } catch (_) { /* ignore */ }
   });
   return {
     base,
     home,
     qhome,
+    binDir,
+    stubBin,
     root: path.join(qhome, 'skill-vault'),
     opencodeSkills: path.join(home, '.config', 'opencode', 'skills'),
     claudeSkills: path.join(home, '.claude', 'skills'),
@@ -76,6 +109,21 @@ function runCli(args, opts) {
     encoding: 'utf8',
     env: { ...process.env, ...(o.env || {}) },
     timeout: 60000
+  });
+}
+
+function runCliAsync(args, opts) {
+  const o = opts || {};
+  return new Promise((resolve) => {
+    const child = require('node:child_process').spawn(process.execPath, [path.join(REPO, 'bin', 'quorum-skills.js'), ...args], {
+      cwd: REPO,
+      env: { ...process.env, ...(o.env || {}) }
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('close', (status) => resolve({ status, stdout, stderr }));
   });
 }
 
@@ -966,7 +1014,12 @@ test('CLI: preview/apply flow, list/inspect/search/audit/doctor/report, help, ma
   assert.equal(nativeList.vaultMode, false);
   assert.equal(nativeList.vault.length, 0);
   assert.ok(nativeList.nativeDiscovered.some((s) => s.id === 'cli-skill'));
-  assert.notEqual(runCli(['sync']).status, 0, 'sync refuses native-first mode');
+  const agentsBeforeSync = fs.readFileSync(path.join(env.home, '.config', 'opencode', 'AGENTS.md'), 'utf8');
+  const nativeSyncPreview = runCli(['sync']);
+  assert.equal(nativeSyncPreview.status, 0, nativeSyncPreview.stderr + nativeSyncPreview.stdout);
+  assert.match(nativeSyncPreview.stdout, /routing/i);
+  assert.match(nativeSyncPreview.stdout, /up to date|would update/);
+  assert.equal(fs.readFileSync(path.join(env.home, '.config', 'opencode', 'AGENTS.md'), 'utf8'), agentsBeforeSync, 'sync preview writes nothing');
 
   // Opt-in vault moves skills into the vault; no router files are installed.
   assert.notEqual(runCli(['router', 'model']).status, 0, 'router command is gone');
@@ -1305,4 +1358,465 @@ test('installer/package contracts: zero runtime deps, only builtin/relative requ
   assert.equal(fs.existsSync(path.join(home, '.quorum', 'bin', 'quorum-skills.js')), false);
   assert.equal(fs.existsSync(path.join(home, '.quorum', 'lib', 'quorum-skills', 'skills', 'cli.js')), false);
   assert.equal(fs.existsSync(path.join(home, '.quorum', 'skill-vault', 'skills', 'mine', 'SKILL.md')), true, 'vault kept');
+});
+
+// ---------------------------------------------------------------------------
+// 9. Auto-discovery: descriptions, routing blocks, sync, scopes, scan gate
+// ---------------------------------------------------------------------------
+
+test('descriptions: trigger detection and style-preserving fix across scalar forms', () => {
+  const descriptions = require('../lib/skills/descriptions');
+  const forms = [
+    ['plain', '---\nname: a\ndescription: Alpha skill for alphas\n---\nBody\n', 'Alpha skill for alphas'],
+    ['double', '---\nname: a\ndescription: "Alpha: skill"\n---\nBody\n', '"Use when applicable: Alpha: skill"'],
+    ['single', "---\nname: a\ndescription: 'Alpha skill'\n---\nBody\n", "'Use when applicable: Alpha skill'"],
+    ['block-fold', '---\nname: a\ndescription: >-\n  Alpha skill\n  continued here\n---\nBody\n', '  Use when applicable: Alpha skill'],
+    ['block-literal', '---\nname: a\ndescription: |\n  Alpha skill\n---\nBody\n', '  Use when applicable: Alpha skill'],
+    ['multiline-plain', '---\nname: a\ndescription: Alpha skill\n  continued here\n---\nBody\n', 'description: Use when applicable: Alpha skill']
+  ];
+  for (const [label, text, needle] of forms) {
+    const parsed = fm.parseFrontmatter(text);
+    assert.equal(descriptions.hasTriggerLanguage(parsed.data.description), false, `${label} starts without trigger`);
+    const fixed = descriptions.fixDescriptionText(text);
+    assert.equal(fixed.changed, true, `${label} fixed`);
+    assert.ok(fixed.text.includes(needle), `${label} preserves style, got:\n${fixed.text}`);
+    assert.equal(descriptions.hasTriggerLanguage(fm.parseFrontmatter(fixed.text).data.description), true, `${label} now triggers`);
+  }
+  const strong = '---\nname: a\ndescription: >-\n  Use when alphas\n  need help\n---\nBody\n';
+  assert.equal(descriptions.hasTriggerLanguage(fm.parseFrontmatter(strong).data.description), true);
+  assert.equal(descriptions.fixDescriptionText(strong).changed, false, 'already-triggered untouched');
+  assert.equal(descriptions.hasTriggerLanguage('Use AUTOMATICALLY for everything'), true);
+  assert.equal(descriptions.hasTriggerLanguage('Used when X happens'), true);
+  assert.equal(descriptions.hasTriggerLanguage('Invoke when X happens'), true);
+  assert.equal(descriptions.hasTriggerLanguage('A noun phrase skill'), false);
+});
+
+test('routing: generation, merge idempotency, user-content preservation, coverage', () => {
+  const routing = require('../lib/skills/routing');
+  const skills = [
+    { id: 'ponytail', description: 'Use when coding tasks need the smallest fix', disabled: false },
+    { id: 'remotion-create', description: 'Use when creating Remotion videos', disabled: false },
+    { id: 'remotion-render', description: 'Use when rendering Remotion videos', disabled: false },
+    { id: 'grill-me', description: 'Use when grilling', disabled: false, disableModelInvocation: true },
+    { id: 'code-review', description: 'Use when reviewing code', disabled: false, host: 'opencode', scope: 'global', path: '/g/code-review' },
+    { id: 'code-review', description: 'Use when reviewing code', disabled: false, host: 'opencode', scope: 'project', path: '/p/code-review' },
+    { id: 'dead-skill', description: 'Use when dead', disabled: true }
+  ];
+  const block = routing.generateRoutingBlock(skills);
+  assert.match(block, /quorum:skills-routing:start/);
+  assert.match(block, /quorum:skills-routing:end/);
+  assert.match(block, /first tool call/);
+  assert.match(block, /verification-before-completion/);
+  assert.match(block, /`ponytail`/);
+  assert.match(block, /Canonical/);
+  const mainPart = block.split('User-invoked only')[0];
+  const userPart = block.split('User-invoked only')[1];
+  assert.ok(!mainPart.includes('`grill-me`'), 'user-invoked skill not in auto rows');
+  assert.match(userPart, /`grill-me`/);
+  assert.ok(!block.includes('`dead-skill`'), 'disabled skill excluded');
+
+  const original = '# Mine\n\nkeep me\n';
+  const merged = routing.mergeRoutingBlock(original, block);
+  assert.ok(merged.startsWith('# Mine\n\nkeep me\n'), 'user content preserved');
+  assert.equal(routing.mergeRoutingBlock(merged, block), merged, 'merge is idempotent');
+  assert.equal(routing.removeRoutingBlock(merged).text, original, 'removal restores original');
+
+  assert.deepEqual(routing.checkRoutingCoverage(skills, block), []);
+  const missingRow = routing.checkRoutingCoverage(skills, block.replace(/.*`ponytail`.*\n/, ''));
+  assert.ok(missingRow.some((i) => i.code === 'routing.coverage'), 'missing row is a coverage error');
+  const stale = routing.checkRoutingCoverage(skills, `${block}\n\`bogus-skill\`\n`);
+  // bogus token appended after end marker is outside the block; rebuild inside instead:
+  const staleBlock = block.replace('<!-- quorum:skills-routing:end -->', '- `bogus-skill`\n<!-- quorum:skills-routing:end -->');
+  assert.ok(routing.checkRoutingCoverage(skills, staleBlock).some((i) => i.code === 'routing.stale'));
+  const wild = block
+    .replace(/.*`remotion-create`.*\n/, '- `remotion-*`\n')
+    .replace(/.*`remotion-render`.*\n/, '');
+  assert.ok(!routing.checkRoutingCoverage(skills, wild).some((i) => i.code === 'routing.coverage'), 'wildcard covers cluster');
+});
+
+test('sync integration: weak skill fixed, routing in both hosts, idempotent, removal cleans rows', (t) => {
+  const env = setupEnv(t);
+  writeSkill(path.join(env.opencodeSkills, 'weak-skill'), { name: 'weak-skill', description: 'Alpha weak skill' });
+  writeSkill(path.join(env.claudeSkills, 'strong-skill'), { name: 'strong-skill', description: 'Use when bravo tasks arise' });
+  writeSkill(path.join(env.opencodeSkills, 'manual-skill'), { name: 'manual-skill', description: 'Use when charlie manual tasks arise', extraFrontmatter: 'disable-model-invocation: true\n' });
+  const agentsFile = path.join(env.home, '.config', 'opencode', 'AGENTS.md');
+  const claudeFile = path.join(env.home, '.claude', 'CLAUDE.md');
+  fs.mkdirSync(path.dirname(agentsFile), { recursive: true });
+  fs.writeFileSync(agentsFile, '# Mine\n\nkeep me\n');
+
+  const scan = discover.scanSkills({ home: env.home, includeProject: false });
+  const manual = scan.skills.find((s) => s.id === 'manual-skill');
+  assert.equal(manual.disableModelInvocation, true);
+
+  let doc = JSON.parse(runCli(['doctor', '--json']).stdout);
+  assert.ok(doc.issues.some((i) => i.code === 'description.triggers'), 'weak description flagged before sync');
+  assert.ok(doc.issues.some((i) => i.code === 'instructions.missing'), 'missing routing flagged before sync');
+
+  const preview = runCli(['sync', '--fix-descriptions']);
+  assert.equal(preview.status, 0, preview.stderr + preview.stdout);
+  assert.match(preview.stdout, /routing/i);
+  assert.ok(!fs.readFileSync(agentsFile, 'utf8').includes('quorum:skills-routing:start'), 'preview writes nothing');
+
+  const applied = runCli(['sync', '--yes', '--fix-descriptions']);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  const weakFile = path.join(env.opencodeSkills, 'weak-skill', 'SKILL.md');
+  assert.match(fs.readFileSync(weakFile, 'utf8'), /Use when applicable: Alpha weak skill/);
+  assert.ok(listFiles(path.join(env.root, 'backups', 'description-fixes')).length >= 1, 'description backup exists');
+  const agentsText = fs.readFileSync(agentsFile, 'utf8');
+  assert.ok(agentsText.startsWith('# Mine\n\nkeep me\n'), 'user content untouched');
+  assert.match(agentsText, /`weak-skill`/);
+  assert.match(agentsText, /User-invoked only/);
+  assert.match(agentsText.split('User-invoked only')[1], /`manual-skill`/);
+  const claudeText = fs.readFileSync(claudeFile, 'utf8');
+  assert.match(claudeText, /`strong-skill`/);
+  assert.ok(!claudeText.includes('`weak-skill`'), 'opencode skill not leaked into claude routing');
+
+  doc = JSON.parse(runCli(['doctor', '--json']).stdout);
+  assert.equal(doc.ok, true, JSON.stringify(doc.issues));
+  assert.ok(!doc.issues.some((i) => ['description.triggers', 'instructions.missing', 'routing.coverage', 'routing.stale'].includes(i.code)), JSON.stringify(doc.issues));
+
+  const beforeAgents = fs.readFileSync(agentsFile, 'utf8');
+  const beforeClaude = fs.readFileSync(claudeFile, 'utf8');
+  const again = runCli(['sync', '--yes', '--fix-descriptions']);
+  assert.equal(again.status, 0, again.stderr + again.stdout);
+  assert.equal(fs.readFileSync(agentsFile, 'utf8'), beforeAgents, 'second sync zero diff (opencode)');
+  assert.equal(fs.readFileSync(claudeFile, 'utf8'), beforeClaude, 'second sync zero diff (claude)');
+
+  const removed = runCli(['remove', 'strong-skill', '--yes']);
+  assert.equal(removed.status, 0, removed.stderr + removed.stdout);
+  assert.ok(!fs.readFileSync(claudeFile, 'utf8').includes('`strong-skill`'), 'removed row gone');
+  doc = JSON.parse(runCli(['doctor', '--json']).stdout);
+  assert.equal(doc.ok, true, JSON.stringify(doc.issues));
+});
+
+test('scope separation: global routing, project routing, project shadows global', (t) => {
+  const env = setupEnv(t);
+  const project = path.join(env.base, 'proj');
+  writeSkill(path.join(env.opencodeSkills, 'glob-skill'), { name: 'glob-skill', description: 'Use when global things happen' });
+  writeSkill(path.join(project, '.opencode', 'skills', 'proj-skill'), { name: 'proj-skill', description: 'Use when project things happen' });
+  writeSkill(path.join(env.opencodeSkills, 'shared-skill'), { name: 'shared-skill', description: 'Use when shared global' });
+  writeSkill(path.join(project, '.opencode', 'skills', 'shared-skill'), { name: 'shared-skill', description: 'Use when shared project' });
+
+  const globalSync = runCli(['sync', '--yes']);
+  assert.equal(globalSync.status, 0, globalSync.stderr + globalSync.stdout);
+  const globalBefore = fs.readFileSync(path.join(env.home, '.config', 'opencode', 'AGENTS.md'), 'utf8');
+  const applied = runCli(['sync', '--yes', '--project', project]);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  assert.equal(fs.readFileSync(path.join(env.home, '.config', 'opencode', 'AGENTS.md'), 'utf8'), globalBefore, 'project sync leaves global routing untouched');
+  const globalText = globalBefore;
+  const projectText = fs.readFileSync(path.join(project, 'AGENTS.md'), 'utf8');
+  assert.match(globalText, /`glob-skill`/);
+  assert.ok(!globalText.includes('`proj-skill`'), 'project skill not in global routing');
+  assert.match(projectText, /`proj-skill`/);
+  assert.ok(!projectText.includes('`glob-skill`'), 'global skill not in project routing');
+  assert.match(projectText, /shadow/i);
+  const doc = doctor.runDoctor(env.root, { home: env.home, projectDir: project });
+  assert.ok(!doc.issues.some((i) => ['routing.coverage', 'routing.stale'].includes(i.code)), JSON.stringify(doc.issues));
+});
+
+test('doctor --fix: previews descriptions, applies only with --yes', (t) => {
+  const env = setupEnv(t);
+  writeSkill(path.join(env.opencodeSkills, 'fixme-skill'), { name: 'fixme-skill', description: 'Fixme noun phrase' });
+  const file = path.join(env.opencodeSkills, 'fixme-skill', 'SKILL.md');
+  const preview = runCli(['doctor', '--fix']);
+  assert.equal(preview.status, 0, preview.stderr + preview.stdout);
+  assert.ok(!fs.readFileSync(file, 'utf8').includes('Use when applicable'), 'preview inert');
+  const applied = runCli(['doctor', '--fix', '--yes']);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  assert.match(fs.readFileSync(file, 'utf8'), /Use when applicable: Fixme noun phrase/);
+});
+
+test('skillspector gate: clean installs, deny blocks with report, missing binary fails closed, skip needs --yes', (t) => {
+  const env = setupEnv(t);
+  const gate = require('../lib/skills/skillspector');
+  assert.equal(gate.evaluateGate(CLEAN_SCAN, 0).tier, 'allow');
+  assert.equal(gate.evaluateGate({ ...CLEAN_SCAN, risk_assessment: { score: 35, severity: 'MEDIUM', recommendation: 'CAUTION' } }, 0).tier, 'warn');
+  assert.equal(gate.evaluateGate({ ...CLEAN_SCAN, risk_assessment: { score: 90, severity: 'CRITICAL', recommendation: 'DO_NOT_INSTALL' } }, 1).tier, 'block');
+  assert.equal(gate.evaluateGate({ ...CLEAN_SCAN, analysis_completeness: { is_complete: false } }, 0).tier, 'block');
+  assert.equal(gate.evaluateGate({ ...CLEAN_SCAN, issues: [{ severity: 'HIGH' }] }, 0).tier, 'warn');
+  assert.equal(gate.evaluateGate(CLEAN_SCAN, 2).tier, 'block');
+
+  const src = path.join(env.base, 'scan-clean');
+  writeSkill(src, { name: 'scan-clean', description: 'Use when scanning clean skills' });
+  const okAdd = runCli(['add', src, '--yes']);
+  assert.equal(okAdd.status, 0, okAdd.stderr + okAdd.stdout);
+  assert.equal(fs.existsSync(path.join(env.root, 'skills', 'scan-clean', 'SKILL.md')), true);
+  assert.equal(vault.loadManifest(env.root).entries['scan-clean'].scan.verdict, 'SAFE');
+
+  writeScanFixture(env, {
+    execution_successful: true,
+    metadata: { llm_requested: false, llm_used: false },
+    analysis_completeness: { is_complete: true },
+    risk_assessment: { score: 95, severity: 'CRITICAL', recommendation: 'DO_NOT_INSTALL' },
+    issues: [{ severity: 'CRITICAL', file: 'SKILL.md', line: 1, category: 'evil', message: 'bad thing' }]
+  });
+  const src2 = path.join(env.base, 'scan-deny');
+  writeSkill(src2, { name: 'scan-deny', description: 'Use when scanning deny skills' });
+  const deny = runCli(['add', src2, '--yes']);
+  assert.notEqual(deny.status, 0);
+  assert.match(deny.stdout + deny.stderr, /DO_NOT_INSTALL/);
+  assert.equal(fs.existsSync(path.join(env.root, 'skills', 'scan-deny')), false, 'deny installs nothing');
+  assert.ok(listFiles(path.join(env.root, 'backups', 'scans')).length >= 1, 'deny report saved');
+
+  const src3 = path.join(env.base, 'scan-missing');
+  writeSkill(src3, { name: 'scan-missing', description: 'Use when scanning missing binary skills' });
+  const missing = runCli(['add', src3, '--yes'], { env: { SKILLSPECTOR_BIN: path.join(env.base, 'no-such-bin') } });
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stdout + missing.stderr, /pipx/);
+  assert.equal(fs.existsSync(path.join(env.root, 'skills', 'scan-missing')), false);
+
+  const src4 = path.join(env.base, 'scan-skip');
+  writeSkill(src4, { name: 'scan-skip', description: 'Use when skipping scans' });
+  const refused = runCli(['add', src4, '--skip-scan']);
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, /--skip-scan requires --yes/);
+  const skipped = runCli(['add', src4, '--skip-scan', '--yes']);
+  assert.equal(skipped.status, 0, skipped.stderr + skipped.stdout);
+  assert.match(skipped.stdout + skipped.stderr, /scan skipped/i);
+});
+
+test('add --scope: destination, routing file, discoverability preview (vault vs native)', (t) => {
+  const env = setupEnv(t);
+  const project = path.join(env.base, 'proj2');
+  const src = path.join(env.base, 'scoped-skill');
+  writeSkill(src, { name: 'scoped-skill', description: 'Use when scoped installs happen' });
+  const preview = runCli(['add', src, '--scope', 'project', '--project', project, '--host', 'opencode']);
+  assert.equal(preview.status, 0, preview.stderr + preview.stdout);
+  assert.match(preview.stdout, /discoverable now/);
+  assert.match(preview.stdout, new RegExp(path.join(project, 'AGENTS.md').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal(fs.existsSync(path.join(project, '.opencode', 'skills', 'scoped-skill')), false, 'preview inert');
+  const applied = runCli(['add', src, '--scope', 'project', '--project', project, '--host', 'opencode', '--yes']);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  assert.equal(fs.existsSync(path.join(project, '.opencode', 'skills', 'scoped-skill', 'SKILL.md')), true);
+  assert.match(fs.readFileSync(path.join(project, 'AGENTS.md'), 'utf8'), /`scoped-skill`/);
+  assert.ok(!fs.existsSync(path.join(env.home, '.config', 'opencode', 'AGENTS.md')), 'global instructions untouched');
+
+  const src2 = path.join(env.base, 'vaulty-skill');
+  writeSkill(src2, { name: 'vaulty-skill', description: 'Use when vaulty installs happen' });
+  const vaultPreview = runCli(['add', src2]);
+  assert.equal(vaultPreview.status, 0, vaultPreview.stderr + vaultPreview.stdout);
+  assert.match(vaultPreview.stdout, /not host-discoverable/i);
+});
+
+// ---------------------------------------------------------------------------
+// 10. Verified installs: CLI bundles, shims, post-install verification
+// ---------------------------------------------------------------------------
+
+function writeCliSkill(dir, opts) {
+  const o = opts || {};
+  writeSkill(dir, { name: o.id, description: o.description || 'Use when cli bundle tasks arise' });
+  fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+  if (!o.missingEntry) fs.writeFileSync(path.join(dir, 'bin', `${o.id}.js`), o.badSyntax ? 'const = broken(\n' : "console.log('cli ok');\n");
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
+    name: o.id,
+    bin: o.missingEntry ? { [o.id]: 'bin/does-not-exist.js' } : { [o.id]: `bin/${o.id}.js` }
+  }));
+}
+
+test('cli-bundle: detects bin/ + package.json entries, installs shims, verifies install', (t) => {
+  const env = setupEnv(t);
+  const bundle = require('../lib/skills/cli-bundle');
+  const dir = path.join(env.base, 'bundle-skill');
+  writeCliSkill(dir, { id: 'bundle-skill' });
+  fs.writeFileSync(path.join(dir, 'bin', 'helper.py'), 'print("hi")\n');
+
+  const entries = bundle.detectCliEntries(dir);
+  assert.deepEqual(entries.map((e) => e.name).sort(), ['bundle-skill', 'helper']);
+  assert.equal(entries.find((e) => e.name === 'bundle-skill').kind, 'node');
+  assert.equal(entries.find((e) => e.name === 'helper').kind, 'python');
+
+  const shims = bundle.installCliShims('bundle-skill', dir, entries, path.join(env.qhome, 'bin', 'skills'));
+  assert.equal(shims.length, 2);
+  for (const s of shims) {
+    assert.equal(fs.existsSync(s.shim), true, `shim exists: ${s.shim}`);
+    assert.ok(fs.readFileSync(s.shim, 'utf8').includes(path.basename(s.target)), 'shim points at installed target');
+  }
+  const good = bundle.verifyInstalledSkill(dir, { id: 'bundle-skill', expectedHash: util.hashDirectory(dir), shims });
+  assert.equal(good.ok, true, JSON.stringify(good.checks));
+  assert.ok(good.checks.some((c) => c.code === 'install.hash' && c.status === 'ok'));
+
+  const bad = bundle.verifyInstalledSkill(path.join(env.base, 'no-such-dir'), { id: 'nope' });
+  assert.equal(bad.ok, false);
+
+  const badSyntaxDir = path.join(env.base, 'bad-syntax');
+  writeCliSkill(badSyntaxDir, { id: 'bad-syntax', badSyntax: true });
+  const syntax = bundle.verifyInstalledSkill(badSyntaxDir, { id: 'bad-syntax' });
+  assert.ok(syntax.checks.some((c) => c.code === 'cli.syntax' && c.status === 'warn'), JSON.stringify(syntax.checks));
+
+  const missingDir = path.join(env.base, 'missing-entry');
+  writeCliSkill(missingDir, { id: 'missing-entry', missingEntry: true });
+  const missing = bundle.verifyInstalledSkill(missingDir, { id: 'missing-entry' });
+  assert.equal(missing.ok, false);
+  assert.ok(missing.checks.some((c) => c.code === 'cli.missing' && c.status === 'fail'));
+});
+
+test('verified install: native CLI skill installs shim, routing CLI row, doctor clean; broken CLI rolls back', (t) => {
+  const env = setupEnv(t);
+  const src = path.join(env.base, 'cli-skill');
+  writeCliSkill(src, { id: 'cli-skill' });
+  const applied = runCli(['add', src, '--scope', 'global', '--host', 'opencode', '--yes']);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  assert.match(applied.stdout, /verify: ok/i);
+  assert.match(applied.stdout, /CLI installed: cli-skill/);
+  const dest = path.join(env.opencodeSkills, 'cli-skill');
+  assert.equal(fs.existsSync(path.join(dest, 'SKILL.md')), true);
+  const shimFiles = listFiles(path.join(env.qhome, 'bin', 'skills', 'cli-skill'));
+  assert.ok(shimFiles.length >= 1, 'shim installed under quorum bin');
+  const agentsText = fs.readFileSync(path.join(env.home, '.config', 'opencode', 'AGENTS.md'), 'utf8');
+  assert.match(agentsText, /CLI: cli-skill/);
+  assert.ok(agentsText.includes('bin') && agentsText.includes('skills'), 'routing row carries the shim path');
+
+  const state = JSON.parse(fs.readFileSync(path.join(env.root, 'state.json'), 'utf8'));
+  assert.equal(state.nativeSources['cli-skill'].cli[0].name, 'cli-skill');
+  assert.equal(state.nativeSources['cli-skill'].verification.ok, true);
+
+  let doc = JSON.parse(runCli(['doctor', '--json']).stdout);
+  assert.equal(doc.ok, true, JSON.stringify(doc.issues));
+  assert.ok(!doc.issues.some((i) => i.code === 'cli.missing'));
+
+  // Deleting the shim afterwards is reported by doctor.
+  fs.rmSync(path.join(env.qhome, 'bin', 'skills', 'cli-skill'), { recursive: true, force: true });
+  doc = JSON.parse(runCli(['doctor', '--json']).stdout);
+  assert.ok(doc.issues.some((i) => i.code === 'cli.missing'), 'doctor flags missing shim');
+
+  const brokenSrc = path.join(env.base, 'broken-cli');
+  writeCliSkill(brokenSrc, { id: 'broken-cli', missingEntry: true });
+  const broken = runCli(['add', brokenSrc, '--scope', 'global', '--host', 'opencode', '--yes']);
+  assert.notEqual(broken.status, 0);
+  assert.match(broken.stdout + broken.stderr, /verification failed/i);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'broken-cli')), false, 'failed verification rolls back the install');
+});
+
+test('verified install: vault CLI skill records cli + verification in the manifest', (t) => {
+  const env = setupEnv(t);
+  const src = path.join(env.base, 'vault-cli');
+  writeCliSkill(src, { id: 'vault-cli' });
+  const applied = runCli(['add', src, '--yes']);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  assert.match(applied.stdout, /verify: ok/i);
+  const entry = vault.loadManifest(env.root).entries['vault-cli'];
+  assert.equal(entry.cli[0].name, 'vault-cli');
+  assert.equal(fs.existsSync(entry.cli[0].shim), true);
+  assert.equal(entry.verification.ok, true);
+});
+
+// ---------------------------------------------------------------------------
+// 11. Vercel skills CLI parity: shorthand sources, find, --list, aliases
+// ---------------------------------------------------------------------------
+
+test('shorthand sources: owner/repo@skill, @ref pin, github: prefix, tree URLs, nested skills/ layout', (t) => {
+  const env = setupEnv(t);
+  const parsed = sources.parseSkillSource('vercel-labs/skills@find-skills', {});
+  assert.equal(parsed.url, 'https://github.com/vercel-labs/skills.git');
+  assert.equal(parsed.skill, 'find-skills');
+  const pinned = sources.parseSkillSource('owner/repo@v1.2.3', { skill: 'my-skill' });
+  assert.equal(pinned.ref, 'v1.2.3');
+  assert.equal(pinned.skill, undefined);
+  const refOnly = sources.parseSkillSource('owner/repo@v1.2.3', {});
+  assert.equal(refOnly.ref, 'v1.2.3');
+  assert.equal(sources.parseSkillSource('github:owner/repo@x-skill', {}).skill, 'x-skill');
+  const tree = sources.parseSkillSource('https://github.com/vercel-labs/skills/tree/main/skills/find-skills', {});
+  assert.equal(tree.url, 'https://github.com/vercel-labs/skills.git');
+  assert.equal(tree.ref, 'main');
+  assert.equal(tree.path, 'skills/find-skills');
+  assert.equal(sources.parseSkillSource('./local/path', {}), null);
+  assert.equal(sources.parseSkillSource('https://github.com/owner/repo.git', {}), null);
+
+  // Nested monorepo layout: <repo>/skills/<name>/SKILL.md
+  const repo = path.join(env.base, 'mono-repo');
+  writeSkill(path.join(repo, 'skills', 'alpha'), { name: 'alpha', description: 'Use when alpha' });
+  writeSkill(path.join(repo, 'skills', 'find-skills'), { name: 'find-skills', description: 'Use when finding skills' });
+  const staged = sources.stageSkill(repo, { skill: 'find-skills' });
+  assert.equal(staged.id, 'find-skills');
+  staged.cleanup();
+  const listed = sources.listSourceSkills(repo, {});
+  assert.deepEqual(listed.map((s) => s.id), ['alpha', 'find-skills']);
+});
+
+test('find: searches skills.sh API, prints quorum install commands, --json, NO_MATCH', async (t) => {
+  const env = setupEnv(t);
+  const http = require('node:http');
+  let lastOwner = null;
+  let lastQ = null;
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.pathname !== '/api/search') { res.writeHead(404); res.end('{}'); return; }
+    lastQ = url.searchParams.get('q');
+    lastOwner = url.searchParams.get('owner');
+    const skills = (lastQ || '').includes('react')
+      ? [
+          { id: 'vercel-labs/agent-skills/react-best-practices', name: 'react-best-practices', source: 'vercel-labs/agent-skills', installs: 12345 },
+          { id: 'acme/skills/react-helper', name: 'react-helper', source: 'acme/skills', installs: 42 }
+        ]
+      : [];
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ skills }));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const found = await runCliAsync(['find', 'react', '--owner', 'vercel'], { env: { SKILLS_API_URL: base } });
+  assert.equal(found.status, 0, found.stderr + found.stdout);
+  assert.match(found.stdout, /react-best-practices/);
+  assert.match(found.stdout, /quorum skills add vercel-labs\/agent-skills@react-best-practices/);
+  assert.match(found.stdout, /12\.3K installs/);
+  assert.equal(lastOwner, 'vercel');
+  assert.equal(lastQ, 'react');
+
+  const json = await runCliAsync(['find', 'react', '--json'], { env: { SKILLS_API_URL: base } });
+  assert.equal(json.status, 0, json.stderr + json.stdout);
+  const parsed = JSON.parse(json.stdout);
+  assert.equal(parsed[0].slug, 'vercel-labs/agent-skills/react-best-practices');
+
+  const none = await runCliAsync(['find', 'zzzz-no-match'], { env: { SKILLS_API_URL: base } });
+  assert.equal(none.status, 0, none.stderr + none.stdout);
+  assert.equal(none.stdout.trim(), 'NO_MATCH');
+
+  const badOwner = await runCliAsync(['find', 'react', '--owner', 'bad owner!'], { env: { SKILLS_API_URL: base } });
+  assert.notEqual(badOwner.status, 0);
+});
+
+test('add --list previews skills in a source without installing; shorthand and aliases install', (t) => {
+  const env = setupEnv(t);
+  const repo = path.join(env.base, 'list-repo');
+  writeSkill(path.join(repo, 'skills', 'alpha'), { name: 'alpha', description: 'Use when alpha listed' });
+  writeSkill(path.join(repo, 'skills', 'beta'), { name: 'beta', description: 'Use when beta listed' });
+  const listed = runCli(['add', repo, '--list']);
+  assert.equal(listed.status, 0, listed.stderr + listed.stdout);
+  assert.match(listed.stdout, /alpha/);
+  assert.match(listed.stdout, /beta/);
+  assert.equal(fs.existsSync(env.root), false, '--list creates nothing');
+
+  // -g / -a aliases (Vercel-style) install globally for claude-code.
+  const src = path.join(env.base, 'alias-skill');
+  writeSkill(src, { name: 'alias-skill', description: 'Use when aliases are used' });
+  const aliased = runCli(['add', src, '-g', '-a', 'claude-code', '--yes']);
+  assert.equal(aliased.status, 0, aliased.stderr + aliased.stdout);
+  assert.equal(fs.existsSync(path.join(env.claudeSkills, 'alias-skill', 'SKILL.md')), true);
+
+  // Shorthand owner/repo@skill resolves through the (local mirror) git prefix.
+  const gitCheck = spawnSync('git', ['--version'], { encoding: 'utf8' });
+  if (gitCheck.error || gitCheck.status !== 0) { t.skip('git not available'); return; }
+  const work = path.join(env.base, 'mirror-work');
+  fs.mkdirSync(work, { recursive: true });
+  const git = (args, cwd) => {
+    const r = spawnSync('git', args, { cwd: cwd || work, encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+    if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  git(['init', '-q']);
+  git(['config', 'user.email', 'test@example.com']);
+  git(['config', 'user.name', 'Test']);
+  writeSkill(path.join(work, 'skills', 'find-skills'), { name: 'find-skills', description: 'Use when finding skills through quorum' });
+  writeSkill(path.join(work, 'skills', 'other'), { name: 'other', description: 'Use when other' });
+  git(['add', '.']);
+  git(['commit', '-q', '-m', 'v1']);
+  const mirror = path.join(env.base, 'mirror', 'acme');
+  fs.mkdirSync(mirror, { recursive: true });
+  git(['clone', '-q', '--bare', work, path.join(mirror, 'skills.git')], env.base);
+  const prefix = path.join(env.base, 'mirror').split(path.sep).join('/');
+  const shorthand = runCli(['add', 'acme/skills@find-skills', '--scope', 'global', '--host', 'opencode', '--yes'], { env: { QUORUM_GITHUB_URL_PREFIX: prefix } });
+  assert.equal(shorthand.status, 0, shorthand.stderr + shorthand.stdout);
+  assert.equal(fs.existsSync(path.join(env.opencodeSkills, 'find-skills', 'SKILL.md')), true);
 });

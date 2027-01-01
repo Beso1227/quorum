@@ -2,7 +2,50 @@
 
 All notable changes to Quorum are documented here.
 
-## Unreleased
+## 4.4.0
+
+### Added
+- **Skill auto-discovery reliability:** `setup`/`sync` now generate and merge
+  routing blocks (idempotent `quorum:skills-routing` markers, user content
+  outside the markers preserved byte-for-byte, backed up before every write)
+  into verified per-host instructions files — global skills to the global
+  file, project skills to the project file via `sync --project`. This prevents
+  the incident where 147 installed skills were mostly never loaded because
+  hosts only advertise name + description and invocation is the model's
+  discretionary tool call. `doctor` gains `routing.coverage`/`routing.stale`
+  errors, `instructions.missing` and `description.triggers` warnings
+  (`--strict` makes them errors), and `routing: unsupported` for hosts without
+  a verified instructions file. `doctor --fix` / `sync --fix-descriptions`
+  repair missing trigger language with the mechanical `Use when applicable: `
+  prefix, preserving YAML scalar style and taking backups. `add` gains
+  `--scope global|project` with the exact destination + instructions file in
+  the preview, vault adds state plainly that they are not host-discoverable,
+  and lifecycle commands (`remove`/`enable`/`disable`/`eject`/`update`)
+  refresh routing for the affected scope.
+- **Mandatory SkillSpector install gate:** `add` and `update` scan the staged
+  skill copy with NVIDIA SkillSpector (`--no-llm` static analysis by default)
+  before installing, following its README gate mapping — deny-tier verdicts
+  block with the report saved beside the install backup, warning-tier needs
+  explicit `--yes`, clean installs proceed, and a missing binary fails closed
+  ( `--skip-scan` requires `--yes` and warns). Verdicts are recorded in skill
+  metadata so `doctor` reports `scan.stale`/`scan.failed`.
+- **Verified installs + CLI bundle installation:** every `add`/`update` now
+  verifies the installed tree (hash-matches the staged copy, valid
+  `SKILL.md`/description, declared CLI entries present and
+  syntax-checked without executing them) and rolls back on hard failures.
+  Skills carrying CLIs (`bin/` or `package.json` `bin`) get managed shims
+  under `~/.quorum/bin/skills/<id>/`, recorded in skill metadata, listed in
+  the routing block so agents call them when the skill applies, and checked
+  by `doctor` (`cli.missing`).
+- **Vercel skills CLI parity:** `add` accepts `owner/repo@skill`,
+  `owner/repo@ref --skill name`, `github:` shorthand, and GitHub tree/blob
+  deep links; nested monorepo layouts (`skills/<name>/SKILL.md`) resolve;
+  `-g`/`-a`/`-s` alias `--global`/`--agent`/`--skill`; `add --list` previews a
+  source without installing. New `find [query] [--owner OWNER] [--json]`
+  searches skills.sh and prints ready-to-run Quorum install commands, so
+  `quorum skills add vercel-labs/skills@find-skills` installs the upstream
+  discovery skill through Quorum itself (SkillSpector-gated and verified like
+  any other install).
 
 ### Fixed
 - Refreshed the committed README dynamic badges from live data so weekly npm

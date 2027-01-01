@@ -143,6 +143,72 @@ adapter with `--skill-dir`, `--instructions-file` (marked block), and
 `--rule-file` (owned file); at least one path is required and no host config
 is guessed or rewritten.
 
+## Auto-discovery: routing blocks, description repair, and the scan gate
+
+Hosts advertise only skill name + description and leave loading to the model,
+so large skill inventories are under-used: matching skills are simply never
+loaded. The manager makes invocation reliable rather than hopeful:
+
+- **Routing blocks.** `setup` and `sync` generate a deterministic routing
+  section from actually-discovered skills and merge it into each detected
+  host's instructions file between `quorum:skills-routing:start/end` markers.
+  Global skills go to the global file, project-local skills to the project
+  file (`sync --project DIR` refreshes only that project). User content outside
+  the markers is preserved byte-for-byte, files are backed up before every
+  write, `--dry-run` previews the diff, and a no-change re-sync is a zero diff.
+  The block requires the matching skill to be the first tool call, re-scanning
+  on task pivots, a `verification-before-completion` gate before any "done"
+  claim, canonical picks for duplicate IDs, and a never-auto-select section
+  for `disable-model-invocation: true` skills.
+- **Verified host adapters.** OpenCode (`~/.config/opencode/AGENTS.md`),
+  Claude Code (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`), Gemini CLI
+  (`~/.gemini/GEMINI.md`), Cursor, Cline, Roo Code, and Copilot (project file
+  only) each record their official-docs source in `lib/skills/routing.js`.
+  Hosts without a verified instructions file are reported by `doctor` as
+  `routing: unsupported` — paths are never guessed.
+- **Description repair.** `doctor` flags descriptions with no trigger language
+  (`Use when …`), over the 1,024-char host limit, or a `name` that does not
+  match the directory. `doctor --fix` and `sync --fix-descriptions` apply only
+  the mechanical `Use when applicable: ` prefix, preserving the original YAML
+  scalar style, always with a backup snapshot and a preview first.
+- **Doctor checks.** `routing.coverage` and `routing.stale` are errors when a
+  routing block exists but misses discovered skills or references
+  unknown/disabled ones; `instructions.missing` warns when routing is absent
+  (run `sync`); `description.triggers` warns, or errors with `--strict`.
+- **Install scope.** `add --scope global|project --host H` installs natively
+  into that host/scope root and refreshes only that scope's routing; the
+  preview names the exact destination root and instructions file. Vault adds
+  state plainly that the skill is not host-discoverable until ejected.
+- **SkillSpector gate.** `add` and `update` scan the staged copy with
+  [SkillSpector](https://github.com/NVIDIA/SkillSpector) (`--no-llm` by
+  default) before installing anything, following its README gate mapping:
+  `DO_NOT_INSTALL` blocks, `CAUTION` needs explicit `--yes` confirmation after
+  the findings are shown, and incomplete/failed scans hold the install. The
+  JSON report is stored beside the install backup and its verdict recorded so
+  `doctor` can report `scan.stale`/`scan.failed`. A missing `skillspector`
+  binary fails closed with install guidance; `--skip-scan` requires `--yes`.
+- **Verified installs + CLI bundles.** After copying, the manager verifies the
+  installed tree hash-matches the staged copy, `SKILL.md` and its description
+  are valid, and declared CLI entries exist (syntax-checked only — skill code
+  is never executed by the manager). Hard failures roll back the install;
+  updates restore the pre-update backup. Skills declaring CLIs (a `bin/`
+  directory and/or `package.json` `bin`) get managed shims under
+  `~/.quorum/bin/skills/<skill-id>/`, recorded on the skill record and listed
+  in the routing block under the skill row, so the agent calls the CLI
+  whenever the skill applies without needing PATH changes. `doctor` reports
+  `cli.missing` when a recorded shim disappears.
+- **Vercel `skills` CLI parity.** `add vercel-labs/skills@find-skills` works
+  exactly as with `npx skills add`: `owner/repo@skill` and
+  `owner/repo@ref --skill name` shorthand, `github:` prefixes, GitHub
+  tree/blob deep links, `-g`/`-a`/`-s` aliases for `--global`/`--agent`/`--skill`,
+  nested monorepo layouts (`skills/<name>/SKILL.md`), and `add --list` to
+  preview a source's skills without installing. `find [query] [--owner OWNER]
+  [--json]` searches skills.sh (`GET /api/search`, base overridable with
+  `SKILLS_API_URL`) and prints the exact `quorum skills add owner/repo@skill`
+  command per result. There is no lockfile/`skills-lock.json` restore or
+  sync-from-`package.json` equivalent; tracked installs live in the vault
+  manifest / `nativeSources` and update through `update`/`update --check`.
+
 ## Measured impact and reproduction
 
 `tests/skill-bench.js` compares isolated OpenCode profiles that share the same
