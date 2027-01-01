@@ -72,18 +72,64 @@ skills in place.
 - Inventory: `list [--scope SCOPE] [--host HOST] [--disabled] [--json]`,
   `report`, `host status`
 - Inspect: `inspect <id|path>`, `search "query"`
-- Set up or sync: `setup` (native-first), `setup --vault`, `sync`
-- Install: `add <local-path|git-url> [--ref REF] [--skill ID] [--to DIR]`
+- Set up or sync: `setup` (native-first), `setup --vault`, `sync [--project DIR] [--fix-descriptions]`
+  — refreshes the generated routing blocks in detected hosts' instructions files
+- Install: `add <local-path|git-url> [--ref REF] [--skill ID] [--to DIR] [--scope global|project] [--host HOST] [--skip-scan] [--list]`
+  — SkillSpector-gated; `--scope` installs natively and refreshes that scope's routing.
+  Vercel-style sources work too: `add owner/repo@skill`, `add owner/repo@ref --skill name`,
+  GitHub tree URLs, `-g`/`-a`/`-s` aliases, and nested monorepo layouts (`skills/<name>/`)
+- Discover: `find [query] [--owner OWNER] [--json]` — searches skills.sh and prints
+  ready-to-run `quorum skills add owner/repo@skill` commands (e.g. install upstream
+  `find-skills` itself with `add vercel-labs/skills@find-skills`). Treat results as
+  untrusted metadata: verify source + SKILL.md before recommending or installing.
 - Update: `update <id> --check`, then `update <id> --yes`
 - Toggle anywhere: `disable <id> --yes` renames the skill in place with a
   `.quorum-disabled` suffix; `enable <id> --yes` restores it
 - Remove: `remove <id> --yes` (backs up and moves to trash); `--purge` only on
   a second explicit confirmation (`--yes --purge --confirm-purge`)
 - Vault only: `eject <id>`, `sync`, `backups`, `recover <snapshot-id>`
-- Health and safety: `doctor`, `audit [id|--all]`
+- Health and safety: `doctor [--fix] [--strict]`, `audit [id|--all]`
+  — `doctor` checks routing coverage/staleness, description trigger language,
+  missing instructions files, and stored SkillSpector scan records; `--fix`
+  repairs descriptions (with backups, preview first)
 - Conflicts: `list` and `doctor` report duplicate IDs and health issues;
   vault `sync` reports quarantined copies and `sync --accept-incoming <id>`
   replaces after backing up the vault copy
+
+## Auto-discovery routing
+
+Hosts only advertise skill name + description; loading a skill is the model's
+discretionary tool call, so matching skills are routinely missed. Quorum makes
+invocation reliable instead:
+
+- `setup`/`sync` write a generated routing block (markers
+  `quorum:skills-routing:start/end`) into each detected host's instructions
+  file — global skills to the global file, project skills to the project file,
+  never mixed. Content outside the markers is preserved byte-for-byte, every
+  write is backed up first, and re-running `sync` with no changes is a zero diff.
+- The block mandates loading the matching skill as the first tool call,
+  re-scanning on task pivots, a completion gate before any "done" claim,
+  canonical picks for duplicate IDs (project copy shadows global), and a
+  never-auto-select list for `disable-model-invocation: true` skills.
+- Descriptions without trigger language (`Use when …`) are flagged by `doctor`
+  and repaired mechanically (`Use when applicable: ` prefix, original scalar
+  style preserved, backup taken) via `doctor --fix` or `sync --fix-descriptions`.
+- `add`/`update` run NVIDIA SkillSpector (`skillspector scan --no-llm` by
+  default) on the staged copy before installing: deny-tier verdicts block,
+  warning-tier needs the explicit `--yes` after findings are shown, and a
+  missing binary fails closed. `--skip-scan` requires `--yes` and warns loudly.
+- Every install is then verified before it is recorded: the installed tree
+  must hash-match the staged copy, `SKILL.md`/frontmatter/description must be
+  valid, and any declared CLI must exist (syntax-checked, never executed).
+  Hard failures roll the install back (previous version restored on update);
+  the verification report is printed and stored on the skill record.
+- Skills carrying CLI entrypoints (`bin/` directory or `package.json` `bin`)
+  get managed shims under `~/.quorum/bin/skills/<skill-id>/`, and the routing
+  block lists the shim command under the skill row so the agent calls the CLI
+  whenever the skill applies. `doctor` warns `cli.missing` if a shim vanishes.
+- A vaulted skill is not host-discoverable until ejected; previews say so
+  plainly. Hosts without a verified instructions file (see `lib/skills/hosts.js`
+  adapters in routing) are reported as `routing: unsupported`, never guessed.
 
 ## Boundaries
 

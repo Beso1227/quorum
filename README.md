@@ -340,6 +340,23 @@ node ~/.quorum/bin/quorum-skills.js update --check
 node ~/.quorum/bin/quorum-skills.js remove old-skill --yes
 ```
 
+### Why skills don't fire by themselves
+
+Most hosts only *advertise* skill name + description; loading a skill is the
+model's discretionary tool call, and there is no runtime auto-picker. With
+100+ installed skills the model routinely skips obviously-matching ones,
+especially when descriptions have no "Use when …" trigger language. Quorum
+fixes this deterministically instead of relying on model discretion:
+`setup`/`sync` write a generated routing block (first-tool-call rule,
+re-scan on task pivots, completion gate, canonical picks for duplicates,
+never-auto-select list for `disable-model-invocation` skills) into each
+detected host's instructions file — global skills to the global file,
+project skills to the project file — repair weak descriptions mechanically
+with backups (`doctor --fix`, `sync --fix-descriptions`), and gate every
+install behind a SkillSpector scan that fails closed when the scanner is
+missing. `doctor` then errors when routing coverage goes stale. See
+[`docs/skill-manager.md`](docs/skill-manager.md#auto-discovery-routing-blocks-description-repair-and-the-scan-gate).
+
 Vaulted skills leave host discovery paths and are loaded by reading
 `~/.quorum/skill-vault/skills/<id>/SKILL.md`; keep favorites native with
 `--keep` or restore them with `eject`. OpenCode is the reference adapter;
