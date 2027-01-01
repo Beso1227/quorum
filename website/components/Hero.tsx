@@ -23,7 +23,7 @@ export default function Hero() {
   return (
     <section id="top" className="relative isolate overflow-hidden pt-[68px]">
       <div className="relative z-10 flex min-h-[calc(100svh-68px)] flex-col">
-        <div className="wrap hero-wrap flex min-w-0 flex-1 flex-col items-center justify-center py-6 text-center sm:py-8">
+        <div className="wrap hero-wrap hero-scroll-fade flex min-w-0 flex-1 flex-col items-center justify-center py-6 text-center sm:py-8">
           <motion.p
             {...fade(0.05)}
             className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-medium uppercase leading-4 tracking-[0.16em] text-mute"

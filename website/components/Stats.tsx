@@ -41,7 +41,7 @@ function StatCell({ stat, index }: { stat: Stat; index: number }) {
   return (
     <div
       onMouseEnter={() => setTrigger((count) => count + 1)}
-      className="group relative rounded-[4px] border border-line bg-paper-2/50 px-5 py-6 transition-colors duration-200 hover:border-ink/20 hover:bg-paper-2 sm:px-6 sm:py-7"
+      className="group relative rounded-[4px] border border-line bg-paper-2/50 px-5 py-6 transition-[transform,border-color,background-color] duration-200 hover:border-ink/20 hover:bg-paper-2 motion-safe:hover:-translate-y-0.5 sm:px-6 sm:py-7"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-[clamp(2.25rem,3.4vw,3rem)] font-normal leading-none tracking-[-0.025em] text-ink">
