@@ -10,28 +10,15 @@ updates:
         patterns:
           - "*"
 
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    groups:
-      npm-minor-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-
+  # Root package has zero dependencies, so no root npm entry is needed.
+  # The website entry intentionally has no update-types restriction: major
+  # upgrades must surface as reviewable PRs instead of being silently skipped.
   - package-ecosystem: "npm"
     directory: "/website"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
     groups:
-      website-minor-patch:
+      website-updates:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"

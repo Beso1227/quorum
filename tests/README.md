@@ -13,6 +13,12 @@ python tests/verify.py
 # or: pwsh -Command "python tests/verify.py"
 ```
 
+These are **structural checks only** — they gate docs/structure drift, not
+behaviour. Behavioural coverage lives in `tests/skills.test.js`
+(`node --test`, real CLI subprocesses in isolated temp homes). No coverage
+percentage is gated; run `node --experimental-test-coverage --test tests/skills.test.js`
+locally for an ungated baseline report.
+
 `verify.py` checks required files, `SKILL.md` frontmatter, implicit-invocation
 metadata, cross-references, test JSON validity, companion provenance, installer
 flags, honest compatibility statuses, that every adapter points to the

@@ -3,8 +3,12 @@
 # user-managed skills, or unrelated config. Companions are managed separately.
 param(
   [string]$Agent, [string]$Dest, [string]$Project = (Get-Location).Path,
-  [switch]$Yes, [switch]$Global, [switch]$Local
+  [switch]$Yes, [switch]$Global, [switch]$Local,
+  [Parameter(ValueFromRemainingArguments=$true)][string[]]$RemainingArgs
 )
+
+$ErrorActionPreference = 'Stop'
+foreach($unknownOption in $RemainingArgs){ Write-Warning "[Quorum] Unknown option: $unknownOption" }
 $Src = Split-Path -Parent $PSScriptRoot
 function Log($m){ Write-Host "[Quorum] $m" }
 function Err($m){ Write-Error "[Quorum] $m" }

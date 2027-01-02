@@ -92,7 +92,7 @@ for rel in sorted(set(re.findall(r'(?:references|assets|integrations|adapters|do
 # 5. Invocation tests JSON
 try:
     data = json.loads(read("tests/prompts.json"))
-    ok("prompts.json valid JSON", True)
+    ok("prompts.json valid JSON", isinstance(data, dict))
     for key in ("positive", "negative", "scope_gate"):
         ok(f"prompts.json has {key}", key in data and len(data[key]) > 0)
     ids = [i["id"] for k in ("positive", "negative", "scope_gate") for i in data[k]]
@@ -103,7 +103,7 @@ except Exception as exc:  # noqa: BLE001
 # 5b. npm package
 try:
     pkg = json.loads(read("package.json"))
-    ok("package.json valid JSON", True)
+    ok("package.json valid JSON", isinstance(pkg, dict))
     ok("package name is scoped", pkg.get("name") == "@bhany_24/quorum")
     ok("package bin entry", "quorum" in pkg.get("bin", {}))
     ok("package files whitelist", isinstance(pkg.get("files"), list) and "install/" in pkg["files"])
@@ -128,6 +128,17 @@ try:
     web_lock = json.loads(read("website/package-lock.json"))
     ok("website package-lock root engine matches root",
        web_lock.get("packages", {}).get("", {}).get("engines", {}).get("node") == engine_text)
+    root_version = read("VERSION").strip()
+    ok("VERSION matches package.json version", root_version == pkg.get("version"), root_version)
+    ok("website layout softwareVersion matches VERSION",
+       f'softwareVersion: "{root_version}"' in read("website/app/layout.tsx"))
+    ok("website llms.txt version matches VERSION",
+       f"- Version: {root_version}" in read("website/public/llms.txt"))
+    refs_count = len(list((ROOT / "references").glob("*.md")))
+    ok("README references count matches filesystem",
+       f"# {refs_count} modular methodology files" in read("README.md"), str(refs_count))
+    ok("architecture references count matches filesystem",
+       f"# {refs_count} modular methodology files" in read("docs/architecture.md"), str(refs_count))
 except Exception as exc:  # noqa: BLE001
     ok("package.json valid JSON", False, str(exc))
 binjs = read("bin/quorum.js")
@@ -430,15 +441,15 @@ for wf_rel in [".github/workflows/ci.yml", ".github/workflows/publish.yml",
        "persist-credentials: false" in wf_text)
     ok(f"{wf_rel} sets job timeouts", "timeout-minutes:" in wf_text)
 dependabot = read(".github/dependabot.yml")
-ok("Dependabot covers root npm, website npm, and GitHub Actions",
-   dependabot.count('package-ecosystem: "npm"') == 2
+ok("Dependabot covers website npm and GitHub Actions (root has zero deps)",
+   dependabot.count('package-ecosystem: "npm"') == 1
    and 'directory: "/website"' in dependabot
    and 'package-ecosystem: "github-actions"' in dependabot)
-ok("Dependabot groups routine dependency updates",
-   dependabot.count("groups:") == 3
-   and "npm-minor-patch:" in dependabot
-   and "website-minor-patch:" in dependabot
-   and "github-actions:" in dependabot)
+ok("Dependabot groups routine dependency updates without hiding majors",
+   dependabot.count("groups:") == 2
+   and "website-updates:" in dependabot
+   and "github-actions:" in dependabot
+   and "update-types:" not in dependabot)
 matrix_doc = read("docs/compatibility-matrix.md")
 for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-26", "windows-latest"]:
     ok(f"compatibility-matrix covers platform token '{tok}'", tok in matrix_doc)
@@ -626,8 +637,8 @@ for b in badge_files:
     ok(f"badge asset exists: {b}", p.is_file())
     if p.is_file():
         try:
-            ET.parse(p)
-            ok(f"badge SVG is valid XML: {b}", True)
+            svg_root = ET.parse(p).getroot()
+            ok(f"badge SVG is valid XML: {b}", svg_root.tag.endswith("svg"))
         except ET.ParseError as e:
             ok(f"badge SVG is valid XML: {b}", False, str(e))
         check_warp_badge(p.read_text(encoding="utf-8", errors="replace"), b, "static")
@@ -644,8 +655,8 @@ for b in dynamic_badges:
     ok(f"dynamic badge asset exists on main: {b}", p.is_file())
     if p.is_file():
         try:
-            ET.parse(p)
-            ok(f"dynamic badge SVG is valid XML: {b}", True)
+            svg_root = ET.parse(p).getroot()
+            ok(f"dynamic badge SVG is valid XML: {b}", svg_root.tag.endswith("svg"))
         except ET.ParseError as e:
             ok(f"dynamic badge SVG is valid XML: {b}", False, str(e))
         btxt = p.read_text(encoding="utf-8", errors="replace")
@@ -703,8 +714,8 @@ sp_png = ROOT / ".github" / "badges" / "social-preview.png"
 ok("social preview SVG exists", sp_svg.is_file())
 if sp_svg.is_file():
     try:
-        ET.parse(sp_svg)
-        ok("social preview SVG is valid XML", True)
+        svg_root = ET.parse(sp_svg).getroot()
+        ok("social preview SVG is valid XML", svg_root.tag.endswith("svg"))
     except ET.ParseError as e:
         ok("social preview SVG is valid XML", False, str(e))
 ok("social preview PNG exists", sp_png.is_file())
@@ -871,6 +882,7 @@ for mod in ["lib/skills/cli.js", "lib/skills/vault.js", "lib/skills/runtime.js",
     ok(f"runtime ownership marker present: {mod}",
        "quorum-skills-runtime:owned" in read(mod))
 
+print("STRUCTURAL CHECKS ONLY — behavioural coverage lives in tests/skills.test.js (node --test)")
 print(f"PASS: {len(PASS)}   FAIL: {len(FAIL)}")
 for f in FAIL:
     print("  FAIL:", f)

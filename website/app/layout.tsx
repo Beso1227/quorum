@@ -38,7 +38,14 @@ const ogImageAlt =
    declared in the document head. Scripts and styles stay inline-compatible for
    the static export's bootstrap, JSON-LD payloads and next/font CSS.
    `unsafe-eval` is added in development only: React dev mode needs eval() for
-   debugging features, and the overlay otherwise errors in local dev. */
+   debugging features, and the overlay otherwise errors in local dev.
+   Inline sinks, evaluated: the theme bootstrap below is a static string with no
+   interpolation; JSON-LD is serialized via jsonLdString (lib/utils.ts), which
+   escapes <, >, & and line separators. A meta-tag CSP cannot deliver
+   frame-ancestors (browsers ignore it in meta), so clickjacking protection
+   would need response headers — unavailable on GitHub Pages. Accepted residual
+   risk for this static/marketing site; revisit if it moves to a host that can
+   set headers. */
 const contentSecurityPolicy = [
   "default-src 'self'",
   process.env.NODE_ENV === "development"
@@ -182,7 +189,7 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI code review and software audit",
       operatingSystem: "Windows, macOS, Linux",
-      softwareVersion: "4.4.11",
+      softwareVersion: "4.5.0",
       softwareRequirements: "Node.js 22 or newer",
       license: "https://opensource.org/licenses/MIT",
       url: `${SITE_URL}/`,

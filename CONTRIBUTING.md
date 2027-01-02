@@ -16,7 +16,10 @@ PowerShell for installer changes.
 
 ## Release checklist
 
-1. Bump `VERSION`, `package.json`, and the top `CHANGELOG.md` heading.
+1. Bump `VERSION`, `package.json`, and the top `CHANGELOG.md` heading. The two
+   website copies (`website/app/layout.tsx`, `website/public/llms.txt`) sync
+   from `VERSION` via `website/scripts/sync-version.mjs` (runs on website
+   build/prepare); `tests/verify.py` fails if any copy drifts.
 2. Refresh the committed dynamic badges from live data:
    `python .github/scripts/render_badges.py --out dist-badges`, then copy
    `dist-badges/*.svg` into `.github/badges/` and bump the `?v=` query on the

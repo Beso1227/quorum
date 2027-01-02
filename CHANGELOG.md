@@ -2,6 +2,56 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.5.0
+
+### Added
+- **`--allow-unsafe-links` flag:** escaping symlinks in a staged skill can be
+  installed deliberately with `--allow-unsafe-links --yes`; they are
+  materialised as copies (never recreated as links) and recorded in the scan
+  record.
+- **Dev lint gate:** ESLint (`no-undef` as error) and Prettier config as
+  dev-only tooling; runtime dependencies remain zero.
+- **Catalog parity test:** the 33 named agents are pinned identical across
+  `adapters/`, `docs/agent-support.md`, and both installer catalogs.
+
+### Changed
+- **Install gate enforced:** high-severity internal audit findings now block
+  confirmed installs (add/update/native), including under `--skip-scan`;
+  previously only the external SkillSpector result could block.
+- **`cli.js` split:** the 1,795-line module is now a façade over
+  `cli-shared`/`cli-setup`/`cli-sync`/`cli-manage`/`cli-query` with an
+  unchanged export surface and behaviour.
+- **PowerShell installers stop on error:** `$ErrorActionPreference = 'Stop'`
+  (matching bash `set -euo pipefail`); unknown options warn instead of failing
+  parameter binding.
+- **Dependabot surfaces majors:** the website npm entry no longer restricts
+  to minor/patch; the moot root entry (zero dependencies) was dropped. The
+  Pages workflow gained a failing `npm audit --audit-level=high` step.
+- **Supported versions:** `SECURITY.md` now lists 4.5.x (and 4.4.x for
+  security fixes).
+
+### Fixed
+- **Vault lock async safety:** `withLock` holds until an async function
+  settles; stale-lock recovery checks PID liveness, not just age.
+- **Bounded inputs:** audit reads are capped via `fstat` (512 KB),
+  `walkFiles` has entry/depth caps with warnings, and MCP probe output is
+  capped at 1 MiB (`output-too-large`).
+- **Git hardening:** source/ref operands validated pre-spawn (no leading-dash
+  or `ext::` smuggling), clones use a `--` separator, and credential-shaped
+  substrings are redacted from error output.
+- **Internal junction rebasing:** staged copies of internal symlinks now
+  resolve inside the destination instead of back into the source tree.
+- **Installer timeout:** the `quorum` wrapper bounds installer subprocesses
+  (default 600s, `QUORUM_INSTALLER_TIMEOUT_MS`) with a distinct timeout error.
+- **Test authenticity:** symlink security cases are mandatory on POSIX,
+  truthiness assertions replaced with exact expectations, standalone
+  uninstallers execute in CI, and `verify.py` is labelled structural-only.
+- **Website:** `lucide-react` ^1.98.0 and `motion` ^15.1.0; version copies
+  sync from `VERSION` via `website/scripts/sync-version.mjs`; preview uses
+  pinned `serve` 14.2.8; `@types/node` aligned to Node 22.
+- **Docs:** references count corrected to 19 with a filesystem drift check;
+  `lib/` and `host/` added to the repo maps.
+
 ## 4.4.11
 
 ### Fixed
