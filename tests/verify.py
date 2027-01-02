@@ -456,7 +456,7 @@ ok("Dependabot groups routine dependency updates without hiding majors",
    and "website-updates:" in dependabot
    and "root-dev-updates:" in dependabot
    and "github-actions:" in dependabot
-   and '"@types/node"' not in dependabot)
+   and 'dependency-name: "@types/node"' in dependabot)
 ok("CI enforces Prettier formatting and high-severity audit gates",
    "npm run format:check" in read(".github/workflows/ci.yml")
    and "npm audit --audit-level=high" in read(".github/workflows/ci.yml")

@@ -24,12 +24,17 @@ updates:
 
   # The website entry intentionally has no group update-types restriction:
   # major upgrades must surface as reviewable PRs instead of being silently
-  # skipped. @types/node tracks the CI Node 24 line (no major ignore).
+  # skipped. One exception: @types/node majors are ignored because the types
+  # must track the tested runtime line (CI Node 22+24, Pages on 24); bump it
+  # manually together with the runtime migration. 24.x updates still flow.
   - package-ecosystem: "npm"
     directory: "/website"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["major"]
     groups:
       website-updates:
         patterns:
