@@ -14,6 +14,17 @@ npx @bhany_24/quorum --local --agent opencode --companions none --yes
 
 Requires Node.js 22+. Nothing is installed permanently.
 
+### Install the skill only, via skills.sh
+
+Quorum is also listed on [skills.sh](https://www.skills.sh/beso1227/quorum/quorum).
+This installs just the skill files into the current project for supported
+agents — use the Quorum installer above for the full setup (auto-recall
+routing, skills-manager runtime, optional companions):
+
+```bash
+npx skills add Beso1227/quorum
+```
+
 ### Install from GitHub or a clone
 
 Without npm (or to run unreleased commits), install straight from GitHub or
