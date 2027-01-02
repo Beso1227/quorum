@@ -8,7 +8,7 @@ import Stats from "@/components/Stats";
 // Below-the-fold sections split into their own chunks (still prerendered to
 // static HTML), so first paint only pays for hero + chrome.
 const Pipeline = dynamic(() => import("@/components/Pipeline"));
-const Pillars = dynamic(() => import("@/components/Pillars"));
+const Features = dynamic(() => import("@/components/Features"));
 const Agents = dynamic(() => import("@/components/Agents"));
 
 async function fetchDownloads(): Promise<number | undefined> {
@@ -33,7 +33,7 @@ export default async function Home() {
         <Hero />
         <Stats downloads={downloads} />
         <Pipeline />
-        <Pillars />
+        <Features />
         <Agents />
       </main>
       <Footer />

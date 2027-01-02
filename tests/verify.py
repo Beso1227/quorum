@@ -594,10 +594,13 @@ ok("custom cursor only shows the I-beam over rendered text line boxes",
        "isOverSelectableText(top, px, py)", "selectNodeContents(node)",
        "getClientRects()", "top.contains(parent)", "parent.contains(top)",
    ]))
-ok("radar chart card opts into the crosshair cursor",
-   'data-cursor="crosshair"' in read("website/components/Pillars.tsx")
-   and 'ref={chartRef}\n            data-cursor="crosshair"'
-   in read("website/components/Pillars.tsx"))
+ok("site has features section and no scoring-benchmark section",
+   (ROOT / "website" / "components" / "Features.tsx").is_file()
+   and not (ROOT / "website" / "components" / "Pillars.tsx").exists()
+   and "FEATURES" in read("website/lib/content.ts")
+   and "#features" in read("website/lib/content.ts")
+   and "Scored honestly" not in read("website/app/page.tsx")
+   and '"Pillars"' not in read("website/app/page.tsx"))
 ok("custom cursor flips cream/brown by sampled surface contrast",
    "elementsFromPoint" in cursor_tsx
    and "CREAM = [247, 245, 240]" in cursor_tsx

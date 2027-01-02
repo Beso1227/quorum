@@ -15,8 +15,8 @@ export const NAV_LINKS: NavLink[] = [
     "label": "Method"
   },
   {
-    "href": "#scoring",
-    "label": "Scoring"
+    "href": "#features",
+    "label": "Why Quorum"
   },
   {
     "href": "#agents",
@@ -150,86 +150,46 @@ export const STAGES: Stage[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Pillars                                                             */
+/* Features                                                            */
 /* ------------------------------------------------------------------ */
 
-export interface Pillar {
+export interface Feature {
   id: string;
-  name: string;
-  short: string;
-  description: string;
-  /** Illustrative band on the canonical 0–10 scale (never a measured score). */
-  band: string;
-  bandLabel: string;
-  /** Band midpoint, used only to size the illustrative chart geometry. */
-  example: number;
+  title: string;
+  detail: string;
 }
 
-export const PILLARS: Pillar[] = [
+export const FEATURES: Feature[] = [
   {
-    "id": "architecture",
-    "name": "Architecture & Modularity",
-    "short": "Architecture",
-    "description": "How well the pieces fit together — clear boundaries, low coupling and a shape that suits the problem.",
-    "example": 7.5,
-    "band": "7–8",
-    "bandLabel": "Strong"
+    "id": "scope",
+    "title": "You control the scope",
+    "detail": "Pick the full project or the exact areas you care about, down to individual subareas. A Scope Ledger records the choice, so nothing is reviewed — or scored — by accident."
   },
   {
-    "id": "quality",
-    "name": "Code Quality & Maintainability",
-    "short": "Code quality",
-    "description": "Readable, consistent code without duplication or dead weight — and how safe the next change feels.",
-    "example": 7.5,
-    "band": "7–8",
-    "bandLabel": "Strong"
+    "id": "read-only",
+    "title": "Read-only until you say build",
+    "detail": "Audit and Plan change no files and install nothing. Build touches only the specific tasks you approved — no surprise refactors, commits, or deploys."
   },
   {
-    "id": "security",
-    "name": "Security & Data Integrity",
-    "short": "Security",
-    "description": "Auth, input handling, secrets, data flow, dependency risk and how far a breach could spread.",
-    "example": 5.5,
-    "band": "5–6",
-    "bandLabel": "Functional"
+    "id": "evidence",
+    "title": "Evidence for every claim",
+    "detail": "Every finding cites a file and line, carries a Verified, Suspected, Unknown, Not Applicable or Out of Scope label, and gets a stable ID. No finding without evidence."
   },
   {
-    "id": "reliability",
-    "name": "Reliability & Error Handling",
-    "short": "Reliability",
-    "description": "What happens when things go wrong: failure modes, recovery, visibility and alerting.",
-    "example": 7.5,
-    "band": "7–8",
-    "bandLabel": "Strong"
+    "id": "tests",
+    "title": "Tests that must earn it",
+    "detail": "Generic and always-passing tests count as missing coverage, not as a pass. New tests must fail on the bug they guard — checked by revert and mutation spot-checks."
   },
   {
-    "id": "testing",
-    "name": "Testing & CI/CD",
-    "short": "Testing",
-    "description": "Real tests that can actually fail, a healthy pipeline and proof that changes are safe to ship — generic or always-passing tests count as missing coverage.",
-    "example": 5.5,
-    "band": "5–6",
-    "bandLabel": "Functional"
+    "id": "scoring",
+    "title": "Honest scores, separate verdicts",
+    "detail": "Six engineering pillars scored 0–10 from cited evidence, overall mean of applicable pillars only. Product, UI/UX, security and update-health verdicts are reported separately — a strong backend never hides a weak product."
   },
   {
-    "id": "performance",
-    "name": "Performance & Developer Experience",
-    "short": "Performance",
-    "description": "Runtime cost, build speed, clear tooling and fast day-to-day feedback loops.",
-    "example": 7.5,
-    "band": "7–8",
-    "bandLabel": "Strong"
+    "id": "proof",
+    "title": "Proof, not promises",
+    "detail": "After Build, affected areas are re-audited against the baseline and rescored, with regressions checked. Saving project knowledge is opt-in — and secrets are never stored."
   }
-];
-
-export const SEPARATE_VERDICTS: string[] = [
-  "Product",
-  "UI/UX",
-  "Discoverability",
-  "Update health",
-  "Security posture",
-  "Platform",
-  "Operational readiness"
 ];
 
 /* ------------------------------------------------------------------ */
@@ -592,8 +552,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
         "href": "#method"
       },
       {
-        "label": "Honest scoring",
-        "href": "#scoring"
+        "label": "Why install",
+        "href": "#features"
       },
       {
         "label": "Agent support",
