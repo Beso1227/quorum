@@ -25,8 +25,10 @@ via `multiple: true`. Use it for the selector in `assets/audit-selector.md`:
 - If specific areas are chosen, ask the 8 categories in ONE question with
   `multiple: true`, short labels, and detail in option descriptions, so the
   user can select several categories and press Next once.
-- Ask fine-tune subarea questions only if the user opts in; one multi-select
-  question per selected category.
+- Always ask Step 3 next (all subareas of the selected categories vs pick
+  exact subareas) — never skip it or start after the category pick; if the
+  user picks exact subareas, ask one multi-select question per selected
+  category only.
 - Never pass the full subarea catalog to `question`, and never use single-choice
   questions for multi-select scope. If `question` is unavailable or denied, use
   the compact numbered text menu in `assets/audit-selector.md`.

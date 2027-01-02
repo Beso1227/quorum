@@ -2,6 +2,24 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.5.2
+
+### Fixed
+- **Required exact-scope step in the audit selector:** after the user picks
+  audit categories, the agent now always asks Step 3 — audit all subareas of
+  the selected categories, or pick exactly which subareas — before starting.
+  Previously subarea fine-tuning was optional ("only if requested"), so agents
+  echoed the category pick and began investigating immediately. Picking
+  categories alone no longer starts an audit; the exact final scope is echoed
+  and confirmed first. Applies to `SKILL.md`, `assets/audit-selector.md`
+  (including the plain-text fallback), `references/audit-selection.md`, and
+  the OpenCode adapter.
+
+### Changed
+- **Dependabot ignores `@types/node` majors:** the types must track the
+  supported Node 22 runtime line (`engines >=22`, CI on 22); 22.x updates
+  still flow (#36).
+
 ## 4.5.1
 
 ### Fixed

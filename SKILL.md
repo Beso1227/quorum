@@ -96,11 +96,15 @@ Instruction precedence is fixed: host rule block (when installed) →
    the compact staged selector in `assets/audit-selector.md`: first Full
    Project Audit vs Select Specific Audit Areas, then a multi-select of the
    eight categories (Product & Business, UI & UX, Engineering, Platforms,
-   Infrastructure, SEO & Growth, Maintenance & Updates, Other), with optional
-   subarea fine-tuning only if requested. Use the host's multi-select question
-   control (`multiple: true` where supported) and never dump the full subarea
-   catalog into one question or a chain of single-choice questions. Echo the
-   selected categories/count and wait for confirmation before investigating.
+   Infrastructure, SEO & Growth, Maintenance & Updates, Other), then the
+   required Step 3: ask whether to audit all subareas of the selected
+   categories or pick exactly which subareas — never skip this step, and
+   never start investigating after the category pick alone (if picking exact
+   subareas, ask one multi-select per selected category only). Use the host's
+   multi-select question control (`multiple: true` where supported) and never
+   dump the full subarea catalog into one question or a chain of single-choice
+   questions. Echo the exact final scope/count and wait for confirmation
+   before investigating.
    Record the result in a Scope Ledger (`assets/scope-ledger-template.md`):
    requested dimensions, supporting dependencies, exclusions, unavailable
    tools, approved additions.
