@@ -365,7 +365,10 @@ for cat in ["Product & Business", "UI & UX", "Engineering", "Platforms", "Infras
 ok("selector supports multi-select", "multiple: true" in sel and "multi-select" in sel.lower())
 ok("selector is compact (no full subarea dump)", "[ ] Technical SEO" not in sel and "[ ] Outdated dependencies" not in sel)
 ok("selector has compact text fallback", "Compact text fallback" in sel)
-ok("selector has optional fine-tune step", "Fine-tune" in sel)
+ok("selector has required fine-tune step", "Fine-tune" in sel and "REQUIRED" in sel and "never skip" in sel.lower())
+ok("selector/audit-selection/SKILL never make fine-tune optional-only",
+   all("only when the user asks" not in t.lower() and "only if requested" not in t.lower()
+       for t in [sel, read("references/audit-selection.md"), read("SKILL.md")]))
 sel_ref = read("references/audit-selection.md")
 ok("audit-selection forbids giant checklist", "never dump" in sel_ref.lower())
 ok("audit-selection covers fine-tune", "fine-tune" in sel_ref.lower())

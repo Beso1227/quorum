@@ -10,15 +10,18 @@ until the user confirms.
 - **Structured question tool with multi-select** (e.g. OpenCode `question`
   tool): ask Step 1 first. If the user picks specific areas, ask Step 2 with
   `multiple: true` so several categories can be selected before pressing Next
-  once. Use the optional Step 3 only when the user wants to narrow subareas.
+  once. Then **always** ask Step 3 — never skip it, and never start the audit
+  after Step 2. Only skip Step 3 when the user chose Full Project Audit.
 - **Single-choice-only question tool**: do not pass the catalog as options.
   Show the compact text fallback below in chat and accept comma-separated
   numbers such as `3,7`.
 - **No question tool**: use the compact text fallback.
 - Keep option labels short (1–5 words); put detail in the option description.
 - Never ask for categories the user did not select.
-- Echo the selected categories and count, confirm, write the Scope Ledger
-  (`assets/scope-ledger-template.md`), then proceed.
+- Picking categories in Step 2 is not confirmation to start. Echo the exact
+  final scope (selected categories plus either "all subareas" or the exact
+  subareas picked in Step 3) and count, wait for the user's confirmation,
+  write the Scope Ledger (`assets/scope-ledger-template.md`), then proceed.
 
 ## Step 1 — Mode (single-select, 2 options)
 
@@ -53,21 +56,28 @@ If the host limits options per question, split Step 2 into two multi-select
 questions: Product & Business / UI & UX / Engineering / Platforms, then
 Infrastructure / SEO & Growth / Maintenance & Updates / Other.
 
-## Step 3 — Optional fine-tune (single-select, 2 options)
+## Step 3 — Exact scope within the selected categories (single-select, 2 options)
 
-Only if the user asks to narrow individual subareas.
+REQUIRED whenever the user chose specific areas in Step 2 — never skip it,
+even if the user has not asked to narrow anything. Ask it immediately after
+Step 2, before any discovery, investigation, or "Begin audit?" confirmation.
 
-Question: "Audit every subarea of the selected categories, or fine-tune?"
+Question: "You selected <categories>. Audit all subareas of those categories,
+or pick exactly which subareas?"
 Header: "Fine-tune subareas"
 
 | Option | Description |
 |---|---|
-| Audit selected categories | Include every subarea of each selected category (Recommended). |
-| Fine-tune subareas | Choose specific subareas next. |
+| Audit all subareas of selected categories | Include every subarea of each selected category (Recommended). |
+| Pick exact subareas | Choose specific subareas next, only within the categories already selected. |
 
-If fine-tuning, ask one multi-select question per selected category using the
+If the user picks "Pick exact subareas", ask one multi-select question per
+selected category (never for a category the user did not select) using the
 subarea catalog in `references/audit-selection.md` (split a large category such
 as Maintenance & Updates into smaller groups if the host limits option count).
+
+After Step 3 (and any exact-subarea picks), echo the exact final scope and ask
+"Begin audit? [y/N]". Do not investigate until the user confirms.
 
 ## Compact text fallback (single-choice-only tools or plain chat)
 
@@ -86,7 +96,12 @@ Reply with "full", category numbers (e.g. 2c,2g), or a custom objective.
 Nothing starts until you confirm.
 ```
 
-Then echo the selection (for example, "Selected: Engineering, Maintenance &
-Updates — 2 categories"), ask "Begin audit? [y/N]", and write the Scope Ledger
-on confirmation. The custom objective is optional. Excluded areas are Out of
-Scope, never scored 0.
+Then do NOT start and do NOT jump straight to "Begin audit?". First run Step 3
+in text form for the categories just picked: list only those categories'
+subareas (from `references/audit-selection.md`) plus an "all subareas" choice,
+and let the user reply "all" or the exact subareas they want. Only then echo
+the exact final scope (for example, "Selected: Engineering (security, testing)
+— 1 category, 2 subareas"), ask "Begin audit? [y/N]", and write the Scope
+Ledger on confirmation. If the user replied "full", skip Step 3 and go
+straight to the echo + confirmation. The custom objective is optional.
+Excluded areas are Out of Scope, never scored 0.

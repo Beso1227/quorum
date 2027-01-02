@@ -10,8 +10,11 @@ Present the selector from `assets/audit-selector.md` as a compact staged flow:
 1. **Mode (2 options):** Full Project Audit or Select Specific Audit Areas.
 2. **Categories (8, multi-select):** Product & Business, UI & UX, Engineering,
    Platforms, Infrastructure, SEO & Growth, Maintenance & Updates, Other.
-3. **Optional fine-tune:** only when the user asks, select individual
-   subcategories per selected category from the catalog below.
+3. **Required exact-scope step (never skip):** immediately after the category
+   pick, ask whether to audit all subareas of the selected categories or to
+   pick exactly which subareas. If picking exact subareas, select individual
+   subcategories per selected category (only categories already picked) from
+   the catalog below. Picking categories alone never starts the audit.
 
 ### Rendering rules
 
@@ -20,13 +23,15 @@ Present the selector from `assets/audit-selector.md` as a compact staged flow:
   confirms once. Never encode multi-select as a chain of single-choice
   questions.
 - Never dump the full subcategory catalog into one question or one giant table.
-  Show the compact category menu; expand subcategories only on fine-tune.
+  Show the compact category menu; expand subcategories only for the categories
+  the user picked, and only after the required exact-scope step.
 - If the host only supports single-choice questions or has no question tool,
   use the compact text fallback in `assets/audit-selector.md` and accept
   comma-separated numbers such as `3,7`.
 - Keep option labels short; put detail in descriptions.
-- Echo the selected categories and count, ask for confirmation, and do not
-  begin investigation until the user confirms.
+- Echo the exact final scope (categories plus all subareas, or the exact
+  subareas picked) and count, ask for confirmation, and do not begin
+  investigation until the user confirms. Never begin after Step 2 alone.
 
 ## Categories and subcategories
 
