@@ -77,6 +77,8 @@ changes without your approval, and approved fixes are re-audited before anyone
 calls them done. One install, any stack, any of 33+ agents — and your skills
 actually fire on every relevant task instead of sitting unused.
 
+**If Quorum helped you, please star the repo on GitHub** — it takes a second and helps other developers discover it: [github.com/Beso1227/quorum](https://github.com/Beso1227/quorum).
+
 - **Skills that actually fire, automatically** — agents only *advertise*
   skills; loading them is the model's choice, so installed skills routinely
   go unused. Quorum's generated routing blocks (global + project scope,
@@ -222,22 +224,23 @@ test.
 
 ```
 Quorum/
-??? SKILL.md              # canonical entry point + self-sufficient core workflow
-??? package.json          # npm package definition (delivery vehicle)
-??? bin/quorum.js         # npx CLI wrapper (delegates to install/ scripts)
-??? lib/                  # skills manager runtime (lib/skills/*.js, zero dependencies)
-??? host/                 # shared host templates (manager-skill, quorum-update, rules)
-??? references/           # 19 modular methodology files
-??? adapters/             # 33 named host adapters + generic fallback (34 files)
-??? integrations/         # Cloudflare Security Audit, Plannotator, Context7, CodeGraph adapters
-??? assets/               # audit selector + templates
-??? config/               # Codex agent metadata (config/agents/openai.yaml)
-??? install/              # cross-OS installers/uninstallers: bash + PowerShell 5.1/7
-??? tests/                # static verifier + invocation prompts
-??? docs/                 # architecture, installation, compatibility, agent policy
-??? brand/                # design source for marks, banner, and social/OG assets
-??? website/              # Next.js static marketing site and FAQ
-??? .github/              # CI, Pages, badge renderer, and repository templates
+├── SKILL.md              # canonical entry point + self-sufficient core workflow
+├── package.json          # npm package definition (delivery vehicle)
+├── bin/                  # npx CLI wrappers (quorum, quorum-skills)
+├── lib/skills/           # skills manager runtime (zero dependencies)
+├── host/shared/          # shared host templates (manager-skill, quorum-update, rules)
+├── references/           # 19 modular methodology files
+├── adapters/             # 33 named host adapters + generic fallback (34 files)
+├── integrations/         # Cloudflare Security Audit, Plannotator, Context7, CodeGraph
+├── assets/               # audit selector + scope/report/plan templates
+├── config/agents/        # Codex agent metadata (openai.yaml)
+├── install/              # cross-OS installers/uninstallers: bash + PowerShell 5.1/7
+├── tests/                # static verifier + invocation prompts
+├── docs/                 # architecture, installation, compatibility, agent policy, skill manager
+├── brand/                # design source for marks, banner, social/OG assets (not shipped)
+├── website/              # Next.js static marketing site and FAQ (not shipped)
+├── .githooks/            # tracked pre-push guard for protected main
+└── .github/              # CI, Pages, badge renderer, and repository templates
 ```
 
 Full layout: [docs/architecture.md](docs/architecture.md).
