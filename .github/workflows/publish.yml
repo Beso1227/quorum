@@ -50,7 +50,6 @@ jobs:
           python tests/verify.py
           node --check bin/quorum.js
           node --check bin/quorum-skills.js
-          node --check tests/skill-bench.js
           node --test tests/skills.test.js
           npm pack --dry-run
 

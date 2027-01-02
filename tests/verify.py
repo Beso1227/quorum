@@ -54,7 +54,6 @@ required = [
     "docs/agent-support.md", "docs/skill-manager.md",
     "references/skill-manager.md", "bin/quorum-skills.js",
     "tests/skills.test.js",
-    "tests/skill-bench.js",
 ]
 skill_files = [
     "lib/skills/util.js", "lib/skills/hosts.js", "lib/skills/frontmatter.js",
@@ -472,11 +471,6 @@ for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
 prepush = read(".githooks/pre-push")
 ok("pre-push guard blocks direct main pushes",
    "refs/heads/main" in prepush and "core.hooksPath .githooks" in prepush)
-for _bench_rel in ["benchmarks/README.md", "benchmarks/RESULTS.md",
-                    "benchmarks/ground-truth.json", "benchmarks/score.mjs",
-                    "benchmarks/results/baseline.json", "benchmarks/results/quorum.json",
-                    "benchmarks/results/scores.json"]:
-    ok(f"benchmark artifact exists: {_bench_rel}", (ROOT / _bench_rel).is_file())
 inspection = " ".join(read("references/whole-product-inspection.md").lower().split())
 for token in ["git ls-files -ci --exclude-standard", "secret scanning",
               "dependabot", "branch protection", "pinned to full commit shas",
@@ -594,7 +588,7 @@ ok("custom cursor only shows the I-beam over rendered text line boxes",
        "isOverSelectableText(top, px, py)", "selectNodeContents(node)",
        "getClientRects()", "top.contains(parent)", "parent.contains(top)",
    ]))
-ok("site has features section and no scoring-benchmark section",
+ok("site has features section and no scoring section",
    (ROOT / "website" / "components" / "Features.tsx").is_file()
    and not (ROOT / "website" / "components" / "Pillars.tsx").exists()
    and "FEATURES" in read("website/lib/content.ts")
@@ -866,43 +860,6 @@ ok("compatibility matrix covers Stage 1 skill support",
    and "quorum-skill-manager" in matrix and "unverified" in matrix.lower()
    and "router" not in matrix.lower())
 ok("CHANGELOG documents Quorum Skills", "Quorum Skills (Stage 1" in read("CHANGELOG.md"))
-bench_js = read("tests/skill-bench.js")
-for tok in ["--native-home", "--quorum-home", "--model", "run",
-            "session", "export", "--standalone", "baseline", "route", "load", "no-match",
-            "prompt", "input + cache read", "Do not commit"]:
-    ok(f"skill benchmark script covers '{tok}'", tok in bench_js)
-ok("skill benchmark script is syntax-checked in CI",
-   "node --check tests/skill-bench.js" in ci)
-ok("skill benchmark docs explain reproduction and limits",
-   "Measured impact and reproduction" in sm_doc
-   and "tests/skill-bench.js" in sm_doc
-   and "not a claim of universal savings" in sm_doc)
-ok("README advertises measured skill impact with limits",
-   "Measured across isolated native and Quorum OpenCode profiles" in read("README.md")
-   and "not a general guarantee" in read("README.md")
-   and "docs/skill-manager.md#measured-impact-and-reproduction" in read("README.md"))
-ok("tests/README documents skill-bench profile setup",
-   "skill-context benchmark" in read("tests/README.md")
-   and "NATIVE_HOME" in read("tests/README.md")
-   and "QUORUM_HOME" in read("tests/README.md"))
-try:
-    bench_snap = json.loads(read("docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json"))
-    aggs = bench_snap.get("aggregates", {})
-    ok("benchmark snapshot has all four conditions",
-       set(aggs) == {"baseline", "route", "load", "no-match"})
-    ok("benchmark snapshot records medians and deltas",
-       all(aggs[c]["native"]["medianPromptTokens"]
-           and aggs[c]["quorum"]["medianPromptTokens"]
-           and "promptDeltaPct" in aggs[c] for c in aggs))
-    ok("benchmark snapshot delta matches medians",
-       all(round((aggs[c]["quorum"]["medianPromptTokens"] - aggs[c]["native"]["medianPromptTokens"])
-                 / aggs[c]["native"]["medianPromptTokens"] * 100, 1) == aggs[c]["promptDeltaPct"]
-           for c in aggs))
-except Exception as exc:  # noqa: BLE001
-    ok("benchmark snapshot valid JSON", False, str(exc))
-ok("CHANGELOG mentions reproducible skill benchmark",
-   "tests/skill-bench.js" in read("CHANGELOG.md")
-   and "docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json" in read("CHANGELOG.md"))
 for mod in ["lib/skills/cli.js", "lib/skills/vault.js", "lib/skills/runtime.js", "bin/quorum-skills.js"]:
     ok(f"runtime ownership marker present: {mod}",
        "quorum-skills-runtime:owned" in read(mod))

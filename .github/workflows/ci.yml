@@ -46,7 +46,6 @@ jobs:
         run: |
           node --check bin/quorum.js
           node --check bin/quorum-skills.js
-          node --check tests/skill-bench.js
           node bin/quorum.js --version
 
       - name: Skills tests
