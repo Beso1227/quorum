@@ -71,6 +71,12 @@ dependencies, native-first by default.
 
 ## Highlights
 
+**Why install Quorum?** Your coding agent is fast — Quorum makes it careful.
+You control every audit's scope, every finding carries cited evidence, nothing
+changes without your approval, and approved fixes are re-audited before anyone
+calls them done. One install, any stack, any of 33+ agents — and your skills
+actually fire on every relevant task instead of sitting unused.
+
 - **Skills that actually fire, automatically** — agents only *advertise*
   skills; loading them is the model's choice, so installed skills routinely
   go unused. Quorum's generated routing blocks (global + project scope,
@@ -100,7 +106,7 @@ dependencies, native-first by default.
 - **User-controlled scope** — every new audit opens the predefined compact
   selector: Full Project Audit vs specific areas, then one multi-select of the
   eight categories, then a required choice: all subareas of the selected
-  categories or exact subareas). Full Project Audit is an
+  categories or exact subareas. Full Project Audit is an
   option, never the default. Excluded areas are never scored as zero. A Scope
   Ledger tracks exactly what was requested.
 - **Whole-product review** — product, UI/UX, frontend, backend, databases, APIs,
