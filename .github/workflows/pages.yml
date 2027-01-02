@@ -6,6 +6,11 @@ on:
     paths:
       - "website/**"
       - ".github/workflows/pages.yml"
+      - ".github/scripts/render_badges.py"
+  # Daily rebuild so the live downloads badge (and build-time stats) are
+  # regenerated from the npm registry even when no code changes land.
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +57,24 @@ jobs:
 
       - name: Build static export
         run: npm run build
+
+      # The README downloads badge is generated here (not committed) so it
+      # always reflects the live npm registry: the custom Warp-style renderer
+      # reuses the same plate as every other badge, and this workflow rebuilds
+      # daily (schedule above) plus on every website push.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Generate live downloads badge
+        working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python .github/scripts/render_badges.py --repo "${{ github.repository }}" --out dist-badges
+          mkdir -p website/out/badges
+          cp dist-badges/downloads.svg website/out/badges/downloads.svg
 
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
