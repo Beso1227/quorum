@@ -15,14 +15,15 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify (${{ matrix.os }})
+    name: Verify (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       # macOS runners are scarce; PRs gate on Linux + Windows, main pushes add macOS.
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","windows-latest","macos-26"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04","windows-2025"]' || '["ubuntu-24.04","windows-2025","macos-26"]') }}
+        node: [22, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,7 +38,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Static verification
         run: python tests/verify.py
@@ -58,6 +61,14 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run lint
+          npm run format:check
+
+      # Fail PRs on high-severity advisories (root + website), not just post-merge Pages runs.
+      - name: Audit dependencies
+        if: runner.os == 'Linux' && matrix.node == 24
+        run: |
+          npm audit --audit-level=high
+          npm audit --prefix website --audit-level=high
 
       - name: Package dry run
         run: npm pack --dry-run
@@ -105,7 +116,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","windows-latest","macos-26"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04","windows-2025"]' || '["ubuntu-24.04","windows-2025","macos-26"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,7 +126,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Install, status, update, rollback, uninstall (Linux / macOS)
         if: runner.os != 'Windows'

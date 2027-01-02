@@ -6,18 +6,36 @@
 // per-module require blocks in lib/skills/cli-*.js) are visible debt, not
 // silently ignored, but do not block CI until cleaned up file-by-file.
 const nodeGlobals = [
-  'process', 'console', 'Buffer', '__dirname', '__filename',
-  'module', 'require', 'exports', 'setTimeout', 'setInterval',
-  'clearTimeout', 'clearInterval', 'setImmediate', 'clearImmediate',
-  'URL', 'URLSearchParams', 'fetch', 'structuredClone', 'queueMicrotask',
-  'AbortController', 'AbortSignal', 'Event', 'EventTarget'
+  'process',
+  'console',
+  'Buffer',
+  '__dirname',
+  '__filename',
+  'module',
+  'require',
+  'exports',
+  'setTimeout',
+  'setInterval',
+  'clearTimeout',
+  'clearInterval',
+  'setImmediate',
+  'clearImmediate',
+  'URL',
+  'URLSearchParams',
+  'fetch',
+  'structuredClone',
+  'queueMicrotask',
+  'AbortController',
+  'AbortSignal',
+  'Event',
+  'EventTarget'
 ];
 
 module.exports = [
   {
-    files: ['lib/**/*.js', 'bin/**/*.js', 'tests/**/*.js'],
+    files: ['lib/**/*.js', 'bin/**/*.js', 'tests/**/*.js', 'eslint.config.js'],
     languageOptions: {
-      ecmaVersion: 2022,
+      ecmaVersion: 'latest',
       sourceType: 'commonjs',
       globals: Object.fromEntries(nodeGlobals.map((name) => [name, 'readonly']))
     },

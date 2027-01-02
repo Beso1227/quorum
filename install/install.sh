@@ -15,7 +15,7 @@ if [ -z "${HOME:-}" ]; then
   if [ -n "${USERPROFILE:-}" ]; then
     HOME="$USERPROFILE"
   else
-    HOME="$(cd ~ 2>/dev/null && pwd || true)"
+    HOME="$(if cd ~ 2>/dev/null; then pwd; fi)"
   fi
 fi
 [ -n "${HOME:-}" ] || { printf '[Quorum] ERROR: HOME is not set\n' >&2; exit 1; }

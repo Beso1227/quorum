@@ -10,20 +10,26 @@ updates:
         patterns:
           - "*"
 
-  # Root package has zero dependencies, so no root npm entry is needed.
+  # Root has zero runtime dependencies; its exact-pinned devDependencies
+  # (eslint, prettier) still get weekly grouped updates here.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      root-dev-updates:
+        patterns:
+          - "*"
+
   # The website entry intentionally has no group update-types restriction:
   # major upgrades must surface as reviewable PRs instead of being silently
-  # skipped. One exception: @types/node majors are ignored because the types
-  # must track the supported Node 22 runtime line (engines >=22, CI on 22);
-  # 22.x minor/patch updates still flow.
+  # skipped. @types/node tracks the CI Node 24 line (no major ignore).
   - package-ecosystem: "npm"
     directory: "/website"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
-    ignore:
-      - dependency-name: "@types/node"
-        update-types: ["major"]
     groups:
       website-updates:
         patterns:

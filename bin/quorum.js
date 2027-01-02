@@ -152,10 +152,16 @@ if (isWindows) {
 const envTimeoutMs = Number(process.env.QUORUM_INSTALLER_TIMEOUT_MS);
 const installerTimeoutMs = Number.isFinite(envTimeoutMs) && envTimeoutMs > 0 ? envTimeoutMs : 600000;
 for (const candidate of candidates) {
-  const result = spawnSync(candidate.command, candidate.args, { stdio: 'inherit', cwd: process.cwd(), timeout: installerTimeoutMs });
+  const result = spawnSync(candidate.command, candidate.args, {
+    stdio: 'inherit',
+    cwd: process.cwd(),
+    timeout: installerTimeoutMs
+  });
   if (result.error) {
     if (result.error.code === 'ETIMEDOUT') {
-      process.stderr.write(`[Quorum] Installer timed out after ${installerTimeoutMs}ms (${candidate.command}); raise the limit with QUORUM_INSTALLER_TIMEOUT_MS if needed.\n`);
+      process.stderr.write(
+        `[Quorum] Installer timed out after ${installerTimeoutMs}ms (${candidate.command}); raise the limit with QUORUM_INSTALLER_TIMEOUT_MS if needed.\n`
+      );
       process.exit(1);
     }
     if (result.error.code === 'ENOENT') {
@@ -169,6 +175,6 @@ for (const candidate of candidates) {
 
 process.stderr.write(
   `[Quorum] Could not run the installer: no supported shell found (tried ${candidates.map((c) => c.command).join(', ')}).\n` +
-  '[Quorum] Install bash or PowerShell 7 (pwsh), or run the installer script directly from install/.\n'
+    '[Quorum] Install bash or PowerShell 7 (pwsh), or run the installer script directly from install/.\n'
 );
 process.exit(1);

@@ -3,6 +3,8 @@ name: Badges
 on:
   push:
     branches: [main]
+  # CodeQL runs via GitHub default setup (Settings > Code analysis); there is
+  # deliberately no codeql.yml workflow file to keep in sync.
   workflow_run:
     workflows: ["CI", "CodeQL"]
     types: [completed]
@@ -18,7 +20,7 @@ permissions:
 jobs:
   render:
     name: Render dynamic badges
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
     steps:

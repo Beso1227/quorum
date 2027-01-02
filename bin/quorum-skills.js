@@ -13,7 +13,9 @@ function loadCli() {
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return require(candidate);
   }
-  process.stderr.write('[Quorum skills] Error: manager modules are missing. Reinstall Quorum (installer copies the runtime) or run from the package: npx @bhany_24/quorum skills --help\n');
+  process.stderr.write(
+    '[Quorum skills] Error: manager modules are missing. Reinstall Quorum (installer copies the runtime) or run from the package: npx @bhany_24/quorum skills --help\n'
+  );
   process.exit(1);
 }
 

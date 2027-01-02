@@ -2,8 +2,10 @@
 
 ## Development
 
-Requirements: Node.js 22+, Python 3.12+ (for `tests/verify.py`), and bash and/or
-PowerShell for installer changes.
+Requirements: Node.js ^22.13.0 (lint devDependency floor; `.nvmrc` pins 24 for
+contributors) or 24+, Python 3.12+ (`python3` on POSIX; `.python-version`
+pins 3.12) for `tests/verify.py`, and bash and/or PowerShell for installer
+changes. Runtime users need only Node >=22.
 
 - Never push to `main` directly: it is protected (4 required status checks,
   enforced for admins too), so pushes fail remotely with `GH006`. Work on a
