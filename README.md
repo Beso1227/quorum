@@ -422,13 +422,6 @@ Vaulted skills leave host discovery paths and are loaded by reading
 other hosts use explicit `--skill-dir`, `--instructions-file`, and
 `--rule-file` paths.
 
-Measured across isolated native and Quorum OpenCode profiles with 180 vaulted
-skills (`opencode/hy4-flash-free`, 3 runs per prompt): the always-on baseline
-prompt fell from 18,746 to 6,653 prompt tokens (-64.5%) and loading a vaulted
-skill used 44,910 vs 58,889 total prompt tokens (-23.7%). These are example
-measurements, not a general guarantee - see the method, limits, and
-[reproduction script](tests/skill-bench.js) in
-[`docs/skill-manager.md`](docs/skill-manager.md#measured-impact-and-reproduction).
 Full guide: [`docs/skill-manager.md`](docs/skill-manager.md).
 
 ## Verification

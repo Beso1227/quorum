@@ -210,26 +210,3 @@ loaded. The manager makes invocation reliable rather than hopeful:
   sync-from-`package.json` equivalent; tracked installs live in the vault
   manifest / `nativeSources` and update through `update`/`update --check`.
 
-## Measured impact and reproduction
-
-`tests/skill-bench.js` compares isolated OpenCode profiles that share the same
-skill inventory. In the recorded example (`opencode/hy4-flash-free`, 180
-vaulted skills, 3 runs per prompt), moving skills into the vault reduced the
-always-on baseline prompt from 18,746 to 6,653 prompt tokens (-64.5%) and
-loading a skill used 44,910 vs 58,889 total prompt tokens (-23.7%). Native
-discovery remains the default. These are example measurements for one model
-and inventory, not a claim of universal savings; see
-[`tests/README.md`](../tests/README.md) and the recorded
-[`docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json`](benchmarks/opencode-hy4-flash-free-2026-12-26.json).
-
-To reproduce, prepare two isolated homes with the same skills, opt the Quorum
-profile into the vault, and run:
-
-```bash
-node tests/skill-bench.js \
-  --native-home "$NATIVE_HOME" \
-  --quorum-home "$QUORUM_HOME" \
-  --opencode /path/to/opencode \
-  --model opencode/hy4-flash-free \
-  --repeats 3 --out skill-bench-results.json
-```

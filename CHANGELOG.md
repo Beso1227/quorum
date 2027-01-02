@@ -299,15 +299,6 @@ All notable changes to Quorum are documented here.
   vault and user skills.
 - Docs: `docs/skill-manager.md`, `references/skill-manager.md`, README and
   compatibility/agent-support/architecture/installation notes.
-- Measured impact and reproduction: `tests/skill-bench.js` runs four OpenCode
-  prompts against isolated native and Quorum profiles. The recorded
-  2026-12-26 example (180 vaulted skills, `opencode/hy4-flash-free`, 3 runs per
-  condition) measured 18,746 -> 6,653 prompt tokens (-64.5%) on a one-word
-  request and 58,889 -> 44,910 (-23.7%) when loading a vaulted skill, while
-  routing-only prompts cost more due to the router subagent round-trip.
-  Results are example measurements, not a general billing or speed guarantee;
-  see `docs/skill-manager.md` and
-  `docs/benchmarks/opencode-hy4-flash-free-2026-12-26.json`.
 
 ### Changed
 - Hardened repository and release hygiene: package `files` exclusions keep
