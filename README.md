@@ -121,7 +121,8 @@ dependencies, native-first by default.
 - **Real-test auditing** — scans for generic, self-fulfilling, assertion-free,
   skipped, or always-passing tests and treats them as missing coverage.
   Scorecard reports real vs performative tests, CI enforcement, and
-  mutation/revert spot-checks. Build stages write real red-before-green tests.
+  mutation/revert spot-checks. Build stages write real tests (red-before-green
+  where practical).
 - **Companions** — official Cloudflare Security Audit for deep security work,
   Plannotator for visual plan/code-diff review, Context7 for current library
   documentation, and CodeGraph for local indexed code exploration. All
