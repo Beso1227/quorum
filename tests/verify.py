@@ -472,6 +472,11 @@ for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
 prepush = read(".githooks/pre-push")
 ok("pre-push guard blocks direct main pushes",
    "refs/heads/main" in prepush and "core.hooksPath .githooks" in prepush)
+for _bench_rel in ["benchmarks/README.md", "benchmarks/RESULTS.md",
+                    "benchmarks/ground-truth.json", "benchmarks/score.mjs",
+                    "benchmarks/results/baseline.json", "benchmarks/results/quorum.json",
+                    "benchmarks/results/scores.json"]:
+    ok(f"benchmark artifact exists: {_bench_rel}", (ROOT / _bench_rel).is_file())
 inspection = " ".join(read("references/whole-product-inspection.md").lower().split())
 for token in ["git ls-files -ci --exclude-standard", "secret scanning",
               "dependabot", "branch protection", "pinned to full commit shas",
