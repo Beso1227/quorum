@@ -68,7 +68,8 @@ Quorum/
 │   ├── architecture.md           # this file
 │   ├── installation.md           # install/update/rollback/uninstall
 │   ├── compatibility-matrix.md   # honest verified vs unverified status
-│   └── agent-support.md          # coverage policy
+│   ├── agent-support.md          # coverage policy
+│   └── skill-manager.md          # skills manager guide
 ├── brand/                        # visual design source (not shipped in npm package)
 │   ├── README.md
 │   ├── concepts.html concept-sheet.png
@@ -80,6 +81,7 @@ Quorum/
 │   ├── app/ components/ lib/ public/
 │   ├── README.md .gitignore next.config.ts postcss.config.mjs
 │   └── package.json package-lock.json tsconfig.json
+├── .githooks/                    # pre-push guard (enable: git config core.hooksPath .githooks)
 └── .github/                      # CI, Pages, badges, issue/PR templates
     ├── workflows/                # ci.yml, publish.yml, pages.yml, badges.yml
     ├── scripts/render_badges.py
@@ -90,6 +92,25 @@ Quorum/
 ```
 
 ## Design rules
+
+### Organization
+
+- **Shipped contract:** `SKILL.md`, `references/`, `assets/`, `adapters/`,
+  `integrations/`, `config/`, `bin/`, `lib/`, `host/`, and `install/` ship in
+  the npm package (`package.json` → `files`). Their paths are a product
+  contract — the skill format, the installer, and installed runtimes under
+  `~/.quorum/` resolve them — so they move only in a coordinated change with
+  runtime, installer, and tests updated together.
+- **Repo-only:** `website/`, `brand/`, and `.github/` are not shipped in the
+  npm package; `docs/` and `tests/` ship with the package.
+- **One home per fact:** methodology in `SKILL.md` + `references/`; host
+  specifics in `adapters/`; marketing copy in `website/lib/content.ts`;
+  design sources in `brand/`; checks in `tests/verify.py`.
+- **Where new things go:** new host adapter → `adapters/` (+ installer
+  catalogs); new methodology deep-dive → `references/`; new template →
+  `assets/`; new runtime module → `lib/skills/`; new visual → `brand/`
+  (then `website/public/` or `.github/badges/`); new check → `tests/verify.py`.
+
 - **Source of truth:** `SKILL.md` description triggers discovery; core workflow
   survives even if references are unavailable. References add depth, never
   contradict the core.

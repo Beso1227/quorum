@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Star } from "lucide-react";
 import { FOOTER_COLUMNS } from "@/lib/content";
 import { asset, GITHUB_URL } from "@/lib/utils";
 import { SpotlightText } from "./ui/AnimatedText";
@@ -60,6 +60,16 @@ export default function Footer() {
                 <GithubMark className="size-4" />
                 GitHub
                 <ArrowUpRight className="size-3.5 opacity-70" aria-hidden="true" />
+              </a>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Star Quorum on GitHub"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[3px] px-3 text-[14px] font-medium leading-5 text-cream-2 transition-colors duration-200 hover:bg-cream/[0.06] hover:text-cream"
+              >
+                <Star className="size-4" aria-hidden="true" />
+                Star on GitHub
               </a>
               <a
                 href={asset("/faq/")}

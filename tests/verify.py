@@ -588,6 +588,13 @@ ok("custom cursor only shows the I-beam over rendered text line boxes",
        "isOverSelectableText(top, px, py)", "selectNodeContents(node)",
        "getClientRects()", "top.contains(parent)", "parent.contains(top)",
    ]))
+ok("README repository tree is clean and documented",
+   "???" not in read("README.md")
+   and "Repository structure" in read("README.md")
+   and "Shipped contract" in read("docs/architecture.md"))
+ok("star-the-repo calls to action present in README and site footer",
+   "please star the repo on GitHub" in read("README.md")
+   and "Star on GitHub" in read("website/components/Footer.tsx"))
 ok("site has features section and no scoring section",
    (ROOT / "website" / "components" / "Features.tsx").is_file()
    and not (ROOT / "website" / "components" / "Pillars.tsx").exists()
