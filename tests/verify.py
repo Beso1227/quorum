@@ -592,6 +592,11 @@ ok("README repository tree is clean and documented",
    "???" not in read("README.md")
    and "Repository structure" in read("README.md")
    and "Shipped contract" in read("docs/architecture.md"))
+ok("skills.sh install path documented in README, docs, and site",
+   "npx skills add Beso1227/quorum" in read("README.md")
+   and "npx skills add Beso1227/quorum" in read("docs/installation.md")
+   and "skills.sh" in read("website/lib/content.ts")
+   and "https://www.skills.sh/beso1227/quorum/quorum" in read("README.md"))
 ok("star-the-repo calls to action present in README and site footer",
    "please star the repo on GitHub" in read("README.md")
    and "Star on GitHub" in read("website/components/Footer.tsx"))

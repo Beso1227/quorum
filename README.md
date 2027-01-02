@@ -276,7 +276,15 @@ npx --yes --allow-git=all github:Beso1227/quorum --local --agent opencode --comp
 # From a clone:
 npx .                                              # interactive
 npx . --local --agent opencode --companions none --yes
+
+# Via skills.sh (skill only, into the current project):
+npx skills add Beso1227/quorum
 ```
+
+The skills.sh command installs just the skill files into the current project
+([listing](https://www.skills.sh/beso1227/quorum/quorum)); the Quorum installer
+above additionally sets up auto-recall routing, the skills-manager runtime,
+and optional companions.
 
 Options (all optional; missing values are asked interactively):
 

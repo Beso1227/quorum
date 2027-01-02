@@ -76,7 +76,7 @@ export default function Hero() {
             {...fade(0.74)}
             className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-[13px] leading-5 text-mute"
           >
-            Published on npm — or install straight from GitHub.
+            Published on npm and skills.sh — or install straight from GitHub.
             <a
               href={`${REPO_BLOB}/docs/installation.md`}
               target="_blank"

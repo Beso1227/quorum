@@ -486,7 +486,7 @@ export const FAQS: Faq[] = [
   },
   {
     "q": "Can I install Quorum from npm?",
-    "a": "Yes. Install it with npx @bhany_24/quorum. You can also install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, or clone the repository and run npx . from the clone."
+    "a": "Yes. Install it with npx @bhany_24/quorum. You can also install straight from GitHub with npx --yes --allow-git=all github:Beso1227/quorum, clone the repository and run npx . from the clone, or install just the skill into a project via skills.sh with npx skills add Beso1227/quorum."
   },
   {
     "q": "Does Quorum manage installed skills?",
