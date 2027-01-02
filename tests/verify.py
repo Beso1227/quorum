@@ -678,10 +678,14 @@ for b in dynamic_badges:
                and bool(re.fullmatch(r"DOWNLOADS: [\d,]+", aria.group(1))))
 ok("README uses custom dynamic badges from main",
    all(f"badges/{b}" in readme_all for b in dynamic_badges))
-ok("README dynamic badge URLs are cache-busted with VERSION",
-   all(f"badges/{b}?v={ver}" in readme_all for b in dynamic_badges))
+ok("README dynamic badge URLs are cache-busted with VERSION (except live downloads)",
+   all(f"badges/{b}?v={ver}" in readme_all
+       for b in dynamic_badges if b != "downloads.svg"))
+ok("README downloads badge is the live Pages-served badge",
+   "https://beso1227.github.io/quorum/badges/downloads.svg" in readme_all)
 ok("README has no badge URLs on another branch",
-   "quorum/badges/" not in readme_all)
+   not re.search(r"(?:raw\.githubusercontent\.com|github\.com)/Beso1227/quorum/"
+                 r"(?!main/)[A-Za-z0-9._/-]*?badges?/", readme_all))
 ok("README uses renamed repository URLs",
    "Beso1227/quorum" in readme_all and "github.com/Beso1227/quorum" in readme_all)
 ok("README has no third-party shields.io images", "img.shields.io" not in readme_all)
@@ -702,6 +706,12 @@ if badges_wf.is_file():
        "render_badges.py" in wf_text and "refs/heads/badges" not in wf_text
        and "HEAD:main" not in wf_text)
     ok("badges workflow is read-only", "contents: read" in wf_text and "contents: write" not in wf_text)
+pages_wf = ROOT / ".github" / "workflows" / "pages.yml"
+ok("Website workflow regenerates the live downloads badge daily",
+   pages_wf.is_file()
+   and 'cron: "23 4 * * *"' in pages_wf.read_text(encoding="utf-8", errors="replace")
+   and "render_badges.py" in pages_wf.read_text(encoding="utf-8", errors="replace")
+   and "website/out/badges/downloads.svg" in pages_wf.read_text(encoding="utf-8", errors="replace"))
 if render_script.is_file():
     import subprocess
     proc = subprocess.run([sys.executable, str(render_script), "--self-test"],

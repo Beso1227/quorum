@@ -47,3 +47,6 @@ jobs:
       # the committed snapshots locally before a release:
       #   python .github/scripts/render_badges.py --out dist-badges
       #   cp dist-badges/*.svg .github/badges/
+      # Exception: downloads.svg is served live by the Website workflow, which
+      # re-renders it into the Pages build (daily schedule + every website
+      # push) and the README points there; the committed copy is a fallback.

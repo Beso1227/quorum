@@ -30,7 +30,10 @@ PowerShell for installer changes.
    `python .github/scripts/render_badges.py --out dist-badges`, then copy
    `dist-badges/*.svg` into `.github/badges/` and bump the `?v=` query on the
    README dynamic badge URLs to the new version (the read-only badge workflow
-   validates rendering but cannot push to protected `main`).
+   validates rendering but cannot push to protected `main`). The downloads
+   badge is the exception: the Website workflow re-renders it live from npm
+   on every build (daily schedule included) and the README points at the
+   Pages URL, so it never needs a manual refresh.
 3. Run `python tests/verify.py` and `npm pack --dry-run`.
 4. Commit on a release branch, merge to `main` via pull request (protected —
    direct pushes are rejected), then tag `vX.Y.Z` on `main` and push the tag.
