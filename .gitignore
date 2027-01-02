@@ -59,6 +59,8 @@ tmp/
 dist-badges/
 
 # Quorum installer artifacts and local test installs
+# (root AGENTS.md is overwritten by quorum skills-routing sync)
+/AGENTS.md
 *.quorum-bak.*
 .quorum-manifest.json
 .quorum/
