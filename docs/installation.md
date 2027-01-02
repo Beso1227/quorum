@@ -5,7 +5,8 @@ Context7, CodeGraph) are optional and independently managed.
 
 ## Install from npm
 
-The scoped npm package `@bhany_24/quorum` is published on npm:
+The scoped npm package `@bhany_24/quorum` is published on npm with automatic
+provenance (OIDC trusted publishing):
 
 ```bash
 npx @bhany_24/quorum                                # interactive
