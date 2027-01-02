@@ -466,8 +466,12 @@ ok("README links contributing and security docs",
 gitignore = read(".gitignore")
 for pat in ["node_modules/", "*.tgz", ".env", "__pycache__/", ".DS_Store",
             "*.quorum-bak.*", ".quorum/", "dist-badges/", ".opencode/", ".agents/",
-            ".github/skills/", ".github/modernize/", "website/out/", "website/.next/"]:
+            ".github/skills/", ".github/modernize/", "website/out/", "website/.next/",
+            "/AGENTS.md"]:
     ok(f".gitignore covers {pat}", pat in gitignore)
+prepush = read(".githooks/pre-push")
+ok("pre-push guard blocks direct main pushes",
+   "refs/heads/main" in prepush and "core.hooksPath .githooks" in prepush)
 inspection = " ".join(read("references/whole-product-inspection.md").lower().split())
 for token in ["git ls-files -ci --exclude-standard", "secret scanning",
               "dependabot", "branch protection", "pinned to full commit shas",

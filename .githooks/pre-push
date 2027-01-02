@@ -1,0 +1,14 @@
+#!/bin/sh
+# Block direct pushes to protected main; route through a branch + PR instead.
+# Enable per clone: git config core.hooksPath .githooks
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: direct pushes to main are rejected (protected branch, 4 required checks)." >&2
+    echo "Move the commit to a branch, push the branch, and open a PR:" >&2
+    echo "  git checkout -b fix/my-change   # or: git branch fix/my-change HEAD" >&2
+    echo "  git push -u origin fix/my-change" >&2
+    echo "  gh pr create   # then merge once checks pass; tag releases from main" >&2
+    exit 1
+  fi
+done
+exit 0

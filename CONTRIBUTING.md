@@ -5,6 +5,12 @@
 Requirements: Node.js 22+, Python 3.12+ (for `tests/verify.py`), and bash and/or
 PowerShell for installer changes.
 
+- Never push to `main` directly: it is protected (4 required status checks,
+  enforced for admins too), so pushes fail remotely with `GH006`. Work on a
+  branch (`fix/…`, `chore/…`), push the branch, and merge via pull request.
+  One-time per clone, enable the tracked pre-push guard so VS Code/CLI pushes
+  to `main` fail locally with these instructions instead:
+  `git config core.hooksPath .githooks`.
 - Run `python tests/verify.py` before every commit.
 - Run `npm pack --dry-run` to inspect the published file list.
 - Run `shellcheck install/install.sh install/uninstall.sh` when changing bash
@@ -26,7 +32,8 @@ PowerShell for installer changes.
    README dynamic badge URLs to the new version (the read-only badge workflow
    validates rendering but cannot push to protected `main`).
 3. Run `python tests/verify.py` and `npm pack --dry-run`.
-4. Commit, tag `vX.Y.Z`, and push `main` plus the tag.
+4. Commit on a release branch, merge to `main` via pull request (protected —
+   direct pushes are rejected), then tag `vX.Y.Z` on `main` and push the tag.
 5. Create a GitHub Release from the tag with the matching CHANGELOG notes.
    Publishing the release runs the `Publish` workflow
    (`.github/workflows/publish.yml`), which verifies the tag matches
