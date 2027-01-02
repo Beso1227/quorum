@@ -2055,11 +2055,14 @@ test('installer wrapper: QUORUM_INSTALLER_TIMEOUT_MS kills a hung installer with
   const result = spawnSync(process.execPath, [path.join(REPO, 'bin', 'quorum.js'), '--local', '--agent', 'opencode', '--companions', 'none', '--yes', '--project', path.join(env.base, 'proj')], {
     cwd: REPO,
     encoding: 'utf8',
-    env: { ...process.env, QUORUM_INSTALLER_TIMEOUT_MS: '100' },
+    // 1ms cannot be beaten even by the fastest bash installer (measured:
+    // a warm Ubuntu runner completes the install in ~100ms, so a 100ms
+    // budget races the timeout against a genuinely fast success).
+    env: { ...process.env, QUORUM_INSTALLER_TIMEOUT_MS: '1' },
     timeout: 30000
   });
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout + result.stderr, /Installer timed out after 100ms/);
+  assert.match(result.stdout + result.stderr, /Installer timed out after 1ms/);
 });
 
 test('bounds: audit scans only first TEXT_LIMIT, walkFiles caps entries/depth, probe output capped', async (t) => {
