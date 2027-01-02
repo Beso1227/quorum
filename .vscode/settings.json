@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "[javascript]": {
+    "defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "defaultFormatter": "esbenp.prettier-vscode"
+  }
+}

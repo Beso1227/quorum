@@ -46,8 +46,11 @@
   "scripts": {
     "test": "node bin/quorum.js --help && python tests/verify.py && node --test tests/skills.test.js",
     "test:skills": "node --test tests/skills.test.js",
-    "lint": "eslint lib bin tests",
-    "verify": "python tests/verify.py"
+    "lint": "eslint lib bin tests eslint.config.js",
+    "format": "prettier --write \"lib/**/*.js\" \"bin/**/*.js\" \"tests/*.js\" \"eslint.config.js\" \"package.json\"",
+    "format:check": "prettier --check \"lib/**/*.js\" \"bin/**/*.js\" \"tests/*.js\" \"eslint.config.js\" \"package.json\"",
+    "verify": "python tests/verify.py",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "keywords": [
     "ai-agent-skill",

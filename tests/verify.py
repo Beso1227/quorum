@@ -12,6 +12,9 @@ import re
 import sys
 from pathlib import Path
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Quorum verification requires Python 3.12+ (see .python-version)")
+
 ROOT = Path(__file__).resolve().parents[1]
 PASS: list[str] = []
 FAIL: list[str] = []
@@ -406,7 +409,7 @@ ok("CI runs verifier and installer smoke", "tests/verify.py" in ci and "--rollba
 ok("CI runs skills tests on every OS", "node --test tests/skills.test.js" in ci)
 ok("CI syntax-checks the skills CLI", "node --check bin/quorum-skills.js" in ci)
 ok("CI matrix covers Linux, Windows, and macOS",
-   "ubuntu-latest" in ci and "windows-latest" in ci and "macos-26" in ci)
+   "ubuntu-24.04" in ci and "windows-2025" in ci and "macos-26" in ci)
 ok("CI runs PowerShell 7 installer smoke on Unix", "PowerShell 7 installer smoke" in ci)
 ok("CI checks PowerShell syntax on all OSes",
    "PowerShell 7 syntax" in ci and "Windows PowerShell 5.1 syntax" in ci)
@@ -443,17 +446,27 @@ for wf_rel in [".github/workflows/ci.yml", ".github/workflows/publish.yml",
        "persist-credentials: false" in wf_text)
     ok(f"{wf_rel} sets job timeouts", "timeout-minutes:" in wf_text)
 dependabot = read(".github/dependabot.yml")
-ok("Dependabot covers website npm and GitHub Actions (root has zero deps)",
-   dependabot.count('package-ecosystem: "npm"') == 1
+ok("Dependabot covers root + website npm and GitHub Actions",
+   dependabot.count('package-ecosystem: "npm"') == 2
    and 'directory: "/website"' in dependabot
+   and 'directory: "/"' in dependabot
    and 'package-ecosystem: "github-actions"' in dependabot)
 ok("Dependabot groups routine dependency updates without hiding majors",
-   dependabot.count("groups:") == 2
+   dependabot.count("groups:") == 3
    and "website-updates:" in dependabot
+   and "root-dev-updates:" in dependabot
    and "github-actions:" in dependabot
-   and 'dependency-name: "@types/node"' in dependabot)
+   and '"@types/node"' not in dependabot)
+ok("CI enforces Prettier formatting and high-severity audit gates",
+   "npm run format:check" in read(".github/workflows/ci.yml")
+   and "npm audit --audit-level=high" in read(".github/workflows/ci.yml")
+   and '"format:check"' in read("package.json"))
+ok("runtime pins and shared editor setup are tracked",
+   (ROOT / ".nvmrc").is_file() and (ROOT / ".python-version").is_file()
+   and (ROOT / ".vscode" / "settings.json").is_file()
+   and (ROOT / ".vscode" / "extensions.json").is_file())
 matrix_doc = read("docs/compatibility-matrix.md")
-for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-26", "windows-latest"]:
+for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-24.04", "macos-26", "windows-2025"]:
     ok(f"compatibility-matrix covers platform token '{tok}'", tok in matrix_doc)
 for tok in ["Platforms and shells", "Windows", "macOS", "Linux", "pwsh", "Git Bash", "WSL", "USERPROFILE"]:
     ok(f"installation.md covers platform token '{tok}'", tok in inst_doc)
