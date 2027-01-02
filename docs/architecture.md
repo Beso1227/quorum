@@ -12,7 +12,11 @@ Quorum/
 ├── .editorconfig .gitattributes .gitignore
 ├── bin/
 │   └── quorum.js                 # npx CLI wrapper (delegates to install/ scripts)
-├── references/                   # 18 modular methodology files (progressive disclosure)
+├── lib/
+│   └── skills/                   # skills manager runtime modules (zero dependencies; cli.js is the façade)
+├── host/
+│   └── shared/                   # manager-skill + quorum-update templates, routing rules
+├── references/                   # 19 modular methodology files (progressive disclosure)
 │   ├── automatic-invocation.md   # discovery config per host
 │   ├── audit-selection.md        # mandatory scope selector + ledger
 │   ├── project-discovery.md      # dynamic repo/stack mapping
@@ -30,7 +34,8 @@ Quorum/
 │   ├── implementation.md         # Stage 3
 │   ├── persistent-memory.md
 │   ├── traceability.md           # Q-F/P/T/U/V/R IDs
-│   └── post-implementation-verification.md
+│   ├── post-implementation-verification.md
+│   └── skill-manager.md            # skill discovery/management entry
 ├── adapters/                     # 33 named host mappings + generic fallback (34 files)
 │   ├── opencode.md codex.md claude-code.md cursor.md windsurf.md
 │   ├── gemini-cli.md github-copilot.md cline.md roo-code.md aider.md

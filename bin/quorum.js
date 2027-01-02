@@ -149,9 +149,15 @@ if (isWindows) {
   candidates.push({ command: 'pwsh.exe', args: psArgs });
 }
 
+const envTimeoutMs = Number(process.env.QUORUM_INSTALLER_TIMEOUT_MS);
+const installerTimeoutMs = Number.isFinite(envTimeoutMs) && envTimeoutMs > 0 ? envTimeoutMs : 600000;
 for (const candidate of candidates) {
-  const result = spawnSync(candidate.command, candidate.args, { stdio: 'inherit', cwd: process.cwd() });
+  const result = spawnSync(candidate.command, candidate.args, { stdio: 'inherit', cwd: process.cwd(), timeout: installerTimeoutMs });
   if (result.error) {
+    if (result.error.code === 'ETIMEDOUT') {
+      process.stderr.write(`[Quorum] Installer timed out after ${installerTimeoutMs}ms (${candidate.command}); raise the limit with QUORUM_INSTALLER_TIMEOUT_MS if needed.\n`);
+      process.exit(1);
+    }
     if (result.error.code === 'ENOENT') {
       continue;
     }

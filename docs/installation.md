@@ -126,7 +126,7 @@ Every install writes `.quorum-manifest.json` inside the installed skill director
 ```json
 {
   "product": "quorum",
-  "version": "4.4.11",
+  "version": "4.5.0",
   "installed_at": "2026-12-17T13:59:18Z",
   "scope": "global",
   "agent": "opencode",
@@ -194,8 +194,10 @@ config, or builds an index automatically. See
 ### Release flow (maintainers)
 
 1. Bump the version in `VERSION`, `package.json`, and the top `CHANGELOG.md`
-   heading. Installers and the CLI read `VERSION` / `package.json`, so there is
-   no third hardcoded copy.
+   heading. Installers and the CLI read `VERSION` / `package.json`. The two
+   website copies (`website/app/layout.tsx`, `website/public/llms.txt`) are
+   synced from `VERSION` by `website/scripts/sync-version.mjs` during website
+   build/prepare, and `tests/verify.py` fails on any drift.
 2. Run `python tests/verify.py` and `npm pack --dry-run`.
 3. Commit, tag (`vX.Y.Z`), and push `main` plus the tag.
 4. Create a GitHub Release from the tag with matching notes. Publishing the

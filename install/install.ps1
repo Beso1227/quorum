@@ -7,8 +7,12 @@ param(
   [string]$Project = (Get-Location).Path,
   [string]$Companions, [switch]$Yes, [switch]$Update, [switch]$Uninstall,
   [switch]$Status, [switch]$CheckUpdate, [switch]$Rollback, [switch]$Offline,
-  [switch]$Help
+  [switch]$Help,
+  [Parameter(ValueFromRemainingArguments=$true)][string[]]$RemainingArgs
 )
+
+$ErrorActionPreference = 'Stop'
+foreach($unknownOption in $RemainingArgs){ Write-Warning "[Quorum] Unknown option: $unknownOption" }
 
 $Src = Split-Path -Parent $PSScriptRoot
 $versionFile = Join-Path $Src 'VERSION'

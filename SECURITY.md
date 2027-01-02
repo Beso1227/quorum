@@ -4,9 +4,12 @@
 
 | Version | Supported |
 |---|---|
-| 4.1.x | Yes |
-| 4.0.x | Yes |
-| < 4.0 | No |
+| 4.5.x | Yes |
+| 4.4.x | Yes (security fixes only) |
+| < 4.4 | No |
+
+Only the latest two minors receive security fixes. The current release line
+is the `x` row matching `VERSION` in the repository root.
 
 ## Reporting a vulnerability
 

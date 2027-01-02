@@ -52,6 +52,14 @@ jobs:
       - name: Skills tests
         run: node --test tests/skills.test.js
 
+      # ESLint is platform-independent; gate once on Linux instead of paying
+      # a dev-dependency install on every matrix leg.
+      - name: Lint core
+        if: runner.os == 'Linux'
+        run: |
+          npm ci --ignore-scripts
+          npm run lint
+
       - name: Package dry run
         run: npm pack --dry-run
 
@@ -147,6 +155,10 @@ jobs:
           node bin/quorum.js --uninstall --global --agent codex --yes
           test ! -e "$HOME/.codex/skills/quorum"
           test ! -e "$HOME/.codex/agents/openai.yaml"
+          # Standalone uninstaller script (executed directly, not via bin/quorum.js).
+          node bin/quorum.js --local --agent opencode --companions none --yes --project "$tmp/proj"
+          bash install/uninstall.sh --local --agent opencode --yes --project "$tmp/proj"
+          test ! -e "$tmp/proj/.opencode/skills/quorum"
 
       - name: Install, status, update, rollback, uninstall (Windows)
         if: runner.os == 'Windows'
@@ -181,6 +193,11 @@ jobs:
           if (-not (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\quorum\SKILL.md'))) { exit 1 }
           node bin/quorum.js --uninstall --global --agent claude-code --yes
           if (Test-Path (Join-Path $env:USERPROFILE '.claude\skills\quorum')) { exit 1 }
+          # Standalone uninstaller script (executed directly, not via bin/quorum.js).
+          node bin/quorum.js --local --agent opencode --companions none --yes --project $proj
+          & pwsh -NoProfile -File install/uninstall.ps1 -Local -Agent opencode -Yes -Project $proj
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (Test-Path (Join-Path $proj '.opencode\skills\quorum')) { exit 1 }
 
       - name: PowerShell 7 installer smoke (Linux / macOS)
         if: runner.os != 'Windows'

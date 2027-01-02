@@ -4,16 +4,17 @@
   "private": true,
   "description": "Marketing website for Quorum — the universal AI engineering review board.",
   "scripts": {
+    "prepare": "node scripts/sync-version.mjs",
     "dev": "next dev",
-    "build": "next build",
-    "preview": "npx serve@latest out",
+    "build": "node scripts/sync-version.mjs && next build",
+    "preview": "serve out",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "lenis": "^1.3.32",
-    "lucide-react": "^1.96.0",
-    "motion": "^15.0.3",
+    "lucide-react": "^1.98.0",
+    "motion": "^15.1.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -21,9 +22,10 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.12",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.0",
+    "serve": "14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   },
