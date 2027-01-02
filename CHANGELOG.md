@@ -2,6 +2,16 @@
 
 All notable changes to Quorum are documented here.
 
+## 4.5.1
+
+### Fixed
+- **Flaky installer-timeout test:** the `QUORUM_INSTALLER_TIMEOUT_MS` test used
+  a 100 ms budget, which a fast warmed-up Ubuntu runner beats by genuinely
+  completing the install. The budget is now 1 ms, which no installer can
+  beat, so the timeout path is exercised deterministically on every platform.
+  (v4.5.0's npm publish failed its verification step on this test; no v4.5.0
+  package was published.)
+
 ## 4.5.0
 
 ### Added
