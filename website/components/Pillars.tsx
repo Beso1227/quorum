@@ -193,7 +193,7 @@ export default function Pillars() {
                   onMouseLeave={() => setHovered(null)}
                   onFocus={() => setHovered(index)}
                   onBlur={() => setHovered(null)}
-                  aria-label={`${pillar.name}: example score ${pillar.example.toFixed(1)} out of 10`}
+                  aria-label={`${pillar.name}: illustrative example band ${pillar.band} out of 10 (${pillar.bandLabel})`}
                   className={cn(
                     "group w-full cursor-default rounded-[3px] border-b border-line px-3 py-4 text-left transition-colors duration-200 sm:px-4",
                     isActive ? "bg-paper-2/80" : "bg-transparent"
@@ -207,8 +207,8 @@ export default function Pillars() {
                       {pillar.name}
                     </span>
                     <span className="shrink-0 font-mono text-[15px] font-medium leading-5 tabular-nums text-ink">
-                      {pillar.example.toFixed(1)}
-                      <span className="text-[11px] font-normal text-mute"> / 10</span>
+                      {pillar.band}
+                      <span className="text-[11px] font-normal text-mute"> / 10 · {pillar.bandLabel}</span>
                     </span>
                   </div>
                   <span className="mt-3 block h-[3px] overflow-hidden rounded-[1px] bg-ink/10">

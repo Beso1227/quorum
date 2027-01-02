@@ -100,7 +100,7 @@ export const STAGES: Stage[] = [
     "gate": "Want a plan?",
     "readOnly": true,
     "points": [
-      "Specialist reviewers — every finding cited and labelled Verified, Suspected or Unknown",
+      "Specialist reviewers — every finding cited and labelled Verified, Suspected, Unknown, Not Applicable or Out of Scope",
       "Q-F IDs, 6-pillar scores and a 12-section report",
       "Zero files changed, zero installs"
     ]
@@ -124,8 +124,8 @@ export const STAGES: Stage[] = [
     "num": "03",
     "tab": "Build",
     "title": "Only the work you approved.",
-    "summary": "Your agent implements approved tasks in dependency order, writes real red-before-green tests, checks its own work and reports every deviation. No unapproved commits, pushes, deploys or migrations.",
-    "gate": "Re-audit?",
+    "summary": "Your agent implements approved tasks in dependency order, writes real tests (red-before-green where practical), checks its own work and reports every deviation. No unapproved commits, pushes, deploys or migrations.",
+    "gate": "Mandatory re-audit",
     "readOnly": false,
     "points": [
       "Approved tasks done in dependency order",
@@ -139,8 +139,8 @@ export const STAGES: Stage[] = [
     "tab": "Verify",
     "title": "Proof, not promises.",
     "summary": "Affected areas are reviewed again, compared with the baseline and rescored. Changing code isn't proof a fix worked — a clear before-and-after report is.",
-    "gate": "Save knowledge? Only with your consent.",
-    "readOnly": false,
+    "gate": "Optional knowledge saving — consent only, never secrets",
+    "readOnly": true,
     "points": [
       "Before-and-after scores for affected pillars",
       "Regression checks plus test-authenticity revert/mutation proof",
@@ -158,6 +158,10 @@ export interface Pillar {
   name: string;
   short: string;
   description: string;
+  /** Illustrative band on the canonical 0–10 scale (never a measured score). */
+  band: string;
+  bandLabel: string;
+  /** Band midpoint, used only to size the illustrative chart geometry. */
   example: number;
 }
 
@@ -167,42 +171,54 @@ export const PILLARS: Pillar[] = [
     "name": "Architecture & Modularity",
     "short": "Architecture",
     "description": "How well the pieces fit together — clear boundaries, low coupling and a shape that suits the problem.",
-    "example": 8.4
+    "example": 7.5,
+    "band": "7–8",
+    "bandLabel": "Strong"
   },
   {
     "id": "quality",
     "name": "Code Quality & Maintainability",
     "short": "Code quality",
     "description": "Readable, consistent code without duplication or dead weight — and how safe the next change feels.",
-    "example": 7.6
+    "example": 7.5,
+    "band": "7–8",
+    "bandLabel": "Strong"
   },
   {
     "id": "security",
     "name": "Security & Data Integrity",
     "short": "Security",
     "description": "Auth, input handling, secrets, data flow, dependency risk and how far a breach could spread.",
-    "example": 6.8
+    "example": 5.5,
+    "band": "5–6",
+    "bandLabel": "Functional"
   },
   {
     "id": "reliability",
     "name": "Reliability & Error Handling",
     "short": "Reliability",
     "description": "What happens when things go wrong: failure modes, recovery, visibility and alerting.",
-    "example": 7.4
+    "example": 7.5,
+    "band": "7–8",
+    "bandLabel": "Strong"
   },
   {
     "id": "testing",
     "name": "Testing & CI/CD",
     "short": "Testing",
     "description": "Real tests that can actually fail, a healthy pipeline and proof that changes are safe to ship — generic or always-passing tests count as missing coverage.",
-    "example": 6.2
+    "example": 5.5,
+    "band": "5–6",
+    "bandLabel": "Functional"
   },
   {
     "id": "performance",
     "name": "Performance & Developer Experience",
     "short": "Performance",
     "description": "Runtime cost, build speed, clear tooling and fast day-to-day feedback loops.",
-    "example": 8
+    "example": 7.5,
+    "band": "7–8",
+    "bandLabel": "Strong"
   }
 ];
 

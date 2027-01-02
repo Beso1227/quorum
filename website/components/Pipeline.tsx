@@ -283,10 +283,12 @@ function BuildMock({ active, reduced }: MockProps) {
   );
 }
 
+// Illustrative bands on the canonical 0–10 scale; before/after are band
+// midpoints used only for bar widths — no measured scores or deltas implied.
 const VERIFY_ROWS = [
-  { name: "Testing & CI/CD", before: 5.2, after: 7.4 },
-  { name: "Reliability & Error Handling", before: 6.6, after: 7.9 },
-  { name: "Performance & Developer Experience", before: 6.4, after: 7.8 },
+  { name: "Testing & CI/CD", before: 5.5, after: 7.5, beforeBand: "5–6", afterBand: "7–8" },
+  { name: "Reliability & Error Handling", before: 5.5, after: 7.5, beforeBand: "5–6", afterBand: "7–8" },
+  { name: "Performance & Developer Experience", before: 5.5, after: 7.5, beforeBand: "5–6", afterBand: "7–8" },
 ];
 
 function VerifyMock({ active, reduced }: MockProps) {
@@ -310,13 +312,13 @@ function VerifyMock({ active, reduced }: MockProps) {
                 <span className="pipe-body text-cream/85">{row.name}</span>
                 <span className="pipe-mono flex shrink-0 items-center gap-1.5 font-mono">
                   <span className="text-cream/60 line-through decoration-cream/30">
-                    {row.before.toFixed(1)}
+                    {row.beforeBand} / 10
                   </span>
                   <span className="text-cream/60" aria-hidden="true">
                     →
                   </span>
-                  <span className="font-medium text-cream">{row.after.toFixed(1)}</span>
-                  <span className="text-cream-2">+{delta.toFixed(1)}</span>
+                  <span className="font-medium text-cream">{row.afterBand} / 10</span>
+                  <span className="text-cream-2">Strong</span>
                 </span>
               </div>
               <div className="mt-2 flex h-1.5 gap-1 overflow-hidden rounded-[1px] bg-cream/10 pinned:mt-1.5 pinned:h-1">
