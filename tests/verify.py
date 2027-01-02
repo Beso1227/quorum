@@ -449,7 +449,7 @@ ok("Dependabot groups routine dependency updates without hiding majors",
    dependabot.count("groups:") == 2
    and "website-updates:" in dependabot
    and "github-actions:" in dependabot
-   and "update-types:" not in dependabot)
+   and 'dependency-name: "@types/node"' in dependabot)
 matrix_doc = read("docs/compatibility-matrix.md")
 for tok in ["Windows", "macOS", "Linux", "PowerShell 7", "unverified", "ubuntu-latest", "macos-26", "windows-latest"]:
     ok(f"compatibility-matrix covers platform token '{tok}'", tok in matrix_doc)
